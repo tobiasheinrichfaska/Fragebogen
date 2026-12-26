@@ -64,6 +64,18 @@ export interface MasterDataKey {
   options?: readonly string[];
 }
 
+/**
+ * Master data no form asks for any more, with what they were (Tobias 2026-12-26: the Kanzlei has them).
+ * An older link still holds them; they are passed over, and the page that changes a link leaves them out.
+ */
+export const RETIRED_MASTER_DATA: Readonly<Record<string, string>> = {
+  steuernummer: 'Steuernummer',
+  tarifvertrag: 'Tarifvertrag',
+  gefahrtarifstelle: 'Gefahrtarifstelle',
+  sozialkassen: 'Sozialkassen',
+  sozialkasseAndere: 'Andere Sozialkasse',
+};
+
 /** Answers a link cannot carry: they are no single text. */
 const NOT_SINGLE: ReadonlySet<FieldType> = new Set(['repeatGroup', 'calendar', 'file']);
 
@@ -233,6 +245,92 @@ export function masterDataOf(definition: FormDefinition, role: RoleId, data: Par
       return typeof text === 'string' && text !== '' ? [[key.key, text]] : [];
     }),
   );
+}
+
+/** The stations whose answers prepare a questionnaire: those with master data. */
+const preparing = (definition: FormDefinition): ReadonlySet<RoleId> =>
+  new Set(
+    definition.sections
+      .flatMap((section) => section.fields)
+      .filter((field) => masterDataKeysOf(field).length > 0)
+      .map((field) => field.role),
+  );
+
+/**
+ * Whether „Vorlage erstellen“ is offered: the form says what is about one person only (`personal`), and a
+ * station that prepares the questionnaire has begun. While a role fills in (`filling`), only such a
+ * station is offered it, never the person the questionnaire is about.
+ */
+export function offersTemplate(
+  questionnaire: Questionnaire,
+  latest: FormDefinition,
+  filling?: RoleId,
+): boolean {
+  if (!latest.sections.some((section) => section.fields.some((field) => field.personal))) {
+    return false;
+  }
+  return [...preparing(latest)].some(
+    (role) =>
+      (filling === undefined || filling === role) && currentPart(questionnaire, role) !== undefined,
+  );
+}
+
+export interface Template {
+  /** What the link holds: the firm's master data and the other answers to preselect. */
+  data: MasterData;
+  /** Answered, but not in it, because they are about this one person or case. */
+  personal: FieldId[];
+  /** Answered, but not in it, because a link cannot carry a table. */
+  tables: FieldId[];
+}
+
+/**
+ * „Vorlage erstellen“ (Tobias 2026-12-26): what the stations that prepare the questionnaire have answered,
+ * as the data of a link that opens a new one. `latest` is the version that link opens: it says which
+ * questions a link may preselect and which are about one person (`personal`). Nothing another station
+ * answered or gave, and beyond the master data no mere preselection of the form, which holds there anyway. `remembered`: the
+ * link this questionnaire was begun with, for what does not come up in it.
+ */
+export function templateOf(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  latest: FormDefinition,
+  remembered: MasterData = {},
+): Template {
+  const open = new Map(presettableFields(latest).map((field) => [field.id, field]));
+  const newest = new Map(
+    latest.sections.flatMap((section) => section.fields).map((field) => [field.id, field]),
+  );
+  const kept = Object.entries(remembered).filter(
+    ([key]) => !Object.hasOwn(RETIRED_MASTER_DATA, key),
+  );
+  const template: Template = { data: Object.fromEntries(kept), personal: [], tables: [] };
+  const stations = preparing(latest);
+  for (const { id: role } of definition.roles) {
+    const part = currentPart(questionnaire, role);
+    if (!part || !stations.has(role)) continue;
+    for (const [key, value] of Object.entries(masterDataOf(definition, role, part.data))) {
+      if (!Object.hasOwn(RETIRED_MASTER_DATA, key)) template.data[key] = value;
+    }
+    const visible = visibility(definition, role, part.data);
+    for (const field of fieldsOfRole(definition, role)) {
+      if (visible.get(field.id) !== true) continue;
+      // What stands here now replaces the link's value, also where that is nothing any more.
+      Reflect.deleteProperty(template.data, fieldKey(field.id));
+      const value = part.data[field.id] ?? null;
+      const target = newest.get(field.id);
+      if (value === null || target === undefined || same(value, target.initial ?? null)) continue;
+      if (target.personal === true || target.fromRole !== undefined) {
+        template.personal.push(field.id);
+      } else if (field.type === 'repeatGroup') {
+        if (Array.isArray(value) && value.length > 0) template.tables.push(field.id);
+      } else if (open.has(field.id)) {
+        const text = linkValue(value);
+        if (typeof text === 'string' && text !== '') template.data[fieldKey(field.id)] = text;
+      }
+    }
+  }
+  return template;
 }
 
 /**

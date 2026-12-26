@@ -1,4 +1,4 @@
-// Safety net for the social-security proposals of the Personalfragebogen 1.5.0 around studies, training and
+// Safety net for the social-security proposals of the Personalfragebogen 1.6.0 around studies, training and
 // short-term work: thousands of invented cases against a reference calculator written from the legal texts
 // (`svAusbildungRechner.ts`). Every case has to end with the right key or with a message that names the doubt.
 //
@@ -19,7 +19,7 @@ import {
   type Urteil,
 } from './svAusbildungRechner';
 
-const form: RegisteredForm = formVersion('personalfragebogen', '1.5.0');
+const form: RegisteredForm = formVersion('personalfragebogen', '1.6.0');
 const WEIT = process.env.NETZ === 'weit';
 const TEIL = Number(process.env.NETZ_TEIL ?? '1');
 const SAAT = WEIT ? 100 + TEIL : 1;

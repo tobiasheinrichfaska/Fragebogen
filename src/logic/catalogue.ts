@@ -437,6 +437,9 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
       ...(block.explainer === undefined ? [] : [`- Hilfeseite: ${block.explainer}`]),
       '',
       ...quote(block.text),
+      ...(block.sheet === undefined
+        ? []
+        : ['', 'Blatt zum Ausdrucken und Unterschreiben:', '', ...quote(block.sheet)]),
     );
   }
 
@@ -444,6 +447,25 @@ export function formCatalogue(form: RegisteredForm, status: CatalogueStatus): st
     const field = fieldsById(definition).get(id);
     return field ? `„${field.label}“ (${roleLabel(definition, field.role)})` : id;
   };
+  if (definition.jointPages) {
+    lines.push('', '## Mehrere Fragen auf einer Seite', '');
+    for (const page of definition.jointPages) {
+      lines.push(`- „${page.title}“: ${page.fields.map(fieldWithRole).join(', ')}`);
+    }
+  }
+  const personal = [...fieldsById(definition)].filter(([, field]) => field.personal === true);
+  if (personal.length > 0) {
+    lines.push(
+      '',
+      '## Was eine Vorlage nicht enthält',
+      '',
+      '„Vorlage erstellen“ macht aus den Antworten einen Link für weitere Fragebögen. Diese Angaben ' +
+        'betreffen nur eine Person oder einen Fall und bleiben draußen, ebenso Tabellen und was ein ' +
+        'anderer Teil festlegt:',
+      '',
+      ...personal.map(([id]) => `- ${fieldWithRole(id)}`),
+    );
+  }
   lines.push(
     '',
     '## Verknüpfung der Teile',

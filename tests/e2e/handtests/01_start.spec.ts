@@ -98,6 +98,7 @@ const ANSWERS: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
+  agAusweisHinweis: 'ausgehaendigt',
 };
 
 test('MT-02: only the page itself loads, and filling in goes on offline', async ({
@@ -271,7 +272,7 @@ test('MT-03: the dark palette keeps every text readable in the app', async ({ pa
   await expectDark(page, 'date with an error');
   await app.locator('.question input').first().fill('02.11.2026');
   await press(app, 'Weiter');
-  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await answerUntil(app, fields, ANSWERS);
   await expectDark(page, 'summary');
   await press(app, 'Unterbrechen');
   await press(app, 'Fragebogen schließen');

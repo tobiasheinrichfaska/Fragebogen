@@ -17,6 +17,7 @@ import {
 } from './form';
 import type { RegisteredForm } from './formRegistry';
 import {
+  fieldsOnPage,
   interviewSteps,
   interviewSummary,
   resumeStep,
@@ -37,6 +38,7 @@ import type {
   FieldId,
   FieldValue,
   FormDefinition,
+  JointPage,
   Questionnaire,
   RoleDefinition,
   RoleId,
@@ -655,7 +657,10 @@ function withShown(session: Session): Session {
   const { role, stepKey } = session;
   const unseen = role === undefined ? undefined : session.unseen?.[role];
   if (role === undefined || !unseen) return session;
-  const left = unseen.filter((id) => stepKey !== `question:${id}`);
+  const { definition } = session.form;
+  const left = unseen.filter(
+    (id) => !fieldsOnPage(definition, id).some((other) => stepKey === `question:${other}`),
+  );
   return left.length === unseen.length ? session : withUnseen(session, role, left);
 }
 
@@ -714,7 +719,8 @@ export function goTo(session: Session, key: string): Session {
 
 /** "ändern" in the summary: after this answer and the follow-ups it opens, back to the summary. */
 export function editFromSummary(session: Session, fieldId: FieldId): Session {
-  return { ...withShown(session), stepKey: `question:${fieldId}`, editing: [fieldId] };
+  const editing = [...fieldsOnPage(session.form.definition, fieldId)];
+  return { ...withShown(session), stepKey: `question:${fieldId}`, editing };
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
@@ -784,7 +790,8 @@ export function skipToMissing(session: Session): Session {
     // The step itself, so a further page of a table stays that page (audit 2026-11-14: the field
     // alone led to the table's first page, again and again).
     if (target.kind === 'question') {
-      return { ...withShown(session), stepKey: target.key, editing: [target.fieldId] };
+      const editing = [...fieldsOnPage(session.form.definition, target.fieldId)];
+      return { ...withShown(session), stepKey: target.key, editing };
     }
     if (target.kind === 'notice') return noticeFromSummary(session, target.infoBlockId);
   }
@@ -815,7 +822,15 @@ export function previousStep(session: Session): Session {
   const back = { ...session, stepKey: previous.key };
   // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
   return session.editing !== undefined && previous.kind === 'question'
-    ? { ...back, editing: [...new Set([...session.editing, previous.fieldId])] }
+    ? {
+        ...back,
+        editing: [
+          ...new Set([
+            ...session.editing,
+            ...fieldsOnPage(session.form.definition, previous.fieldId),
+          ]),
+        ],
+      }
     : back;
 }
 
@@ -906,6 +921,24 @@ export function deferEmptied(session: Session, fieldId: string): SessionResult {
   if (!emptied.ok) return emptied;
   const deferred = defer(emptied.session, fieldId);
   return deferred.ok ? ok(deferred.session, [...emptied.warnings, ...deferred.warnings]) : deferred;
+}
+
+/**
+ * "Vorerst überspringen" on a joint page: every question of it nobody has answered yet, those with a
+ * preselected answer included, which then goes; an answer somebody gave stays.
+ */
+export function deferPage(session: Session, page: JointPage): SessionResult {
+  const { role } = session;
+  let result = ok(session);
+  for (const id of page.fields) {
+    if (!result.ok) return result;
+    const part = role === undefined ? undefined : currentPart(result.session.questionnaire, role);
+    if ((part?.data[id] ?? null) !== null && presetOf(part, id) === undefined) continue;
+    const deferred = deferEmptied(result.session, id);
+    if (!deferred.ok) return deferred;
+    result = ok(deferred.session, [...result.warnings, ...deferred.warnings]);
+  }
+  return result;
 }
 
 /** "Leer lassen" for a skipped voluntary question (see leaveQuestionEmpty). */

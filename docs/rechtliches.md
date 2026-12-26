@@ -13,7 +13,7 @@
 | Minijob / kurzfristige Beschäftigung    | **Ja.** Die Erklärungen zu weiteren Beschäftigungen und zum Krankenversicherungsschutz haben keine Schriftform.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | § 8 Abs. 2 Nr. 7, 7a BVV; § 28a Abs. 9a SGB IV               |
 | Antrag auf Befreiung von der RV-Pflicht | **Wohl ja (Auslegung, Recherche 30.10.2026).** Das Gesetz verlangt seit 01.01.2023 „schriftlich oder elektronisch“ (8. SGB IV-ÄndG; BT-Drs. 20/3900, S. 98); „elektronisch“ verlangt keine QES, eine schriftlich festgehaltene Erklärung genügt (BT-Drs. 18/10183, S. 64; Petitionsausschuss 19.03.2026 mit Stellungnahme des BMAS). Die Gemeinsamen Grundsätze von 2022 gehen noch von Schriftform aus (siehe 2.2) und sind insoweit überholt; die Praxis ist uneinheitlich (TK 02.07.2026: QES nötig). Ebenso Aufhebung (§ 6 Abs. 6, seit 01.07.2026) und Verzicht (§ 5 Abs. 4 S. 2, „schriftlich oder elektronisch“ seit 24.12.2025). | § 6 Abs. 1b SGB VI; Gemeinsame Grundsätze Ziff. 2.1.3        |
 | Nachweis der Elterneigenschaft          | **Die Unterschrift beweist nichts.** Seit 01.07.2025 ist der digitale Abruf beim BZSt (DaBPV) Pflicht. Zu belegen sind Kinder ohne lohnsteuerliche Eltern-Kind-Verknüpfung beim BZSt (z. B. Stiefkinder, auswärtige Kinder, Auslandskinder, vor 2011 volljährige Kinder), per Urkundenkopie; ein Vermerk „hat vorgelegen“ genügt nicht. Rückwirkend gilt ein Nachweis, der binnen **sechs** Monaten kommt (§ 55 Abs. 3a S. 4 SGB XI; die GH 2025 nennen noch drei).                                                                                                                                                                      | § 55a SGB XI; GKV-SV, Grundsätzliche Hinweise vom 31.03.2025 |
-| Sofortmeldung (Angaben)                 | Für die Angaben des Arbeitnehmers **ja**. Den Hinweis auf die Mitführungspflicht von Ausweispapieren muss der Arbeitgeber aber „nachweislich und schriftlich“ geben. Dieser Hinweis erfolgt daher auf Papier; im Fragebogen wird nur die Aushändigung bestätigt.                                                                                                                                                                                                                                                                                                                                                                         | § 28a Abs. 4 SGB IV; § 2a Abs. 2 SchwarzArbG                 |
+| Sofortmeldung (Angaben)                 | Für die Angaben des Arbeitnehmers **ja**. Den Hinweis auf die Mitführungspflicht von Ausweispapieren muss der Arbeitgeber aber „nachweislich und schriftlich“ geben. Dieser Hinweis erfolgt daher auf Papier, vor dem Arbeitsbeginn (§ 2a Abs. 2 SchwarzArbG); ab der Fassung 1.4.0 erstellt die App das Blatt dazu, die Person liest den Hinweis im Fragebogen, und der Arbeitgeber gibt die Aushändigung an.                                                                                                                                                                                                                           | § 28a Abs. 4 SGB IV; § 2a Abs. 2 SchwarzArbG                 |
 
 **Branchen seit 30.12.2025 (am Gesetzestext geprüft am 29.10.2026):** Das Gesetz zur
 Modernisierung und Digitalisierung der Schwarzarbeitsbekämpfung (BGBl. vom 29.12.2025) hat die
@@ -23,6 +23,17 @@ Listen in § 28a Abs. 4 SGB IV und § 2a Abs. 1 SchwarzArbG geändert. Die Kanzl
 - **neu:** Friseur- und Kosmetikgewerbe; im Logistikgewerbe ausdrücklich auch plattformbasierte
   Lieferdienste;
 - **entfallen:** Forstwirtschaft; in der Fleischwirtschaft ist das Fleischerhandwerk ausgenommen.
+
+**Hinweis nach § 2a Abs. 2 SchwarzArbG (gelesen am 26.12.2026 in BR-Drs. 691/25, S. 2, Nr. 4 Buchst. b;
+der Wortlaut bei lxgesetze.de, Stand 12.05.2026, stimmt überein; gesetze-im-internet.de war nicht
+erreichbar):** Der Arbeitgeber weist jede beschäftigte Person vor Beginn der Arbeit nachweislich und
+schriftlich auf die Mitführungspflicht hin, bewahrt den Hinweis für die Dauer der Arbeit auf und legt ihn
+bei Prüfungen vor. Darum das Blatt mit beiden Unterschriften; die Bestätigung im Fragebogen ersetzt es nicht.
+
+**Was die Sofortmeldung braucht (GemRS Meldeverfahren 2026, Tz. 1.1.8.2):** Namen, Versicherungsnummer
+(sonst Geburtsangaben und Anschrift), Betriebsnummer und Tag der Beschäftigungsaufnahme. Im SV-Meldeportal
+steht zuerst die Firma mit Betriebsnummer, dann die beschäftigte Person, zuletzt der Beginn. Der Fragebogen
+empfiehlt trotzdem die Person zuerst: Ihre Datei enthält dann nichts vom Arbeitgeber.
 
 Ob die neue Liste ab 30.12.2025 oder ab 01.01.2026 gilt, nennen die Quellen unterschiedlich
 (_nicht verifiziert_). Seit der Sofortmeldung 1.1.0 steht die aktuelle Liste in den Antworten der

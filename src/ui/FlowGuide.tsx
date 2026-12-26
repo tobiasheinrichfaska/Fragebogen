@@ -3,10 +3,18 @@
 // say comes from logic/flowGuide.ts.
 import { useId, useState } from 'react';
 import { APP_CONFIG } from '../config';
-import { flowGuide, messageFor, type GuideStep, type WhatNow } from '../logic/flowGuide';
-import { masterDataLinkBase } from '../logic/masterDataLink';
+import {
+  firstRoleOf,
+  flowGuide,
+  messageFor,
+  type GuideStep,
+  type WhatNow,
+} from '../logic/flowGuide';
+import { masterDataFragment, masterDataLinkBase } from '../logic/masterDataLink';
+import { currentPart } from '../logic/questionnaire';
 import { allPartsDone, type Session } from '../logic/session';
 import { copyFeedback, keyedLines, type CopyState } from './fieldKinds';
+import { MasterDataLink } from './MasterDataLink';
 
 const STEP_STATE: Readonly<Record<GuideStep['state'], string>> = {
   done: 'erledigt',
@@ -53,6 +61,36 @@ export function FlowGuideBox({ session, link }: { session: Session; link: boolea
       <h3 id={id}>So läuft es ab</h3>
       <FlowSteps session={session} link={link} />
     </section>
+  );
+}
+
+/**
+ * Where somebody else than the one who prepares the questionnaire begins (`startsWith`): the link for
+ * that person, before anything is filled in. It opens an empty questionnaire and holds nothing.
+ */
+export function FirstRoleLink({ session }: { session: Session }) {
+  const { questionnaire, form } = session;
+  const { definition } = form;
+  const first = firstRoleOf(definition);
+  const begun = definition.roles.some((role) => currentPart(questionnaire, role.id));
+  if (begun || !first || definition.startsWith === undefined) return null;
+  const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress).split('?')[0] ?? '';
+  const link = masterDataFragment({}, definition.id);
+  if (!base.startsWith('https:') || !link.ok) return null;
+  return (
+    <details className="pass-on-message">
+      <summary>Link für: {first.label} (am eigenen Gerät ausfüllen)</summary>
+      <p className="muted">
+        Der Link beginnt einen leeren Fragebogen und enthält keine Angaben, auch keine von Ihnen.
+        Die Person füllt ihren Teil aus und schickt Ihnen danach die PDF; Sie öffnen sie hier und
+        ergänzen Ihren Teil.
+      </p>
+      <MasterDataLink
+        url={`${base}${link.fragment}`}
+        label={`Link für: ${first.label}`}
+        shareTitle={definition.title}
+      />
+    </details>
   );
 }
 

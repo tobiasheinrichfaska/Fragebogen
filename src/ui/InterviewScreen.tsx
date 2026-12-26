@@ -13,14 +13,14 @@ import {
   roleOf,
 } from '../logic/form';
 import { fillingHints } from '../logic/hints';
-import { initialInput, interviewProgress, progressLine } from '../logic/interview';
+import { initialInput, interviewProgress, progressLine, screenKey } from '../logic/interview';
 import { availableOptions } from '../logic/optionConditions';
 import type { InterviewStep } from '../logic/interview';
 import { masterDataKeyFor, masterDataOf, mergedMasterData } from '../logic/masterData';
 import { MASTER_DATA_LINK_MESSAGES, masterDataFragment } from '../logic/masterDataLink';
 import { ISSUE_MESSAGES } from '../logic/issues';
 import type { FieldId, FormDefinition } from '../logic/model';
-import { currentPart, latestSealed } from '../logic/questionnaire';
+import { currentPart, latestSealed, presetOf } from '../logic/questionnaire';
 import {
   acknowledge,
   answer,
@@ -32,7 +32,6 @@ import {
   fixedFields,
   goTo,
   leaveEmpty,
-  nextChoice,
   nextStep,
   noticeFromSummary,
   outOfScopeOf,
@@ -48,11 +47,16 @@ import {
 } from '../logic/session';
 import { outsideValidityAdviceFor } from '../logic/validity';
 import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
+import { JointStep } from './JointStep';
 import { MasterDataLink } from './MasterDataLink';
+import { Nav } from './Nav';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
 import { focusHeading, focusIsLost, showAboveButtons, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
+import { TemplateOffer } from './TemplateOffer';
+import { createNoticePdf } from './pdfActions';
+import { contentMoved } from './strayClicks';
 import { usePendingCommit, usePendingRef, useTyped, type PendingRef } from './pendingCommit';
 
 interface Props {
@@ -68,6 +72,8 @@ interface Props {
   onPause: (session: Session) => void;
   onSaveInterim: () => void;
   onDiscard: () => void;
+  /** „Vorlage erstellen“, where the form allows it. */
+  onTemplate?: () => void;
 }
 
 /** What to do about the role's reference date outside the validity, with the app's versions. */
@@ -117,20 +123,25 @@ export function InterviewScreen(props: Props) {
   // A new step begins at its heading (audit 2026-12-23, finding 5): the button pressed is gone with
   // the old step, and a screen reader then names the new question. The first step of the screen
   // only takes a lost focus (cycle 3, finding 3); never away from a focus outside the interview.
+  const shown = step && screenKey(step);
   useEffect(() => {
     const first = !mounted.current;
     mounted.current = true;
-    if (!first && shownStep.current === step?.key) return;
-    shownStep.current = step?.key;
+    if (!first && shownStep.current === shown) return;
+    shownStep.current = shown;
     const inside = screen.current?.contains(document.activeElement) === true;
     if (takesStepFocus(first, focusIsLost(), inside)) focusHeading(screen.current);
-  }, [step?.key]);
+  }, [shown]);
   const progress = interviewProgress(steps);
   const role =
     session.role === undefined ? undefined : roleOf(session.form.definition, session.role);
   if (!step || !role) return null;
   const tableField =
     step.kind === 'question' ? fieldsById(session.form.definition).get(step.fieldId) : undefined;
+  const jointPage =
+    step.kind === 'question'
+      ? session.form.definition.jointPages?.find((page) => page.id === step.joint)
+      : undefined;
   const complete = step.kind === 'summary' && summaryOf(session)?.readyToSign === true;
   // The links below leave the step: what it has typed is taken over first (B1).
   const leaveStep = (go: (current: Session) => void) => {
@@ -171,7 +182,19 @@ export function InterviewScreen(props: Props) {
           pending={pending}
         />
       )}
-      {step.kind === 'question' && tableField?.type !== 'repeatGroup' && (
+      {step.kind === 'question' && jointPage && (
+        <JointStep
+          key={shown}
+          session={session}
+          page={jointPage}
+          steps={steps}
+          onSession={props.onSession}
+          onWarnings={(answered, warnings) =>
+            props.onBanner(warningBanner(answered, props.forms, warnings))
+          }
+        />
+      )}
+      {step.kind === 'question' && !jointPage && tableField?.type !== 'repeatGroup' && (
         <QuestionStep key={step.key} {...props} step={step} steps={steps} pending={pending} />
       )}
       {step.kind === 'summary' && <SummaryStep {...props} steps={steps} />}
@@ -240,76 +263,6 @@ function NoticeStep({
   );
 }
 
-function Nav({
-  session,
-  steps,
-  onSession,
-  onBack,
-  onNext,
-  onSkip,
-  onDefer,
-  deferSlot = false,
-  nextDisabled,
-}: Steps & {
-  session: Session;
-  onSession: (s: Session) => void;
-  /** "Zurück" of a step that takes its typed input over first. */
-  onBack?: () => void;
-  onNext?: () => void;
-  /** Like onNext, but ends at the next missing answer (the step commits its input first). */
-  onSkip?: () => void;
-  /** "Vorerst überspringen" — only while the question has no answer. */
-  onDefer?: () => void;
-  /** Keep the place of "Vorerst überspringen" while it is not offered. */
-  deferSlot?: boolean;
-  nextDisabled?: boolean;
-}) {
-  const first = steps[0]?.key === session.stepKey;
-  const choice = nextChoice(session, steps);
-  return (
-    <div className="nav">
-      <button
-        type="button"
-        className="back"
-        disabled={first}
-        onClick={onBack ?? (() => onSession(previousStep(session)))}
-      >
-        Zurück
-      </button>
-      {onDefer ? (
-        <button type="button" onClick={onDefer}>
-          Vorerst überspringen
-        </button>
-      ) : (
-        deferSlot && (
-          // Holds the place once something is typed: on a phone „Weiter“ moved up under the finger
-          // (Chrome evaluation 2026-11-13, B24).
-          <button type="button" className="slot" disabled aria-hidden="true" tabIndex={-1}>
-            Vorerst überspringen
-          </button>
-        )
-      )}
-      <button
-        type="button"
-        className="primary"
-        disabled={nextDisabled}
-        onClick={onNext ?? (() => onSession(nextStep(session)))}
-      >
-        {choice.backToSummary ? 'Zurück zur Zusammenfassung' : 'Weiter'}
-      </button>
-      {choice.skip && (
-        <button
-          type="button"
-          disabled={nextDisabled}
-          onClick={onSkip ?? (() => onSession(skipToMissing(session)))}
-        >
-          {choice.skip.kind === 'summary' ? 'Zur Zusammenfassung' : 'Zur nächsten fehlenden Angabe'}
-        </button>
-      )}
-    </div>
-  );
-}
-
 function QuestionStep({
   session,
   forms,
@@ -368,6 +321,10 @@ function QuestionStep({
   // Locks "Weiter" and, with it, Enter in the box: it stored the question as left empty, which kept
   // another role's proposal away (audit 2026-12-24).
   const locked = step.required && empty && step.state !== 'deferred';
+  // Every question can be put back, one with a preselected answer too, which then goes
+  // (Tobias 2026-12-26); an answer somebody gave is taken out first.
+  const untouched = presetOf(part, field.id) !== undefined && !typedSince(first.text, text);
+  const canPutBack = (empty || untouched) && step.state !== 'deferred';
 
   const commit = (raw: unknown): Session | undefined => take(answer(session, field.id, raw));
 
@@ -426,9 +383,9 @@ function QuestionStep({
       (id) => part?.data[id],
     );
 
-  // A voluntary yes/no or single choice can be taken back; a required one only changed.
+  // A yes/no or single choice can be taken back; a required one is then open again and can be skipped
+  // (Tobias 2026-12-26: a questionnaire prepared for somebody else could not leave it open).
   const clearable =
-    !step.required &&
     !textLike &&
     (field.type === 'boolean' || field.type === 'choice') &&
     value !== undefined &&
@@ -436,6 +393,12 @@ function QuestionStep({
   const clear = () => {
     const committed = commit(null);
     if (committed) onSession(committed);
+  };
+
+  const sheet = async (notice: string) => {
+    const message = await createNoticePdf(session, notice);
+    contentMoved();
+    onBanner({ ...message, reveal: true });
   };
 
   const putBack = () => {
@@ -473,6 +436,13 @@ function QuestionStep({
           <p className="link-note">Vorbelegt von {proposer} – bitte prüfen.</p>
         )}
         <Explainer path={field.explainer} />
+        {field.handout !== undefined && (
+          <p>
+            <button type="button" onClick={() => void sheet(field.handout ?? '')}>
+              Hinweisblatt als PDF erstellen
+            </button>
+          </p>
+        )}
         <FieldInput
           field={field}
           id={inputId}
@@ -536,7 +506,7 @@ function QuestionStep({
         onBack={back}
         onNext={next}
         onSkip={() => leave(skipToMissing)}
-        {...(empty && step.state !== 'deferred' ? { onDefer: putBack } : {})}
+        {...(canPutBack ? { onDefer: putBack } : {})}
         deferSlot={step.state !== 'deferred'}
         nextDisabled={locked}
       />
@@ -552,6 +522,7 @@ function SummaryStep({
   onBanner,
   onSign,
   onSaveInterim,
+  onTemplate,
 }: Props & Steps) {
   const keepFocus = useCardFocus();
   const summary = summaryOf(session);
@@ -811,6 +782,13 @@ function SummaryStep({
               {MASTER_DATA_LINK_MESSAGES[link.issue]}
             </p>
           )}
+        </div>
+      )}
+
+      {onTemplate && Object.keys(own).length > 0 && (
+        <div className="summary-section">
+          <h3>Vorlage für weitere Fragebögen</h3>
+          <TemplateOffer onTemplate={onTemplate} />
         </div>
       )}
 

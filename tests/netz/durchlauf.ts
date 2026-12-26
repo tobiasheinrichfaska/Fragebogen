@@ -42,6 +42,8 @@ import {
 } from '../../src/logic/kanzlei';
 import {
   holdsOtherMasterData,
+  offersTemplate,
+  templateOf,
   joinedMasterData,
   linkDataFor,
   masterDataForRole,
@@ -68,6 +70,7 @@ import {
   acknowledge,
   answer,
   deferEmptied,
+  deferPage,
   dropDraft,
   dropDraftQuestion,
   editFromSummary,
@@ -435,6 +438,8 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
   });
   watch.run('Stammdaten vergleichen', () => {
     holdsOtherMasterData(questionnaire, form, file.master);
+    offersTemplate(questionnaire, form.definition, file.open);
+    templateOf(questionnaire, form.definition, form.definition, file.master);
     joinedMasterData({}, file.master, questionnaire, form);
     masterDataRolesText(form.definition, file.master);
     masterDataForRole(form.definition, file.open, file.master);
@@ -523,6 +528,9 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
     watch.run('Schnellantwort', () => quickAnswer(at, id, null));
     watch.run('leer lassen', () => leaveEmpty(at, id));
     watch.run('vorerst überspringen', () => deferEmptied(at, id));
+    watch.run('Seite überspringen', () =>
+      deferPage(at, { id: 'seite', title: 'Seite', fields: asked }),
+    );
   }
   // Only an opened list is filled; a table has one per column.
   watch.run('Suchliste öffnen', () => {

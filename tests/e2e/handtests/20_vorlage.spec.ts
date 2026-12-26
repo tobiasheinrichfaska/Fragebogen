@@ -1,0 +1,168 @@
+// The employer's part gets shorter (Tobias 2026-12-26): the questions on the firm on one page, a skip at
+// every question, „Vorlage erstellen“, the sheet about identity papers, the link for the person who
+// begins. Fictitious data only.
+import { expect, test, type Locator } from '@playwright/test';
+import {
+  answerUntil,
+  APP,
+  download,
+  formFields,
+  heading,
+  openApp,
+  openHosted,
+  pdfPages,
+  press,
+} from '../app';
+import { expectClean } from '../guards';
+
+const PERSONAL = formFields('personalfragebogen', false);
+const EMPLOYER = {
+  agFirma: 'Beispiel Bau GmbH',
+  agLandwirtschaft: 'Nein',
+  agSozialkasse: 'ja',
+  agFamilienname: 'Musterfrau',
+  agVorname: 'Erika',
+  agBeschaeftigungsbeginn: '01.02.2027',
+  agArbeitsortBundesland: 'BW',
+  agEntgeltArt: 'stundenlohn',
+  agStundenlohn: '15,50',
+  agErwarteterMonatsverdienst: '500,00',
+  agBeschaeftigungsart: 'minijob',
+};
+const JOINT = 'Trifft etwas davon auf Ihren Betrieb zu?';
+const next = (app: Locator) => app.locator('.card .nav button.primary');
+
+test('the questions on the firm stand on one page, and any of them can wait', async ({ page }) => {
+  const { found, app } = await openApp(page);
+  await press(app, 'Personalfragebogen');
+  await press(app, 'Ich bin: Arbeitgeber');
+  for (let i = 0; i < 12 && (await heading(app)) !== JOINT; i++) {
+    const before = await heading(app);
+    const field = app.locator('.question input').first();
+    if (before === 'Wie lautet die Firma des Arbeitgebers?') await field.fill(EMPLOYER.agFirma);
+    // A notice has no such button, and an answered question none any more.
+    const skip = app.getByRole('button', { name: 'Vorerst überspringen' });
+    await ((await skip.isVisible()) ? skip : next(app)).click();
+    await expect.poll(() => heading(app)).not.toBe(before);
+  }
+  expect(await heading(app)).toBe(JOINT);
+  const questions = app.locator('.joint-question');
+  await expect(questions).toHaveCount(6);
+  await expect(app.locator('.joint-question [aria-checked=true]')).toHaveCount(6);
+  await expect(next(app)).toBeEnabled();
+
+  // Skipped: the preselections go, the page counts as put back and is named at the end.
+  await press(app, 'Vorerst überspringen');
+  await expect.poll(() => heading(app)).not.toBe(JOINT);
+  await press(app, 'Zurück');
+  await expect.poll(() => heading(app)).toBe(JOINT);
+  await expect(app.locator('.joint-question [aria-checked=true]')).toHaveCount(0);
+  await expect(app.getByText('Übersprungen – Sie können die Frage jetzt beantworten.')).toHaveCount(
+    6,
+  );
+  await press(app, 'Zur Zusammenfassung');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app.getByRole('button', { name: 'Weiter zum Abschluss' })).toBeDisabled();
+  const missing = app.getByRole('group', { name: 'Fehlende Pflichtangaben' });
+  await expect(missing).toContainText('Privathaushalt');
+  await expectClean(page, found);
+});
+
+test('„Vorlage erstellen“ makes a link that opens a new questionnaire with these answers', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const { app, quiet } = await openHosted(page, APP);
+  await press(app, 'Personalfragebogen');
+  await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(app, PERSONAL, EMPLOYER);
+  await expect(app.getByRole('heading', { name: 'Vorlage für weitere Fragebögen' })).toBeVisible();
+  await press(app, 'Vorlage erstellen …');
+  await expect.poll(() => heading(app)).toBe('Vorlage erstellen');
+  await expect(app).toContainText('der jetzige bleibt unverändert');
+  await expect(app).toContainText(
+    /Nicht übernommen, weil es nur diese eine Person betrifft: .*Tag der/,
+  );
+  const link = await app.getByLabel('Stammdaten-Link', { exact: true }).last().inputValue();
+  expect(link).toContain('formular=personalfragebogen');
+  expect(link).toContain('sozialkasse=ja');
+  expect(link).toContain('feld.agStundenlohn=15.50');
+  expect(link).not.toMatch(/Musterfrau|Erika|2027-02-01/);
+
+  // Back in the questionnaire everything is as it was.
+  page.once('dialog', (dialog) => void dialog.accept());
+  await press(app, 'Zurück zum Fragebogen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app.locator('.summary-row').filter({ hasText: 'Musterfrau' })).toHaveCount(1);
+
+  // The overview offers it folded; the person's own summary never does.
+  await press(app, 'Unterbrechen');
+  const offer = app.locator('details').filter({ hasText: 'Vorlage für weitere Fragebögen' });
+  await expect(offer).toHaveCount(1);
+  await expect(offer.getByRole('button', { name: 'Vorlage erstellen …' })).toBeHidden();
+  await press(app, 'Ich bin: Beschäftigte Person');
+  await press(app, 'Zur Zusammenfassung');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app).not.toContainText('Vorlage für weitere Fragebögen');
+
+  // Another device: this one would offer to go on with the questionnaire begun here.
+  const device = await browser.newContext({ serviceWorkers: 'block' });
+  const other = await device.newPage();
+  const second = await openHosted(other, APP, link);
+  await press(second.app, 'Ich bin: Arbeitgeber');
+  await press(second.app, 'Zur Zusammenfassung');
+  await expect.poll(() => heading(second.app)).toBe('Zusammenfassung');
+  await expect(second.app).toContainText('Beispiel Bau GmbH');
+  await expect(second.app).toContainText('15,50');
+  await expect(second.app).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  await expect(second.app).not.toContainText('Musterfrau');
+  await second.quiet();
+  await device.close();
+  await quiet();
+});
+
+test('the Sofortmeldung begins with the person, and the employer prints the sheet', async ({
+  page,
+}, testInfo) => {
+  const { app, quiet } = await openHosted(page, APP);
+  await press(app, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  const steps = app.locator('.flow-guide li, ol li');
+  await expect(steps.first()).toContainText('Beschäftigte Person');
+  await app.getByText('Link für: Beschäftigte Person').first().click();
+  const link = await app.getByLabel('Link für: Beschäftigte Person').inputValue();
+  expect(link).toMatch(/#stammdaten=1&formular=sofortmeldung$/);
+
+  await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(
+    app,
+    formFields('sofortmeldung', false),
+    {
+      agFirma: 'Beispiel Bau GmbH',
+      agBetriebsnummer: '12345671',
+      agBranche: 'bau',
+      agFamilienname: 'Musterfrau',
+      agVorname: 'Erika',
+      agBeschaeftigungsbeginn: '01.02.2027',
+    },
+    'agAusweisHinweis',
+  );
+  const sheet = await download(
+    page,
+    app,
+    'Hinweisblatt als PDF erstellen',
+    testInfo.outputPath('hinweisblatt.pdf'),
+  );
+  expect(sheet.name).toMatch(/^Hinweisblatt_[0-9a-f]{8}\.pdf$/);
+  const pages = await pdfPages(sheet.path);
+  expect(pages).toHaveLength(1);
+  const text = JSON.stringify(pages);
+  expect(text).toContain('Beispiel Bau GmbH');
+  expect(text).toContain('Erika Musterfrau');
+  await expect(app).toContainText('Bitte ausdrucken und unterschreiben lassen.');
+  // The question still waits for its answer.
+  await expect(next(app)).toBeDisabled();
+  await press(app, 'Ja, die Person hat ihn erhalten');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await quiet();
+});

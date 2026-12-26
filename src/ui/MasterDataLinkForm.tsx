@@ -13,6 +13,7 @@ import {
   fieldOfKey,
   linkDataFor,
   masterDataRolesText,
+  RETIRED_MASTER_DATA,
   storedValue,
   type MasterData,
 } from '../logic/masterData';
@@ -53,6 +54,8 @@ interface Props {
   initial?: MasterData;
   /** The form that link opens. */
   initialForm?: string;
+  /** „Vorlage erstellen“: the entries come from a questionnaire; what of it stays out, by label. */
+  template?: { personal: readonly string[]; tables: readonly string[] };
   /** Whether it holds entries that are in no copied link yet (stable: a state setter). */
   onTyped: (typed: boolean) => void;
 }
@@ -87,7 +90,9 @@ function entriesOf(
   const single = singlesOf(forms, form).filter(({ key }) => Object.hasOwn(record, key));
   const known = new Set(single.map(({ key }) => key));
   const unknown = [
-    ...unknownMasterDataKeys(catalog, record),
+    ...unknownMasterDataKeys(catalog, record).filter(
+      (key) => !Object.hasOwn(RETIRED_MASTER_DATA, key),
+    ),
     ...Object.keys(record).filter((key) => fieldOfKey(key) !== undefined && !known.has(key)),
   ];
   return {
@@ -96,6 +101,11 @@ function entriesOf(
     kept: { data: Object.fromEntries(unknown.map((key) => [key, record[key] ?? null])), form },
   };
 }
+
+const retiredIn = (record: MasterData = {}): string[] =>
+  Object.entries(RETIRED_MASTER_DATA).flatMap(([key, label]) =>
+    Object.hasOwn(record, key) ? [label] : [],
+  );
 
 /** The questions a link for this form may preselect besides the master data. */
 function singlesOf(
@@ -139,7 +149,7 @@ function opensOf(
   return data === undefined ? undefined : '';
 }
 
-export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: Props) {
+export function MasterDataLinkForm({ registry, initial, initialForm, template, onTyped }: Props) {
   const forms = useMemo(() => latestForms(registry), [registry]);
   // What the link opens is chosen first, then only that form's data are shown (Tobias 2026-11-05);
   // "" = the start page with the data of every form, undefined = not chosen yet.
@@ -168,6 +178,8 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
   };
   const [pasted, setPasted] = useState('');
   const [message, setMessage] = useState<BannerMessage | undefined>();
+  // What an older link holds that no form asks for any more.
+  const [retired, setRetired] = useState(() => retiredIn(initial));
 
   // Until a form is chosen all of it is shown; a single answer stays with its own form.
   const keptHere = opens === undefined ? kept.data : (linkDataFor(kept, opens) ?? {});
@@ -244,6 +256,7 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
     const read = entriesOf(catalog, forms, parsed.data, parsed.form);
     setEntries(read);
     setLinked(read);
+    setRetired(retiredIn(parsed.data));
     setOpens(now);
     // The button is locked with the emptied box: the focus goes on to the next question.
     document.getElementById('master-opens')?.focus({ preventScroll: true });
@@ -274,57 +287,84 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
           }}
         />
       )}
-      <p>
-        In den Link gehören Angaben, die in jedem Fragebogen gleich sind, etwa zum Betrieb oder zur
-        Kanzlei. Öffnet er ein bestimmtes Formular, können Sie auch Fragen vorbelegen, die Sie
-        meistens gleich beantworten. Daten einzelner Personen gehören nicht hinein. Was Sie leer
-        lassen, steht nicht im Link: Im Fragebogen gilt dann die Vorbelegung des Formulars, oder die
-        Frage bleibt offen. Auch jede Angabe im Link ist nur eine Vorbelegung: Die Frage kommt
-        trotzdem, und die Antwort lässt sich ändern.
-      </p>
-      <div className="master-entry">
-        <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>
-        <div className="master-link">
-          <input
-            id="master-paste"
-            value={pasted}
-            onChange={(event) => setPasted(event.target.value)}
-            placeholder="https://…#stammdaten=1&…"
-          />
-          <button type="button" disabled={pasted.trim() === ''} onClick={readPasted}>
-            Einlesen
-          </button>
-        </div>
-      </div>
+      {template && (
+        <>
+          <p>
+            Die Vorlage ist ein Link mit Ihren bisherigen Antworten. Prüfen Sie unten, was er
+            vorbelegen soll, und kopieren Sie ihn am Ende der Seite. Jedes Öffnen beginnt einen
+            neuen Fragebogen; der jetzige bleibt unverändert.
+          </p>
+          {template.personal.length > 0 && (
+            <p className="muted">
+              Nicht übernommen, weil es nur diese eine Person betrifft:{' '}
+              {template.personal.join(', ')}.
+            </p>
+          )}
+          {template.tables.length > 0 && (
+            <p className="muted">
+              Nicht übernommen, weil ein Link keine Tabellen aufnehmen kann:{' '}
+              {template.tables.join(', ')}.
+            </p>
+          )}
+        </>
+      )}
+      {!template && (
+        <>
+          <p>
+            In den Link gehören Angaben, die in jedem Fragebogen gleich sind, etwa zum Betrieb oder
+            zur Kanzlei. Öffnet er ein bestimmtes Formular, können Sie auch Fragen vorbelegen, die
+            Sie meistens gleich beantworten. Daten einzelner Personen gehören nicht hinein. Was Sie
+            leer lassen, steht nicht im Link: Im Fragebogen gilt dann die Vorbelegung des Formulars,
+            oder die Frage bleibt offen. Auch jede Angabe im Link ist nur eine Vorbelegung: Die
+            Frage kommt trotzdem, und die Antwort lässt sich ändern.
+          </p>
+          <div className="master-entry">
+            <label htmlFor="master-paste">Vorhandenen Link einfügen (optional)</label>
+            <div className="master-link">
+              <input
+                id="master-paste"
+                value={pasted}
+                onChange={(event) => setPasted(event.target.value)}
+                placeholder="https://…#stammdaten=1&…"
+              />
+              <button type="button" disabled={pasted.trim() === ''} onClick={readPasted}>
+                Einlesen
+              </button>
+            </div>
+          </div>
+        </>
+      )}
       {message && <Banner message={message} onClose={() => setMessage(undefined)} />}
 
-      <div className="master-entry">
-        <label htmlFor="master-opens" className="master-question">
-          Was soll der Link öffnen?
-        </label>
-        <select
-          id="master-opens"
-          value={opens ?? NOT_CHOSEN}
-          onChange={(event) => setOpens(event.target.value)}
-        >
-          {opens === undefined && (
-            <option value={NOT_CHOSEN} disabled>
-              Bitte wählen …
-            </option>
-          )}
-          {forms.map((form) => (
-            <option key={form.definition.id} value={form.definition.id}>
-              einen neuen Fragebogen „{form.definition.title}“
-            </option>
-          ))}
-          <option value="">die Startseite (das Formular wählt man dort)</option>
-        </select>
-        <p className="help">
-          Danach zeigt die Seite nur die Angaben, die dieses Formular nutzt; für die Startseite die
-          aller Formulare. Der Link nennt nur das Formular, keine Fassung: Er öffnet immer die
-          neueste Fassung, auch nach einer Aktualisierung der App.
-        </p>
-      </div>
+      {!template && (
+        <div className="master-entry">
+          <label htmlFor="master-opens" className="master-question">
+            Was soll der Link öffnen?
+          </label>
+          <select
+            id="master-opens"
+            value={opens ?? NOT_CHOSEN}
+            onChange={(event) => setOpens(event.target.value)}
+          >
+            {opens === undefined && (
+              <option value={NOT_CHOSEN} disabled>
+                Bitte wählen …
+              </option>
+            )}
+            {forms.map((form) => (
+              <option key={form.definition.id} value={form.definition.id}>
+                einen neuen Fragebogen „{form.definition.title}“
+              </option>
+            ))}
+            <option value="">die Startseite (das Formular wählt man dort)</option>
+          </select>
+          <p className="help">
+            Danach zeigt die Seite nur die Angaben, die dieses Formular nutzt; für die Startseite
+            die aller Formulare. Der Link nennt nur das Formular, keine Fassung: Er öffnet immer die
+            neueste Fassung, auch nach einer Aktualisierung der App.
+          </p>
+        </div>
+      )}
 
       {shown?.groups.map((group) => (
         <div key={group.title} className="summary-section">
@@ -363,6 +403,13 @@ export function MasterDataLinkForm({ registry, initial, initialForm, onTyped }: 
       {left.length > 0 && (
         <p className="muted">
           Nicht in diesem Link, weil sie zu anderen Formularen gehören: {left.join('; ')}.
+        </p>
+      )}
+
+      {retired.length > 0 && (
+        <p className="muted">
+          Wird nicht mehr gefragt und steht deshalb nicht im neuen Link: {retired.join(', ')}. Der
+          alte Link funktioniert weiter.
         </p>
       )}
 
@@ -486,8 +533,8 @@ export function SingleAnswers({
       <p className="muted">
         Hier können Sie auch andere Fragen aus dem Teil {parts.join(' und ')} vorbelegen, die Sie
         meistens gleich beantworten. Kommt eine Frage nur in manchen Fällen, gilt die Vorbelegung
-        dann. Bitte keine Daten einzelner Personen, zum Beispiel Name oder Lohn: Der Link bleibt in
-        Lesezeichen und Nachrichten stehen.
+        dann. Bitte keine Daten einzelner Personen, zum Beispiel Name oder Geburtsdatum: Der Link
+        bleibt in Lesezeichen und Nachrichten stehen.
       </p>
       {added.map((entry) => (
         <EntryInput

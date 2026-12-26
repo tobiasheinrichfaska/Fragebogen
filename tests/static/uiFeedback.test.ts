@@ -230,7 +230,9 @@ describe('nothing typed is dropped and no button does nothing, cycle 8', () => {
     const interview = source('InterviewScreen.tsx');
     expect(interview).toContain('if (typedSince(first.text, text)) leave(previousStep);');
     expect(interview).toContain('onBack={back}');
-    expect(interview).toContain('onClick={onBack ?? (() => onSession(previousStep(session)))}');
+    expect(source('Nav.tsx')).toContain(
+      'onClick={onBack ?? (() => onSession(previousStep(session)))}',
+    );
     const table = source('TableStep.tsx');
     expect(table).toMatch(/className="back"\s+disabled=\{first\}\s+onClick=\{back\}/);
     expect(table).toContain('rows === untouched ? session : commitRows(false)');

@@ -21,6 +21,7 @@ const ANSWERS: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
+  agAusweisHinweis: 'ausgehaendigt',
   familienname: 'Musterfrau',
   vorname: 'Erika',
   namensbestandteile: 'Nein',
@@ -67,12 +68,7 @@ async function answerUntilSummary(page: Page, stopAt?: string): Promise<void> {
     if (current === 'Zusammenfassung') return;
     if (stopAt !== undefined && FIELDS.get(current)?.id === stopAt) return;
     if (current.startsWith('Datenschutz') || current.startsWith('Hinweis')) {
-      await press(
-        page,
-        current.startsWith('Datenschutz')
-          ? 'Ich habe den Hinweis gelesen.'
-          : 'Ich habe diesen Hinweis auf Papier erhalten.',
-      );
+      await press(page, 'Ich habe den Hinweis gelesen.');
       await press(page, 'Weiter');
       await expect.poll(() => heading(page)).not.toBe(current);
       continue;

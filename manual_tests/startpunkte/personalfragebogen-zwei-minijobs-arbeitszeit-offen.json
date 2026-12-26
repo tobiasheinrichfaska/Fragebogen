@@ -66,7 +66,6 @@
       "role": "arbeitgeber",
       "answers": {
         "agFirma": "Beispiel Bau GmbH",
-        "agBetriebsnummer": "12345671",
         "agFamilienname": "Musterfrau",
         "agVorname": "Erika",
         "agVertragsbeginnAbweichend": false,
@@ -93,7 +92,6 @@
         "agVwl": false,
         "agBav": "keine",
         "agSchwerbehinderung": "nein",
-        "agSteuernummer": "93815/08152",
         "agBeschaeftigungsbeginn": "01.09.2026",
         "agMonatsentgelt": "400,00",
         "agBeschaeftigungsart": "minijob",

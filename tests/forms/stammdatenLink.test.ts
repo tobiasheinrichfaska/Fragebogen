@@ -15,6 +15,7 @@ import {
   masterDataRolesText,
   mergedMasterData,
   presettableFields,
+  RETIRED_MASTER_DATA,
   unusableFieldKeys,
   type MasterData,
 } from '../../src/logic/masterData';
@@ -330,9 +331,11 @@ describe('the master-data catalogue of all forms', () => {
       'pauschal5',
       'pruefen',
     ]);
-    for (const key of ['tarifvertrag', 'betriebsstaette', 'gefahrtarifstelle', 'mandantennummer']) {
+    for (const key of ['betriebsnummer', 'betriebsstaette', 'landwirtschaft', 'mandantennummer']) {
       expect(keys).toContain(key);
     }
+    // Tobias 2026-12-26: what the Kanzlei has of every firm is no longer asked.
+    expect(keys.filter((key) => Object.hasOwn(RETIRED_MASTER_DATA, key))).toEqual([]);
   });
 
   it('stores entered values as the link carries them, with the reason for a wrong one', () => {
@@ -475,7 +478,8 @@ describe('link addresses', () => {
 // Audit 2026-12-25: „Sozialkassen“ in the link without the „Ja“ before it were never entered, and
 // nobody was told.
 describe('what the link holds but the form will not ask', () => {
-  const forms = latest(allForms);
+  // The last version with the Sozialkassen, whose names rest on another entry of the link.
+  const forms = [formVersion('personalfragebogen', '1.5.0')];
   const named = (record: MasterData) =>
     masterDataNotAsked(forms, record).map(({ question, when }) => [question, when]);
   const kassen = 'An welchen Sozialkassen nimmt Ihr Betrieb teil?';

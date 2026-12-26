@@ -9,7 +9,9 @@ import {
   expectQuiet,
   formFields,
   heading,
+  jointQuestion,
   openTestApp,
+  passJointPage,
   pdfPages,
   press,
   sign,
@@ -30,21 +32,12 @@ test.beforeEach(async ({ page }) => {
 // Fictitious data only; values as a tester types them, choices by option id.
 const EMPLOYER: Readonly<Record<string, string>> = {
   agFirma: 'Beispiel Bau GmbH',
-  agBetriebsnummer: '12345671',
-  // Voluntary when asked, required once the job is a Minijob.
-  agSteuernummer: '93815/08152',
   agFamilienname: 'Musterfrau',
   agVorname: 'Erika',
   agBeschaeftigungsbeginn: '01.09.2026',
   agVertragsbeginnAbweichend: 'Nein',
   agFrueherBeschaeftigt: 'Nein',
   agArbeitsortBundesland: 'BW',
-  agPrivathaushalt: 'Nein',
-  agLandwirtschaft: 'Nein',
-  agSozialkasse: 'nein',
-  agSeeschifffahrt: 'Nein',
-  agAuslandSvBetrieb: 'Nein',
-  agBetriebsart: 'keine',
   agHeimarbeit: 'Nein',
   agSonderstatus: 'keiner',
   agEntgeltArt: 'monatsentgelt',
@@ -168,7 +161,9 @@ async function forward(
     if (current === 'Zusammenfassung') return;
     const field = fieldAt(current);
     if (walk.stopAt !== undefined && field?.id === walk.stopAt) return;
+    if (walk.stopAt && (await jointQuestion(app, walk.stopAt).count()) > 0) return;
     await walk.each?.();
+    if (await passJointPage(app, [], {})) continue;
     if (field) walk.seen?.push(field.id);
     const value = field ? answers[field.id] : undefined;
     if (!field) {

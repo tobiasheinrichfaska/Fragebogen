@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fieldsById } from '../../src/logic/form';
 import { compareVersions } from '../../src/logic/formRegistry';
 import { checkHints } from '../../src/logic/hints';
-import { masterDataKeysOf } from '../../src/logic/masterData';
+import { masterDataKeysOf, RETIRED_MASTER_DATA } from '../../src/logic/masterData';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
 import {
   answer,
@@ -158,7 +158,14 @@ describe('master-data keys across versions (bookmark links stay valid)', () => {
     if (!newest) return;
     const newestKeys = keysOf(newest);
     for (const definition of ofForm) {
-      const lost = [...keysOf(definition)].filter((key) => !newestKeys.has(key));
+      // What nobody is asked for any more is passed over in an older link, not an error.
+      const lost = [...keysOf(definition)].filter(
+        (key) =>
+          !newestKeys.has(key) &&
+          !Object.hasOwn(RETIRED_MASTER_DATA, key) &&
+          // The Sofortmeldung goes on asking for it (Tobias 2026-12-26).
+          !(id === 'personalfragebogen' && key === 'betriebsnummer'),
+      );
       expect(lost, `${id} ${definition.version} → ${newest.version}`).toEqual([]);
     }
   });
