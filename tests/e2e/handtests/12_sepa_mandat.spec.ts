@@ -1085,6 +1085,8 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem geschützten Link zur Weitergabe geöffnet.');
+  await at(main, 'So läuft es ab');
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   // The link leaves the address with the first thing done, as in MT-124.
   expect(device.url()).toBe(link);
