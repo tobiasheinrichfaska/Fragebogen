@@ -724,6 +724,8 @@ for (const screen of SCREENS) {
         page.getByRole('heading', { name: 'Angefangener Fragebogen gefunden' }),
       ).toBeVisible();
       await net.look('Angefangener Fragebogen');
+      await press(app, newestPublished('sofortmeldung').definition.title);
+      await net.look('Angefangener Fragebogen, ein anderer offen', { focus: 'seen' });
       await press(app, 'Fortsetzen');
       await net.look('Fortgesetzt', { focus: 'seen' });
       net.none();

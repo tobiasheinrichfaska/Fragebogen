@@ -3,7 +3,7 @@
 // Kanzlei's reading never stuck on "Wird gelesen …", repeated lines of a message all shown. Rendered
 // to markup or read from the source; the screens themselves are in tests/e2e.
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { FieldDefinition } from '../../src/logic/model';
 import type { MasterDataEntry } from '../../src/logic/masterDataCatalog';
@@ -15,6 +15,7 @@ import { FieldInput } from '../../src/ui/FieldInput';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { EntryInput } from '../../src/ui/MasterDataLinkForm';
 import { unreadableFile } from '../../src/ui/pdfActions';
+import { ResumeOffer } from '../../src/ui/ResumeOffer';
 import { TableStep } from '../../src/ui/TableStep';
 import { TransferLinkSection } from '../../src/ui/TransferLinkSection';
 import { registeredFrom } from '../support/formFiles';
@@ -54,7 +55,7 @@ describe('copy feedback (finding 4)', () => {
 
 // Audit 2026-12-25: with every part done the link still went to „die Person, die als Nächstes ausfüllt“.
 describe('whom a link to pass on is for', () => {
-  const markup = (recipient: string | undefined) =>
+  const markup = (recipient: string | undefined, interim = false) =>
     renderToStaticMarkup(
       createElement(TransferLinkSection, {
         transfer: {
@@ -62,7 +63,7 @@ describe('whom a link to pass on is for', () => {
           url: 'https://fragebogen.test/#x',
           base: 'https://fragebogen.test/',
           questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
-          interim: false,
+          interim,
         },
         recipient,
         choice: undefined,
@@ -75,6 +76,36 @@ describe('whom a link to pass on is for', () => {
     expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
     expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
     expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
+  });
+
+  // Audit 2026-12-25: „… unterschrieben ist damit noch nichts“ stood right under a signature just given.
+  it('says of an interim state what stays open and what is done, true for both', () => {
+    const text = markup(undefined, true);
+    expect(text).not.toContain('noch nichts');
+    expect(text).toContain('abgeschlossene und unterschriebene Teile gehen unverändert mit');
+  });
+});
+
+// Audit 2026-12-25: nothing is kept while the offer is open (resumeAction), and nobody said so; the
+// questionnaire begun below it was lost with the tab.
+describe('the offer of an interrupted questionnaire', () => {
+  const markup = (otherOpen: boolean) =>
+    renderToStaticMarkup(
+      createElement(ResumeOffer, {
+        record: {
+          title: 'Test',
+          savedAt: '2026-12-24T10:00:00.000Z',
+        } as ComponentProps<typeof ResumeOffer>['record'],
+        otherOpen,
+        onContinue: noop,
+        onDelete: noop,
+      }),
+    );
+
+  it('says that another questionnaire open below is not kept, and what to do', () => {
+    expect(markup(false)).not.toContain('merkt sich dieser Browser');
+    expect(markup(true)).toContain('merkt sich dieser Browser den Fragebogen unten nicht');
+    expect(markup(true)).toContain('Zwischenstand speichern');
   });
 });
 
