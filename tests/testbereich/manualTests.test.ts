@@ -231,6 +231,24 @@ describe('manual_tests/ as the catalogue', () => {
     expect(apart).toEqual([]);
   });
 
+  // „PDF erstellen“ first asks „Mit Kennwort schützen?“ (2026-11-13); a test that presses it names the
+  // answer, or the tester waits for a download that does not come (audit 2026-12-26).
+  it('answers the question about the password wherever a test makes the PDF', () => {
+    const pressed = cases.filter((c) =>
+      c.parts
+        .filter((part) => part.label === 'Einstieg' || part.label === 'Schritte')
+        .flatMap((part) => part.blocks)
+        .flatMap((block) => (block.kind === 'list' ? block.items : textsOf(block)))
+        .some((text) => text.includes('„PDF erstellen“')),
+    );
+    expect(pressed.length).toBeGreaterThan(8);
+    const silent = pressed.filter((c) => {
+      const texts = c.parts.flatMap((part) => part.blocks.flatMap(textsOf));
+      return !texts.some((text) => /\*\*„(?:Ohne Kennwort|Mit Kennwort schützen)“\*\*/.test(text));
+    });
+    expect(silent.map((c) => c.id)).toEqual([]);
+  });
+
   // Tobias 2026-11-01 (first test report): tests that cannot run in the hosted test area say so.
   it('marks the tests that cannot run in the test area, with the reason', () => {
     const notOffered = cases.filter((c) => !testAreaOf(c).offered).map((c) => c.id);
