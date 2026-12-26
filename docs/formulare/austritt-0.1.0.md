@@ -9,7 +9,7 @@
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Ende des Arbeitsverhältnisses“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 26.12.2026 um 02:02 |
-| Definition (SHA-256) | af0b8f347a6cff597f64906fd4577ff72499c4e52a2ac8d0f9afe0cd0c1b5468 |
+| Definition (SHA-256) | 6483e1a4b4fea5e70aa1c292e9ca4218768992661e27d4272d8c51164fdd018d |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -319,11 +319,15 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Arbeitgeber
 - Art: wird in der App gelesen und bestätigt
-- Stand: 03.11.2026
+- Stand: 26.12.2026
 - Nur wenn bei „Art des Endes“ „Kündigung durch Sie als Arbeitgeber“ gewählt ist
 - Warum: Der besondere Kündigungsschutz betrifft nur eine Kündigung durch den Arbeitgeber.
 
-> Bei manchen Beschäftigten braucht eine Kündigung durch Sie vorher die Zustimmung einer Behörde, oder sie ist zeitweise verboten. Das betrifft vor allem schwerbehinderte und ihnen gleichgestellte Menschen nach sechs Monaten Beschäftigung (vorherige Zustimmung des Integrationsamts, Beteiligung der Schwerbehindertenvertretung; §§ 151, 168, 173, 178 SGB IX), die Zeit ab dem Verlangen von Elternzeit und während der Elternzeit (§ 18 BEEG), Pflegezeit (§ 5 PflegeZG), Schwangerschaft und die Zeit nach einer Entbindung (§ 17 MuSchG) sowie Mitglieder eines Betriebsrats oder Wahlvorstands (§ 15 KSchG). Dieser Fragebogen fragt nicht, ob einer dieser Fälle vorliegt. Klären Sie das bitte vor einer Kündigung.
+> Bei manchen Beschäftigten braucht eine Kündigung durch Sie vorher die Zustimmung einer Behörde, oder sie ist zeitweise verboten. Das betrifft vor allem schwerbehinderte und ihnen gleichgestellte Menschen (§ 151 SGB IX), die Zeit ab dem Verlangen von Elternzeit und während der Elternzeit (§ 18 BEEG), Pflegezeit (§ 5 PflegeZG), Schwangerschaft und die Zeit nach einer Entbindung (§ 17 MuSchG) sowie Mitglieder eines Betriebsrats oder Wahlvorstands (§ 15 KSchG).
+>
+> Für schwerbehinderte und gleichgestellte Menschen gilt: Hat Ihr Betrieb eine Schwerbehindertenvertretung, ist diese vorher zu beteiligen, auch in den ersten sechs Monaten; sonst ist die Kündigung unwirksam (§ 178 Abs. 2 SGB IX). Nach sechs Monaten Beschäftigung braucht die Kündigung außerdem vorher die Zustimmung des Integrationsamts (§§ 168, 173 SGB IX).
+>
+> Dieser Fragebogen fragt nicht, ob einer dieser Fälle vorliegt. Klären Sie das bitte vor einer Kündigung.
 >
 > Das ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.
 
