@@ -282,7 +282,9 @@ describe('check hints — definition rules', () => {
       'geringfuegigNebenKurzfristigenVerzichtNachBeginn',
       'hoechstensDreiMonate',
       'hoechstensGeringfuegigkeitsgrenze',
+      'hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige',
       'hoechstensGeringverdienergrenze',
+      'ibanAusserhalbSepa',
       'imUebergangsbereich',
       'imUebergangsbereichMitAnderenBeschaeftigungen',
       'inSpaeteremMonat',
@@ -304,6 +306,7 @@ describe('check hints — definition rules', () => {
       'kurzfristigJeNachArbeitstagen',
       'kurzfristigNachArbeitstagen',
       'listeneintragNichtGueltig',
+      'mehrAls24StundenJeArbeitstag',
       'mehrAls26WochenUeber20Stunden',
       'mehrArbeitstageAlsKalendertage',
       'mindestens15Wochenstunden',
@@ -338,6 +341,7 @@ describe('check hints — definition rules', () => {
       'regelaltersgrenzeNichtErreicht',
       'ruhendeBeschaeftigungUeberJahresarbeitsentgeltgrenze',
       'spaeterAls',
+      'teilUeberGesamtbetrag',
       'ueberBeitragsbemessungsgrenze',
       'ueberBeitragsbemessungsgrenzeOhneKurzfristige',
       'ueberGeringfuegigkeitsgrenze',
@@ -1359,6 +1363,38 @@ describe('the BIC against the IBAN', () => {
   it('skips missing answers', () => {
     expect(HINT_TESTS.bicPasstNichtZurIban?.run([null, 'BYLADEM1'])).toBeUndefined();
     expect(HINT_TESTS.bicPasstNichtZurIban?.run(['DE02120300000000202051', null])).toBeUndefined();
+  });
+});
+
+// Audit 2026-12-26: a share of an amount is no more than the amount; the cent decides, not the text.
+describe('a share above its whole amount', () => {
+  const run = (whole: FieldValue, share: FieldValue) =>
+    HINT_TESTS.teilUeberGesamtbetrag?.run([share, whole])?.holds;
+
+  it('holds from one cent above, also in one row of a table', () => {
+    expect(run('100.00', '100.00')).toBe(false);
+    expect(run('100.00', '100.01')).toBe(true);
+    expect(run('99.00', '100.00')).toBe(true);
+    expect(run(['100.00', '40.00'], ['50.00', '40.01'])).toBe(true);
+    expect(run(['100.00', '40.00'], ['50.00', '40.00'])).toBe(false);
+  });
+
+  it('says nothing about an amount not given', () => {
+    expect(run('100.00', null)).not.toBe(true);
+    expect(run(null, '100.00')).not.toBe(true);
+    expect(run([null, '40.00'], ['100.00', '40.00'])).not.toBe(true);
+  });
+});
+
+describe('an IBAN outside SEPA', () => {
+  const run = (iban: FieldValue) => HINT_TESTS.ibanAusserhalbSepa?.run([iban]);
+
+  it('takes the country of the IBAN', () => {
+    expect(run('DE02120300000000202051')?.holds).toBe(false);
+    expect(run('CH9300762011623852957')?.holds).toBe(false);
+    expect(run('GB29NWBK60161331926819')?.holds).toBe(false);
+    expect(run('TR330006100519786457841326')?.holds).toBe(true);
+    expect(run(null)?.holds).not.toBe(true);
   });
 });
 

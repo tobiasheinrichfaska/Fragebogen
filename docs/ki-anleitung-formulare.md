@@ -283,6 +283,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   `unter60Jahren` (Datum, Datum: Geburtsdatum, Beginn einer Altersrente: an diesem Tag noch keine 60 oder noch nicht
   geboren); `mehrArbeitstageAlsKalendertage` (Zahl, Datum, Datum: mehr Arbeitstage als Kalendertage vom Beginn bis
   zum Ende; auch drei Spalten einer Tabelle);
+  `mehrAls24StundenJeArbeitstag` (Auswahl, 16 Zahlen: die Felder von `wenigerAls35Wochenstunden`, dann Arbeitstage pro
+  Woche, im Schichtzyklus und im Jahr: mehr als 24 Stunden je Arbeitstag; ohne Stunden oder Tage kein Ergebnis);
+  `teilUeberGesamtbetrag` (Betrag, Betrag: der erste ist ein Teil des zweiten, aber höher als dieser; auch zwei Spalten
+  einer Tabelle);
   `rechtsanspruchUeberGeringfuegigkeitsgrenze` (Auswahl Arbeitszeitmodell und dieselben elf Stundenfelder,
   Stunden und Wochen eines Schichtzyklus, Stundenlohn, dann die Felder von `hoechstensGeringfuegigkeitsgrenze`: das
   angegebene Entgelt hält die Minijob-Grenze ein, die Wochenstunden ergeben mit dem Stundenlohn oder dem Mindestlohn
@@ -290,7 +294,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   liegt zwischen Minijob-Grenze und 2.000 €, der Anspruch aus den Stunden darüber);
   `rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige` und `rechtsanspruchUeberUebergangsbereichOhneKurzfristige`
   (die Felder des jeweiligen Tests, dann Praktikum bis und die 33 Felder der Aushilfe-Tests: ebenso, aber nicht bei einer sicher
-  kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `monatserster` (Datum: es ist der Erste eines Monats);
+  kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`
+  (die Felder von `hoechstensGeringfuegigkeitsgrenze`, dann dieselben: Entgelt bis zur Minijob-Grenze, aber nicht bei
+  einer solchen kurzfristigen Beschäftigung); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze, neben einer laufenden Hauptbeschäftigung mit dem Status der Person auch darüber, dann mit „prüfen“); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigNachArbeitstagen` (feste Wochentage, Arbeitstage pro Woche, Arbeitstage und Wochen eines Schichtzyklus, Arbeitstage im Jahr, dann die Felder der
@@ -407,6 +413,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   daneben, außer sie ruht in der Elternzeit); `versicherungsnummerWeichtAb` (Versicherungsnummer, Geburtsdatum,
   Geburtsname, Familienname, Geschlecht: Datumsteil, Anfangsbuchstabe oder Seriennummer passen nicht – nur ein
   Hinweis); `bicPasstNichtZurIban` (IBAN, Textfeld mit BIC: das Land im BIC passt nicht zur IBAN);
+  `ibanAusserhalbSepa` (IBAN: das Land der IBAN gehört nicht zum SEPA-Raum);
   `plzAuslandFormat` (Auswahl des Staats, Textfeld: die Postleitzahl hat nicht das Format nach Anlage 18 des
   Rundschreibens Meldeverfahren).
 
@@ -445,6 +452,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`andereAlsEinMinijob`** 4: `choice`, `date`, `date`, `money`
 - **`versicherungsnummerWeichtAb`** 5: `svNumber`, `date`, `text`, `text`, `choice`
 - **`bicPasstNichtZurIban`** 2: `iban`, `text`
+- **`ibanAusserhalbSepa`** 1: `iban`
 - **`plzAuslandFormat`** 2: `choice`, `text`
 - **`werkstudentenprivileg`** 8: `boolean`, `number`, `boolean`, `boolean`, `date`, `date`, `boolean`, `number`
 - **`werkstudentenprivilegMitZeiten`** 11: `boolean`, `number`, `boolean`, `boolean`, `date`, `date`, `boolean`, `number`, `date`, `date`, `number`
@@ -458,6 +466,8 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`wenigerAls35Wochenstunden`** 14: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`mindestens40Wochenstunden`** 14: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`mehrArbeitstageAlsKalendertage`** 3: `number`, `date`, `date`
+- **`mehrAls24StundenJeArbeitstag`** 17: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`teilUeberGesamtbetrag`** 2: `money`, `money`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenze`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberUebergangsbereich`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
@@ -504,6 +514,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`minijobNebenHauptbeschaeftigung`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
 - **`minijobNebenRuhenderHauptbeschaeftigung`** 11: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money`
 - **`hoechstensGeringfuegigkeitsgrenze`** 8: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
+- **`hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`** 42: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
 - **`ueberGeringfuegigkeitsgrenze`** 8: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`imUebergangsbereich`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
 - **`imUebergangsbereichMitAnderenBeschaeftigungen`** 12: `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `date`, `choice`, `money`, `money` – wahlweise dahinter bis zu 1: `boolean`
