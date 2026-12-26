@@ -53,12 +53,22 @@ function dataUrlBytes(url: string): Uint8Array {
 
 let pdfjsModule: Promise<PdfJsLike> | undefined;
 
-/** pdf.js runs in the main thread: file:// forbids blob: workers (spike, docs/spike-pdf.md). */
+/**
+ * pdf.js runs in the main thread: file:// forbids blob: workers (spike, docs/spike-pdf.md). Its
+ * „legacy“ build: the other one needs functions browsers have only since 2025/2026, and on an iPhone
+ * with iOS 18 no PDF could be read (2026-12-26, tests/e2e/olderBrowser.spec.ts).
+ */
 function pdfjs(): Promise<PdfJsLike> {
+  // The one function that build expects of every browser and Safari has only since 17.4 (March 2024).
+  (Promise as unknown as { withResolvers?: () => object }).withResolvers ??= () => {
+    const made: { resolve?: unknown; reject?: unknown } = {};
+    const promise = new Promise((resolve, reject) => Object.assign(made, { resolve, reject }));
+    return { promise, ...made };
+  };
   pdfjsModule ??= (async () => {
     const [library, worker] = await Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs'),
+      import('pdfjs-dist/legacy/build/pdf.min.mjs'),
+      import('pdfjs-dist/legacy/build/pdf.worker.min.mjs'),
     ]);
     (globalThis as unknown as { pdfjsWorker: unknown }).pdfjsWorker = worker;
     return library as unknown as PdfJsLike;

@@ -126,6 +126,15 @@ function rowText(row: FieldValue, field: FieldDefinition): string {
     .join('; ');
 }
 
+/** Stored sorted by id (canon 1); read in the order of the options, e.g. Montag before Dienstag. */
+function chosenLabels(value: readonly unknown[], field: FieldDefinition): string[] {
+  const ids = value.map(String);
+  const labels = optionLabelsOf(field);
+  const chosen = new Set(ids);
+  const known = [...labels].filter(([id]) => chosen.has(id)).map(([, label]) => label);
+  return [...known, ...ids.filter((id) => !labels.has(id))];
+}
+
 const FORMATTERS: Readonly<
   Record<FieldType, (value: FieldValue, field: FieldDefinition) => string>
 > = {
@@ -135,16 +144,8 @@ const FORMATTERS: Readonly<
   money: (value) => (typeof value === 'string' ? money(value) : String(value)),
   boolean: (value) => (value === true ? 'Ja' : 'Nein'),
   choice: (value, field) => optionLabel(field, String(value)),
-  // Stored sorted by id (canon 1); read in the order of the options, e.g. Montag before Dienstag.
-  multiChoice: (value, field) => {
-    if (!Array.isArray(value)) return String(value);
-    const ids = value.map(String);
-    const labels = optionLabelsOf(field);
-    const chosen = new Set(ids);
-    const known = [...labels].filter(([id]) => chosen.has(id)).map(([, label]) => label);
-    const unknown = ids.filter((id) => !labels.has(id));
-    return [...known, ...unknown].join(', ');
-  },
+  multiChoice: (value, field) =>
+    Array.isArray(value) ? chosenLabels(value, field).join(', ') : String(value),
   iban: (value) => (typeof value === 'string' ? groupedText('iban', value) : String(value)),
   taxId: (value) => (typeof value === 'string' ? groupedText('taxId', value) : String(value)),
   svNumber: (value) => (typeof value === 'string' ? groupedText('svNumber', value) : String(value)),
@@ -214,6 +215,23 @@ export function suggestedText(
 export function displayValue(field: FieldDefinition, value: FieldValue | undefined): string {
   if (value === undefined || value === null) return EMPTY_VALUE;
   return FORMATTERS[field.type](value, field);
+}
+
+/** Labels up to this length stand side by side in a printed answer (weekdays), longer ones as a list. */
+const SHORT_LABEL = 20;
+
+/**
+ * An answer as the PDF prints it: several chosen options below each other as a list, so everyone sees
+ * at a glance what e.g. a consent covers (Tobias 2026-12-26); everything else as on the screen.
+ */
+export function printedValue(field: FieldDefinition, value: FieldValue | undefined): string {
+  if (field.type !== 'multiChoice' || !Array.isArray(value) || value.length < 2) {
+    return displayValue(field, value);
+  }
+  const labels = chosenLabels(value, field);
+  return labels.some((label) => label.length > SHORT_LABEL)
+    ? labels.map((label) => `– ${label}`).join('\n')
+    : labels.join(', ');
 }
 
 /** How much of an answer a message or a question repeats; the longest text a published form lets a role take over. */

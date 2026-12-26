@@ -8,8 +8,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** The worker file the app imports (src/ui/pdfActions.ts), below node_modules. */
-export const WORKER_FILE = 'pdfjs-dist/build/pdf.worker.min.mjs';
+/**
+ * The worker file the app imports (src/ui/pdfActions.ts), below node_modules: the „legacy“ build, for
+ * browsers a year or two old.
+ */
+export const WORKER_FILE = 'pdfjs-dist/legacy/build/pdf.worker.min.mjs';
 
 /** pdf.js's own names of its decoders without WebAssembly, in its folder `wasm`. */
 export const DECODER_FILES: readonly string[] = [
@@ -36,7 +39,7 @@ const NAMED = /\b_noWasmFilename\s*=\s*"([^"]*)"/g;
  * worker file, so the bundler finds them), and with every warning also given to
  * `globalThis.pdfjsWarning` where src/io/pdfReader.ts has set it.
  */
-export function withBundledDecoders(code: string, folder = '../wasm/'): string {
+export function withBundledDecoders(code: string, folder = '../../wasm/'): string {
   for (const [what, pattern] of Object.entries({
     'loads its picture decoders': LOAD,
     'defines its warnings': WARN,

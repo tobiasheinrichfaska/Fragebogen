@@ -15,7 +15,7 @@ describe('withBundledDecoders', () => {
     const code = withBundledDecoders(worker);
     expect(code).not.toMatch(/\bimport\(/);
     for (const file of DECODER_FILES) {
-      expect(code).toContain(`from "../wasm/${file}";`);
+      expect(code).toContain(`from "../../wasm/${file}";`);
       expect(readFileSync(join(PACKAGE, 'wasm', file), 'utf8')).toMatch(/export default \w+;\s*$/);
     }
   });

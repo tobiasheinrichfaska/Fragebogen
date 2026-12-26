@@ -1,16 +1,21 @@
-// The draft Zustimmung 1.3.0 (audit 2026-12-26): only what is taken over from another file differs from
-// 1.2.0. With last year's file the Kanzlei got the date of the old letter and the old returns as given
+// The Zustimmung 1.3.0 (audit 2026-12-26): what is taken over from another file differs from 1.2.0, and
+// the label over the list of what the client consents to (Tobias 2026-12-26: „die einzelnen
+// zugestimmten Bereiche als Liste“ in the PDF). With last year's file the Kanzlei got the date of the old letter and the old returns as given
 // answers and was ready at once — the consent named the version sent a year ago (§ 87d Abs. 3 AO).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { writeQuestionnairePdf } from '../../src/io/pdfWriter';
 import { fieldsById } from '../../src/logic/form';
+import { isPlainObject } from '../../src/logic/jcs';
 import { currentPart } from '../../src/logic/questionnaire';
 import { enterRole, startSession, summaryOf, takeOver } from '../../src/logic/session';
 import { completeForm } from '../support/completeForm';
 import { formVersion } from '../support/formFiles';
+import { pieces } from '../support/pdfPieces';
 
 const form = formVersion('steuerfreigabe', '1.3.0');
 const before = formVersion('steuerfreigabe', '1.2.0');
 
-it('differs from 1.2.0 only by what a file hands on', () => {
+it('differs from 1.2.0 only by what a file hands on and one label', () => {
   const kept: string[] = [];
   const plain = (d: typeof form.definition) => ({
     ...d,
@@ -24,7 +29,16 @@ it('differs from 1.2.0 only by what a file hands on', () => {
       }),
     })),
   });
-  expect(plain(form.definition)).toEqual(plain(before.definition));
+  const list = fieldsById(form.definition).get('zustimmungErklaerungen');
+  expect(list?.label).toBe('Zustimmung zu diesen Erklärungen');
+  const expected = JSON.parse(
+    JSON.stringify(plain(before.definition), (_, value: unknown) =>
+      isPlainObject(value) && value.id === 'zustimmungErklaerungen'
+        ? { ...value, label: list?.label }
+        : value,
+    ),
+  ) as unknown;
+  expect(plain(form.definition)).toEqual(expected);
   expect(kept).toEqual(['mandantName', 'zustimmungMandant', 'unterzeichnerName', 'ehegatteName']);
 });
 
@@ -50,3 +64,28 @@ it.each([before, form])('takes over the names of last year’s file only (from %
   const fields = fieldsById(form.definition);
   for (const id of missing ?? []) expect(fields.get(id)?.role).toBe('kanzlei');
 });
+
+it('prints what the client consents to as a list, one return per line', async () => {
+  const font = (name: string) =>
+    new Uint8Array(readFileSync(new URL(`../../assets/fonts/${name}`, import.meta.url)));
+  const fonts = {
+    sans: font('NotoSans-Regular.subset.ttf'),
+    bold: font('NotoSans-SemiBold.subset.ttf'),
+    mono: font('NotoSansMono-Regular.subset.ttf'),
+  };
+  const created = { local: '2026-12-26T10:00:00.000+01:00', utc: '2026-12-26T09:00:00.000Z' };
+  const field = fieldsById(form.definition).get('zustimmungErklaerungen');
+  const all = (field?.options ?? []).map((option) => option.id);
+  const questionnaire = completeForm(form, 'last', undefined, { erklaerungen: all });
+  const written = await writeQuestionnairePdf(
+    { questionnaire, form, origin: 'published', config: {}, created },
+    fonts,
+  );
+  const lines = (await pieces(written.bytes)).map((piece) => piece.text);
+  // Once in the Kanzlei's part and once under the consent, each on a line of its own.
+  for (const { label } of field?.options ?? []) {
+    expect(lines.filter((line) => line === `– ${label}`)).toHaveLength(2);
+  }
+  expect(lines).toContain('Zustimmung zu diesen Erklärungen');
+  if (process.env.SHOW_PDF !== undefined) writeFileSync(process.env.SHOW_PDF, written.bytes);
+}, 60_000);

@@ -16,4 +16,5 @@ declare const __WEB_APP__: boolean;
 declare const __EXPORT_MAPPINGS__: import('./logic/exportMapping').ExportMapping[];
 
 /** pdf.js worker code, run in the main thread ("fake worker") — file:// forbids blob: workers. */
-declare module 'pdfjs-dist/build/pdf.worker.min.mjs';
+declare module 'pdfjs-dist/legacy/build/pdf.worker.min.mjs';
+declare module 'pdfjs-dist/legacy/build/pdf.min.mjs';

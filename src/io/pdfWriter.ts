@@ -37,7 +37,7 @@ import {
 } from '../logic/dataPackage';
 import { encodeDataLines } from '../logic/dataPages';
 import { formatGermanDate } from '../logic/dates';
-import { describeInputTypes, displayValue } from '../logic/display';
+import { describeInputTypes, printedValue } from '../logic/display';
 import { fileNameFor } from '../logic/fileNames';
 import { roleLabel } from '../logic/form';
 import { isTestVersion, registryOf, type RegisteredForm } from '../logic/formRegistry';
@@ -420,7 +420,7 @@ export async function writeQuestionnairePdf(
   // one fits, and the label is repeated with „(Fortsetzung)“ on the next page.
   const prepared = (field: FieldDefinition, value: FieldValue | undefined) => {
     const note = footnotes.get(field.id);
-    const shown = `${displayValue(field, value)}${note === undefined ? '' : `  [${note}]`}`;
+    const shown = `${printedValue(field, value)}${note === undefined ? '' : `  [${note}]`}`;
     const lines = layout
       .printable(shown)
       .split('\n')
