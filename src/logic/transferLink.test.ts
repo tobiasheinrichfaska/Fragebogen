@@ -190,6 +190,24 @@ describe('compact links, version 3 (2026-11-24)', () => {
     expect(expandText(compactText(copy))).toBe(canonicalize(copy));
   });
 
+  // Review 2026-12-26: 22 KB of link grew to a package of 6 MB, and the tab stood still for seconds.
+  it('refuses a link whose rebuilt hashes would exceed the size of a package', () => {
+    const signed = personSigned();
+    const [role = '', versions = []] = Object.entries(signed.parts)[0] ?? [];
+    const many = JSON.parse(compactText(signed)) as Questionnaire;
+    const part = many.parts[role]?.[0];
+    if (!part || versions.length === 0) throw new Error('no part');
+    const data = Object.fromEntries(Array.from({ length: 600 }, (_, i) => [`feld${i}`, null]));
+    const copies = (count: number) =>
+      JSON.stringify({
+        ...many,
+        parts: { [role]: Array.from({ length: count }, () => ({ ...part, data })) },
+      });
+    expect(copies(150).length).toBeLessThan(2_000_000);
+    expect(expandText(copies(150))).toBeUndefined();
+    expect(expandText(copies(20))).toContain('"fieldHashes":{"feld0"');
+  });
+
   it('refuses a changed answer: the rebuilt hashes no longer fit the content hash', () => {
     const signed = personSigned();
     // The answer changes in the compact text, as in a link: it carries no hashes, the reader rebuilds them.

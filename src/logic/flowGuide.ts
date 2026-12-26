@@ -41,14 +41,15 @@ export function organiserReceives(definition: FormDefinition): boolean {
   return organiser === label || organiser.startsWith(`${label} `);
 }
 
-const isSealed = (questionnaire: Questionnaire, role: RoleId): boolean => {
-  const part = currentPart(questionnaire, role);
-  return part !== undefined && part.status !== 'draft';
-};
+const isDraft = (questionnaire: Questionnaire, role: RoleId): boolean =>
+  currentPart(questionnaire, role)?.status === 'draft';
+const isSealed = (questionnaire: Questionnaire, role: RoleId): boolean =>
+  currentPart(questionnaire, role) !== undefined && !isDraft(questionnaire, role);
 
 /**
- * The roles in the order they take their turn: the organiser first, what is completed already
- * before what is open (the order is free), a conditional role right after the one that decides it.
+ * The roles in the order they take their turn: the organiser first, but what is completed already and
+ * then what is begun before the rest (the order is free), a conditional role right after the one that
+ * decides it.
  */
 function rolesInTurn(form: RegisteredForm, questionnaire: Questionnaire): RoleDefinition[] {
   const { definition } = form;
@@ -60,7 +61,8 @@ function rolesInTurn(form: RegisteredForm, questionnaire: Questionnaire): RoleDe
   ];
   const first = [
     ...recommended.filter((role) => isSealed(questionnaire, role.id)),
-    ...recommended.filter((role) => !isSealed(questionnaire, role.id)),
+    ...recommended.filter((role) => isDraft(questionnaire, role.id)),
+    ...recommended.filter((role) => !currentPart(questionnaire, role.id)),
   ];
   const following = new Map<RoleId | undefined, RoleDefinition[]>();
   for (const role of definition.roles) {
@@ -96,18 +98,37 @@ const taskOf = (role: RoleDefinition): string => {
     : 'Teil ausfüllen und abschließen.';
 };
 
+/** Whether a signature that has to hold for another part no longer does: it is given again. */
+const signsAgain = (blockers: readonly Blocker[], role: RoleId): boolean =>
+  blockers.some(
+    (blocker) =>
+      blocker.role === role &&
+      (blocker.code === 'guardianNotBound' || blocker.code === 'conditionalRoleNotBound'),
+  );
+
+/** Drafts of parts that are not needed any more: they only stand in the way (review 2026-12-26). */
+function leftoverDrafts(questionnaire: Questionnaire, form: RegisteredForm): RoleDefinition[] {
+  return form.definition.roles.filter((role) => {
+    const { required, reason } = roleRequirement(form.definition, questionnaire, role);
+    return isDraft(questionnaire, role.id) && !required && reason !== 'pending';
+  });
+}
+
 /** The parts in turn with what is known about each: left out once decided not needed. */
-function turns(questionnaire: Questionnaire, form: RegisteredForm) {
+function turns(questionnaire: Questionnaire, form: RegisteredForm, blockers: readonly Blocker[]) {
   const all = rolesInTurn(form, questionnaire);
   const begun = all.some((role) => currentPart(questionnaire, role.id));
+  const leftover = leftoverDrafts(questionnaire, form);
   return all.flatMap((role) => {
+    if (leftover.includes(role)) return [];
     const requirement = roleRequirement(form.definition, questionnaire, role);
     const part = currentPart(questionnaire, role.id);
     const undecided = role.requiredIf !== undefined && requirement.reason === 'pending';
     if (!part && !requirement.required && !undecided) return [];
     // Nobody waits for a preselection once somebody else has begun.
     if (!part && role.prefills === true && begun) return [];
-    return [{ role, requirement, undecided, sealed: isSealed(questionnaire, role.id) }];
+    const sealed = isSealed(questionnaire, role.id) && !signsAgain(blockers, role.id);
+    return [{ role, requirement, undecided, sealed }];
   });
 }
 
@@ -115,23 +136,26 @@ function turns(questionnaire: Questionnaire, form: RegisteredForm) {
 export function nextRole(
   questionnaire: Questionnaire,
   form: RegisteredForm,
+  blockers: readonly Blocker[] = transmissionBlockers(questionnaire, form),
 ): RoleDefinition | undefined {
-  return turns(questionnaire, form).find((turn) => !turn.sealed && !turn.undecided)?.role;
+  return turns(questionnaire, form, blockers).find((turn) => !turn.sealed && !turn.undecided)?.role;
 }
 
-export const PASSING_ON =
-  'Weitergeben: das Gerät weiterreichen, oder die PDF oder den Link selbst verschicken, zum Beispiel per E-Mail. Die App verschickt nichts.';
+export const passingOn = (link: boolean): string =>
+  `Weitergeben: das Gerät weiterreichen, oder die PDF ${link ? 'oder den Link ' : ''}selbst verschicken, zum Beispiel per E-Mail. Die App verschickt nichts.`;
 
-/** The whole way of the questionnaire; `complete`: every needed part is done (allPartsDone). */
-export function flowGuide(
-  questionnaire: Questionnaire,
-  form: RegisteredForm,
-  complete: boolean,
-): FlowGuide {
+/**
+ * The whole way of the questionnaire; `complete`: every needed part is done (allPartsDone); `link`: a
+ * link is offered here.
+ */
+export function flowGuide(session: Session, complete: boolean, link: boolean): FlowGuide {
+  const { questionnaire, form } = session;
   const { definition } = form;
+  const finished = link ? 'PDF oder Link' : 'PDF';
   const recipient = definition.recipient.label;
   const organiser = organiserOf(definition);
-  const next = nextRole(questionnaire, form);
+  const blockers = transmissionBlockers(questionnaire, form);
+  const next = nextRole(questionnaire, form, blockers);
   if (definition.roles.length === 1) {
     return {
       steps: [
@@ -142,36 +166,50 @@ export function flowGuide(
         },
         {
           who: 'Zum Schluss',
-          what: `PDF oder Link erstellen und selbst schicken an: ${recipient}.`,
+          what: `${finished} erstellen und selbst schicken an: ${recipient}.`,
           state: complete ? 'now' : 'later',
         },
       ],
       notes: [],
     };
   }
-  const turn = turns(questionnaire, form);
+  const turn = turns(questionnaire, form, blockers);
+  const leftover = leftoverDrafts(questionnaire, form);
   // Who may join is one step, however many they are; when, the list of the roles says.
   const maybe = turn.filter((one) => one.undecided).map((one) => one.role.label);
   const steps = turn.flatMap(({ role, undecided, sealed }, i): GuideStep[] => {
     if (!undecided) {
-      const state = sealed ? 'done' : role === next ? 'now' : 'later';
+      const state = sealed ? 'done' : role === next && leftover.length === 0 ? 'now' : 'later';
       return [{ who: role.label, what: taskOf(role), state }];
     }
     return turn.findIndex((one) => one.undecided) === i
       ? [{ who: 'Nur wenn nötig', what: `${maybe.join(', ')}.`, state: 'later' }]
       : [];
   });
+  steps.push(
+    ...leftover.map((role): GuideStep => ({
+      who: role.label,
+      what: 'Nicht mehr nötig. Den angefangenen Teil bitte verwerfen („Entwurf verwerfen“).',
+      state: 'now',
+    })),
+  );
   // Every part is there, but they do not hold together (a part changed later, a special case).
-  if (!next && !complete) {
+  if (!next && !complete && leftover.length === 0) {
     steps.push({ who: 'Noch offen', what: 'Punkte unter „Stand“ klären.', state: 'now' });
   }
-  const sends = organiserReceives(definition) || !organiser;
+  const receives = organiserReceives(definition);
+  const device = receives && organiser && complete ? deviceOf(session, organiser) : undefined;
   steps.push({
-    who: sends ? 'Zum Schluss' : organiser.label,
-    what: `Fertigen Fragebogen (PDF oder Link) ${sends && organiser ? 'zurückschicken' : 'schicken'} an: ${recipient}.`,
+    who: organiser && (!receives || device === 'organiser') ? organiser.label : 'Zum Schluss',
+    what:
+      device === 'organiser'
+        ? 'Fertige PDF zu den Unterlagen nehmen.'
+        : device === 'unknown'
+          ? `Der fertige Fragebogen geht an: ${recipient}, dort zu den Unterlagen.`
+          : `Fertigen Fragebogen (${finished}) ${receives ? 'zurückschicken' : 'schicken'} an: ${recipient}.`,
     state: complete ? 'now' : 'later',
   });
-  const notes = [PASSING_ON];
+  const notes = [passingOn(link)];
   const begun = definition.roles.some((role) => currentPart(questionnaire, role.id));
   if (!begun && organiser && organiser.prefills !== true) {
     const fewer = [...fieldsById(definition).values()].some(
@@ -187,8 +225,17 @@ export function flowGuide(
 export interface WhatNow {
   title: string;
   lines: string[];
-  /** Who gets the questionnaire next, for the text that goes with it; undefined: nobody yet. */
-  to?: { label: string; as: 'next' | 'forward' | 'recipient' };
+  /**
+   * Who gets the questionnaire next, for the text that goes with it; undefined: nobody yet. `button`:
+   * what leads on there, where it is not „Ich bin: …“ (a part begun already, a signature given again);
+   * `perhapsHere`: this may be the recipient's own device, the app cannot tell.
+   */
+  to?: {
+    label: string;
+    as: 'next' | 'forward' | 'recipient';
+    button?: string;
+    perhapsHere?: true;
+  };
 }
 
 /** Blockers that only say whose part is still open; any other needs clearing up first. */
@@ -196,16 +243,21 @@ const WAITING: ReadonlySet<BlockerCode> = new Set<BlockerCode>([
   'nothingSealed',
   'draftOpen',
   'guardianMissing',
+  'guardianNotBound',
   'conditionalRoleMissing',
+  'conditionalRoleNotBound',
 ]);
 
-/** Whether the organiser's side sits at this device, as far as the app can tell from where the parts came. */
-function atOrganiser(session: Session, organiser: RoleDefinition): boolean {
+/**
+ * Whose device this is, as far as the app can tell from where the parts came: the organiser's, or that
+ * of somebody who filled in another part; unknown when every part came from a file or link.
+ */
+function deviceOf(session: Session, organiser: RoleDefinition): 'organiser' | 'other' | 'unknown' {
   const here = session.form.definition.roles.flatMap((role) => {
     const hash = latestSealed(session.questionnaire, role.id)?.seal?.contentHash;
     return hash !== undefined && session.arrivals[hash]?.source === 'same-device' ? [role.id] : [];
   });
-  return here.length === 0 || here.includes(organiser.id);
+  return here.length === 0 ? 'unknown' : here.includes(organiser.id) ? 'organiser' : 'other';
 }
 
 /** What the person at this device does next (done screen, overview). `link`: a link is offered. */
@@ -223,23 +275,34 @@ export function whatNow(
       lines: blockers.map(blockerLine),
     };
   }
-  const next = nextRole(questionnaire, form);
+  const leftover = leftoverDrafts(questionnaire, form);
+  if (leftover.length > 0) {
+    return {
+      title: 'Ein angefangener Teil ist nicht mehr nötig',
+      lines: leftover.map(
+        (role) =>
+          `${role.label}: ${requirementText(definition, role, roleRequirement(definition, questionnaire, role)) ?? ''} Bitte auf der Übersicht „Entwurf verwerfen“ wählen. Vorher lässt sich die PDF nicht erstellen.`,
+      ),
+    };
+  }
+  const next = nextRole(questionnaire, form, blockers);
   if (next) {
     const note = next.requiredIf
       ? requirementText(definition, next, roleRequirement(definition, questionnaire, next))
       : undefined;
-    const begun = currentPart(questionnaire, next.id) !== undefined;
+    const part = currentPart(questionnaire, next.id);
+    const button = part && (part.status === 'draft' ? '„Weitermachen“' : '„Neue Fassung beginnen“');
     const send = `Schicken Sie selbst ${link ? 'den Link unten oder ' : ''}`;
     return {
       title: `${next.requiredIf ? 'Jetzt unterschreibt noch' : 'Als Nächstes ist dran'}: ${next.label}`,
       lines: [
         ...(note === undefined ? [] : [note]),
-        `Am selben Gerät: Geben Sie das Gerät weiter. Auf der Übersicht geht es mit ${begun ? '„Weitermachen“' : `„Ich bin: ${next.label}“`} weiter.`,
+        `Am selben Gerät: Geben Sie das Gerät weiter. Auf der Übersicht geht es mit ${button ?? `„Ich bin: ${next.label}“`} weiter.`,
         blockers.length > 0
           ? `An einem anderen Gerät: ${send}den gespeicherten Zwischenstand. Die PDF lässt sich noch nicht erstellen: ${blockers.map(blockerLine).join(' ')}`
           : `An einem anderen Gerät: ${send}die PDF, zum Beispiel per E-Mail. Die App verschickt nichts.`,
       ],
-      to: { label: next.label, as: 'next' },
+      to: { label: next.label, as: 'next', ...(button ? { button } : {}) },
     };
   }
   if (blockers.length > 0 || gaps.length > 0) {
@@ -252,8 +315,20 @@ export function whatNow(
   const either = link ? 'die PDF oder den Link unten' : 'die PDF';
   const recipient = definition.recipient.label;
   const organiser = organiserOf(definition);
-  if (organiser && !atOrganiser(session, organiser)) {
-    return organiserReceives(definition)
+  const device = organiser && deviceOf(session, organiser);
+  const receives = organiserReceives(definition);
+  if (receives && device === 'unknown') {
+    return {
+      title,
+      lines: [
+        `Hat ${recipient} den Fragebogen vor sich: Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.`,
+        `Sonst: Schicken Sie selbst ${either} zurück an: ${recipient}.`,
+      ],
+      to: { label: recipient, as: 'recipient', perhapsHere: true },
+    };
+  }
+  if (organiser && device === 'other') {
+    return receives
       ? {
           title,
           lines: [`Schicken Sie selbst ${either} zurück an: ${recipient}.`],
@@ -267,7 +342,7 @@ export function whatNow(
           to: { label: organiser.label, as: 'forward' },
         };
   }
-  if (organiser && definition.roles.length > 1 && organiserReceives(definition)) {
+  if (organiser && definition.roles.length > 1 && receives) {
     return { title, lines: ['Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'] };
   }
   return {
@@ -281,16 +356,18 @@ export function whatNow(
 
 /**
  * The text that goes with the questionnaire in a message, to copy — without any answer or name.
- * `appAddress`: where the app opens; `locked`: the file or link has a password.
+ * `appAddress`: where the app opens; `locked`: the file or link has a password; `link`: a link is offered.
  */
 export function messageFor(
   definition: FormDefinition,
   to: NonNullable<WhatNow['to']>,
   appAddress: string | undefined,
   locked: boolean,
+  link: boolean,
 ): string {
   const recipient = definition.recipient.label;
   const app = appAddress ?? 'die Fragebogen-App';
+  const back = link ? 'PDF oder den Link' : 'PDF';
   const password = locked ? ['Das Kennwort bekommen Sie getrennt von mir.', ''] : [];
   const lines =
     to.as === 'next'
@@ -298,13 +375,17 @@ export function messageFor(
           `hier kommt der Fragebogen „${definition.title}“. Als Nächstes ist dran: ${to.label}.`,
           '',
           'So geht es:',
-          `1. Öffnen Sie den Link in dieser Nachricht. Haben Sie stattdessen eine Datei bekommen, öffnen Sie ${app} und wählen dort „Datei öffnen …“.`,
-          `2. Fragt die App, wer jetzt ausfüllt, wählen Sie „Ich bin: ${to.label}“. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.`,
-          organiserOf(definition)?.label === to.label
-            ? organiserReceives(definition)
-              ? '3. Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'
-              : `3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie eins davon an: ${recipient}.`
-            : '3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie mir eins davon zurück.',
+          link
+            ? `1. Öffnen Sie den Link in dieser Nachricht. Haben Sie stattdessen eine Datei bekommen, öffnen Sie ${app} und wählen dort „Datei öffnen …“.`
+            : `1. Speichern Sie die Datei aus dieser Nachricht, öffnen Sie ${app}, und wählen Sie dort „Datei öffnen …“.`,
+          `2. Fragt die App, wer jetzt ausfüllt, wählen Sie ${to.button ? `bei „${to.label}“ den Knopf ${to.button}` : `„Ich bin: ${to.label}“`}. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.`,
+          `3. Zum Schluss sagt die App, wie es weitergeht. ${
+            organiserOf(definition)?.label !== to.label
+              ? `Schicken Sie mir dann die ${back} zurück.`
+              : organiserReceives(definition)
+                ? 'Erstellen Sie dann die PDF, und nehmen Sie sie zu Ihren Unterlagen.'
+                : `Schicken Sie dann die ${back} an: ${recipient}.`
+          }`,
           '',
           ...password,
           'Was Sie eintragen, bleibt auf Ihrem Gerät, bis Sie es selbst weitergeben.',
@@ -325,12 +406,19 @@ export function pdfHead(
   appAddress: string | undefined,
 ): { status: string; next?: string } {
   if (gaps.length === 0) {
+    const { definition } = form;
+    const organiser = organiserOf(definition);
+    // The person's own copy goes back to the employer first, who sends it on (review 2026-12-26).
+    const sender =
+      organiser && definition.roles.length > 1 && !organiserReceives(definition)
+        ? `${organiser.label}: `
+        : '';
     return {
       status: 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.',
-      next: `Diese PDF geht an: ${form.definition.recipient.label}.`,
+      next: `${sender}Diese PDF geht an: ${definition.recipient.label}.`,
     };
   }
-  const next = nextRole(questionnaire, form);
+  const next = nextRole(questionnaire, form, gaps);
   return {
     status: `Noch nicht vollständig. ${next ? `Als Nächstes ist dran: ${next.label}. ` : ''}Noch offen: ${gaps.map(blockerLine).join(' ')}`,
     ...(next

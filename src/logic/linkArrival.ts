@@ -4,7 +4,7 @@
 // mail in the tab that already shows the same address. The app reads its links once at the start,
 // so such a link has to load the page anew.
 import { parseMasterDataFragment } from './masterDataLink';
-import { parseTransferFragment } from './transferLink';
+import { isTransferLink } from './transferLink';
 
 /**
  * Whether a fragment the browser moved to carries something the app reads only at its start: a
@@ -13,7 +13,7 @@ import { parseTransferFragment } from './transferLink';
  */
 export function linkNeedsStart(hash: string): boolean {
   const master = parseMasterDataFragment(hash);
-  return !master.ok || master.data !== undefined || parseTransferFragment(hash) !== undefined;
+  return !master.ok || master.data !== undefined || isTransferLink(hash);
 }
 
 /**

@@ -86,7 +86,8 @@ export function RolesScreen(props: Props) {
   const states = roleStates(session);
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   const missing = completenessGaps(session.questionnaire, session.form);
-  const now = whatNow(session, transfer.kind === 'link', blockers, missing);
+  const link = transfer.kind === 'link';
+  const now = whatNow(session, link, blockers, missing);
   const gaps = missing.filter(
     (gap) => !blockers.some((b) => b.code === gap.code && b.role === gap.role),
   );
@@ -95,7 +96,7 @@ export function RolesScreen(props: Props) {
   return (
     <>
       <Card title="Wer füllt jetzt aus?">
-        <FlowGuideBox session={session} />
+        <FlowGuideBox session={session} link={link} />
         <p className="muted">
           Wählen Sie Ihre Rolle. Einen abgeschlossenen Teil können Sie zurücknehmen, solange ihn
           noch keine andere Stelle bestätigt hat; danach lässt er sich nur noch als neue Fassung
@@ -249,6 +250,7 @@ export function RolesScreen(props: Props) {
             session={session}
             to={now.to}
             locked={protection.choice?.password !== undefined}
+            link={link}
           />
         )}
         {protection.dialog}

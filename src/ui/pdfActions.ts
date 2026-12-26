@@ -29,7 +29,7 @@ import { readQrCodes } from '../io/qr';
 import { lockAvailable, unlockTransfer } from '../io/transferLock';
 import { decodePackage, ORIGIN_MESSAGES, PACKAGE_FORMAT } from '../logic/dataPackage';
 import { DATA_LINES_MESSAGES, decodeDataLines, MAX_PACKAGE_BYTES } from '../logic/dataPages';
-import { whatNow } from '../logic/flowGuide';
+import { whatNow, type WhatNow } from '../logic/flowGuide';
 import { registryOf, type FormRegistry } from '../logic/formRegistry';
 import { sha256Hex } from '../logic/hash';
 import { isPlainObject } from '../logic/jcs';
@@ -76,6 +76,14 @@ function pdfjs(): Promise<PdfJsLike> {
   return pdfjsModule;
 }
 
+/** What to do with the finished PDF. */
+const finishedPdf = (to: WhatNow['to']): string => {
+  if (to === undefined) return 'Nehmen Sie sie zu Ihren Unterlagen.';
+  return to.perhapsHere
+    ? `Sie gehört zu den Unterlagen von: ${to.label}.`
+    : `Bitte schicken Sie die Datei selbst an: ${to.label}.`;
+};
+
 const PASSWORD_APART = ' Das Kennwort bitte auf einem anderen Weg weitergeben als die Datei.';
 
 /** `forFiling`: the Kanzlei files the PDF itself; the message then never speaks of passing it on. */
@@ -120,7 +128,7 @@ export async function createPdf(
         text: forFiling
           ? `PDF „${result.fileName}“ erstellt${result.complete ? ': vollständig' : ''} – zur Ablage.`
           : result.complete
-            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. ${to ? `Bitte schicken Sie die Datei selbst an: ${to.label}.` : 'Nehmen Sie sie zu Ihren Unterlagen.'}${result.protected && to ? PASSWORD_APART : ''}`
+            ? `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}: vollständig. ${finishedPdf(to)}${result.protected && to ? PASSWORD_APART : ''}`
             : `PDF „${result.fileName}“ erstellt${result.protected ? ', mit Kennwort geschützt' : ''}. ${to ? `Bitte schicken Sie die Datei selbst weiter an: ${to.label}. ` : ''}Sie enthält alle bisherigen Teile.${result.protected ? PASSWORD_APART : ''}`,
         detail: [
           ...(open.length > 0 ? [`Noch offen: ${open.map(blockerLine).join(' ')}`] : []),

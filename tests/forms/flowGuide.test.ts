@@ -15,6 +15,8 @@ import { startPart } from '../../src/logic/questionnaire';
 import { completenessGaps } from '../../src/logic/requirements';
 import {
   allPartsDone,
+  answer,
+  leaveRole,
   sessionFromFile,
   startNewVersion,
   startSession,
@@ -44,7 +46,7 @@ const elsewhere = (s: Session): Session =>
       fileSha256: 'ab'.repeat(32),
     },
   );
-const guide = (s: Session) => flowGuide(s.questionnaire, s.form, allPartsDone(s));
+const guide = (s: Session, link = true) => flowGuide(s, allPartsDone(s), link);
 const steps = (s: Session) => guide(s).steps.map((step) => `${step.state} ${step.who}`);
 
 const all: [string, RegisteredForm][] = [FORMS_DIR, DRAFTS_DIR].flatMap((dir) =>
@@ -135,8 +137,8 @@ it('the person may begin: then the employer follows and sends the PDF', () => {
   expect(guide(s).notes).toHaveLength(1);
   const now = whatNow(s, false);
   expect(now.title).toBe('Als Nächstes ist dran: Arbeitgeber');
-  const text = messageFor(s.form.definition, now.to ?? never(), undefined, false);
-  expect(text).toContain('Schicken Sie eins davon an: Lohnabrechnende Stelle.');
+  const text = messageFor(s.form.definition, now.to ?? never(), undefined, false, true);
+  expect(text).toContain('Schicken Sie dann die PDF oder den Link an: Lohnabrechnende Stelle.');
 });
 
 it('a minor: the guardian signs next, the PDF waits for it', () => {
@@ -158,9 +160,81 @@ it('a minor: the guardian signs next, the PDF waits for it', () => {
 it('a begun draft is next, with the button that continues it', () => {
   const s = start('sofortmeldung', '1.2.0');
   const begun = { ...s, questionnaire: ok(startPart(s.questionnaire, s.form, 'person')) };
-  expect(steps(begun).slice(0, 2)).toEqual(['now Arbeitgeber', 'later Beschäftigte Person']);
+  // The person began and paused: the box said it was the employer's turn (review 2026-12-26).
+  expect(steps(begun).slice(0, 3)).toEqual([
+    'now Beschäftigte Person',
+    'later Nur wenn nötig',
+    'later Arbeitgeber',
+  ]);
   const employer = completeRole(begun, 'arbeitgeber', 'first');
-  expect(whatNow(employer, false).lines[0]).toContain('mit „Weitermachen“ weiter');
+  const now = whatNow(employer, false);
+  expect(now.lines[0]).toContain('mit „Weitermachen“ weiter');
+  // The message names the button the page then has, not „Ich bin: …“.
+  expect(messageFor(s.form.definition, now.to ?? never(), undefined, false, true)).toContain(
+    'wählen Sie bei „Beschäftigte Person“ den Knopf „Weitermachen“.',
+  );
+});
+
+// Review 2026-12-26: the birth date was corrected, the guardian's begun part was left over, and the app
+// sent the device to the guardian: „Jetzt unterschreibt noch …“, next to „Nicht erforderlich“.
+describe('a guardian after a new version of the person', () => {
+  const minor = completeRole(
+    completeRole(start('sofortmeldung', '1.2.0'), 'arbeitgeber', 'first'),
+    'person',
+    'last',
+  );
+  const again = (s: Session, geburtsdatum: string) => {
+    const opened = startNewVersion(s, 'person');
+    if (!opened.ok) throw new Error(opened.message);
+    const changed = answer(opened.session, 'geburtsdatum', geburtsdatum);
+    if (!changed.ok) throw new Error('the birth date is refused');
+    return completeRole(leaveRole(changed.session), 'person', 'first');
+  };
+
+  it('is not needed any more: the begun part is to be discarded', () => {
+    const begun = {
+      ...minor,
+      questionnaire: ok(startPart(minor.questionnaire, minor.form, 'vertretung')),
+    };
+    const adult = again(begun, '17.05.1990');
+    const now = whatNow(adult, true);
+    expect(now.title).toBe('Ein angefangener Teil ist nicht mehr nötig');
+    expect(now.lines).toEqual([
+      'Gesetzliche Vertretung: Nicht erforderlich: Die Person ist volljährig. Bitte auf der Übersicht „Entwurf verwerfen“ wählen. Vorher lässt sich die PDF nicht erstellen.',
+    ]);
+    expect(now.to).toBeUndefined();
+    expect(steps(adult)).toEqual([
+      'done Arbeitgeber',
+      'done Beschäftigte Person',
+      'now Gesetzliche Vertretung',
+      'later Arbeitgeber',
+    ]);
+    expect(guide(adult).steps[2]?.what).toContain('„Entwurf verwerfen“');
+  });
+
+  it('signs again while the person is still a minor', () => {
+    const signed = completeRole(minor, 'vertretung', 'first');
+    const s = again(signed, '18.05.2010');
+    expect(steps(s).slice(1, 3)).toEqual([
+      'done Beschäftigte Person',
+      'now Gesetzliche Vertretung',
+    ]);
+    const now = whatNow(s, true);
+    expect(now.title).toBe('Jetzt unterschreibt noch: Gesetzliche Vertretung');
+    expect(now.lines.join(' ')).toContain('mit „Neue Fassung beginnen“ weiter');
+    expect(now.to?.button).toBe('„Neue Fassung beginnen“');
+  });
+});
+
+// Review 2026-12-26: a file with a form this app does not carry has no link, but the texts spoke of one.
+it('speaks of the PDF only where no link is offered', () => {
+  const s = completeRole(start('sofortmeldung', '1.2.0'), 'arbeitgeber', 'first');
+  const { steps: shown, notes } = guide(s, false);
+  const now = whatNow(s, false);
+  const text = messageFor(s.form.definition, now.to ?? never(), undefined, false, false);
+  const said = [...shown.map((step) => step.what), ...notes, ...now.lines, text].join(' ');
+  expect(said).toContain('PDF');
+  expect(said).not.toMatch(/\bLink\b/);
 });
 
 describe('a form the Kanzlei prefills (SEPA-Mandat, Zustimmung)', () => {
@@ -180,10 +254,29 @@ describe('a form the Kanzlei prefills (SEPA-Mandat, Zustimmung)', () => {
       state: 'now',
     });
     expect(whatNow(s2, false).lines).toEqual(['Schicken Sie selbst die PDF zurück an: Kanzlei.']);
-    // The Kanzlei has it back.
-    expect(whatNow(elsewhere(s2), false)).toEqual({
+    // Opened from the file: at the Kanzlei, which has it back, or once more at the holder's. The box said
+    // „zurückschicken an: Kanzlei“ to the Kanzlei itself (review 2026-12-26).
+    const opened = elsewhere(s2);
+    expect(whatNow(opened, true)).toEqual({
       title: 'Alle nötigen Teile sind abgeschlossen',
-      lines: ['Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'],
+      lines: [
+        'Hat Kanzlei den Fragebogen vor sich: Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.',
+        'Sonst: Schicken Sie selbst die PDF oder den Link unten zurück an: Kanzlei.',
+      ],
+      to: { label: 'Kanzlei', as: 'recipient', perhapsHere: true },
+    });
+    expect(guide(opened).steps.at(-1)?.what).toBe(
+      'Der fertige Fragebogen geht an: Kanzlei, dort zu den Unterlagen.',
+    );
+    // Everything at the Kanzlei's own device.
+    const here = completeRole(s1, 'kontoinhaber', 'first');
+    expect(whatNow(here, true).lines).toEqual([
+      'Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.',
+    ]);
+    expect(guide(here).steps.at(-1)).toEqual({
+      who: 'Kanzlei (Zahlungsempfänger)',
+      what: 'Fertige PDF zu den Unterlagen nehmen.',
+      state: 'now',
     });
   });
 
@@ -244,6 +337,7 @@ describe('the text for the message', () => {
       { label: 'Beschäftigte Person', as: 'next' },
       'https://fragebogen.example/',
       true,
+      true,
     );
     expect(text).toMatchInlineSnapshot(`
       "Guten Tag,
@@ -253,7 +347,7 @@ describe('the text for the message', () => {
       So geht es:
       1. Öffnen Sie den Link in dieser Nachricht. Haben Sie stattdessen eine Datei bekommen, öffnen Sie https://fragebogen.example/ und wählen dort „Datei öffnen …“.
       2. Fragt die App, wer jetzt ausfüllt, wählen Sie „Ich bin: Beschäftigte Person“. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.
-      3. Zum Schluss bietet die App eine PDF und einen Link an. Schicken Sie mir eins davon zurück.
+      3. Zum Schluss sagt die App, wie es weitergeht. Schicken Sie mir dann die PDF oder den Link zurück.
 
       Das Kennwort bekommen Sie getrennt von mir.
 
@@ -261,7 +355,7 @@ describe('the text for the message', () => {
 
       Viele Grüße"
     `);
-    expect(messageFor(definition, { label: 'Arbeitgeber', as: 'forward' }, undefined, false))
+    expect(messageFor(definition, { label: 'Arbeitgeber', as: 'forward' }, undefined, false, true))
       .toMatchInlineSnapshot(`
       "Guten Tag,
 
@@ -284,7 +378,7 @@ it('the head of the PDF names whose turn it is, or the recipient', () => {
   expect(open.next).toContain('(Adresse unten)');
   expect(pdfHead(s1.questionnaire, s1.form, [], undefined)).toEqual({
     status: 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.',
-    next: 'Diese PDF geht an: Lohnabrechnende Stelle.',
+    next: 'Arbeitgeber: Diese PDF geht an: Lohnabrechnende Stelle.',
   });
 });
 

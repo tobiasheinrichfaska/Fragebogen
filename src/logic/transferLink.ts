@@ -147,6 +147,7 @@ export function expandText(text: string): string | undefined {
   const parts = (value as { parts?: unknown } | null)?.parts;
   if (typeof parts !== 'object' || parts === null || Array.isArray(parts)) return text;
   let changed = false;
+  let length = text.length;
   for (const versions of Object.values(parts)) {
     if (!Array.isArray(versions)) continue;
     for (const part of versions as unknown[]) {
@@ -165,6 +166,10 @@ export function expandText(text: string): string | undefined {
       ) {
         continue;
       }
+      // What the hashes add must keep the package within its limit too: a crafted link of 22 KB grew
+      // to 6 MB (review 2026-12-26). Per field its id, 16 characters and the punctuation.
+      for (const id of Object.keys(p.data)) length += id.length + 22;
+      if (length > MAX_PACKAGE_BYTES) return undefined;
       try {
         payload.fieldHashes = fieldHashesOf(payload.nonce, p.data as Record<string, never>);
         changed = true;
@@ -233,6 +238,18 @@ export type ParsedTransferLink =
   | { ok: true; kind: 'open'; questionnaireText: string }
   | { ok: true; kind: 'locked'; locked: LockedTransfer }
   | { ok: false; issue: 'unknownVersion' | 'damaged' };
+
+/** Whether a location hash passes a questionnaire on, readable or not; nothing is unpacked. */
+export const isTransferLink = (hash: string): boolean =>
+  new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash).has(MARKER);
+
+/** The protected part of a link with a password; an open or damaged one is not unpacked for it. */
+export function lockedTransferLink(hash: string): LockedTransfer | undefined {
+  const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+  if (!LOCKED_VERSIONS.includes(params.get(MARKER) ?? '')) return undefined;
+  const parsed = parseTransferFragment(hash);
+  return parsed?.ok && parsed.kind === 'locked' ? parsed.locked : undefined;
+}
 
 /**
  * Reads a location hash (with or without "#"); undefined when it is no transfer link. The text is

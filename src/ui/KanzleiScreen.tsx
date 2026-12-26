@@ -383,7 +383,8 @@ export function KanzleiScreen({
           className="paste-link"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!busy) addLinks();
+            // The second click of a double click finds the box emptied by the first.
+            if (!busy && pasted.trim() !== '') addLinks();
           }}
         >
           <label htmlFor="kanzlei-link">Oder einen Link zur Weitergabe einfügen</label>

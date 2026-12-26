@@ -109,3 +109,17 @@ test('a phone hands the link to its share sheet', async ({ page }) => {
   ]);
   await quiet();
 });
+
+// Review 2026-12-26: the first click read the link and emptied the box, the second read the empty box.
+test('a double click on „Link einlesen“ names no error', async ({ page }) => {
+  const { app, quiet } = await openHosted(page, TEST_APP, COMPLETE);
+  await requestLink(app);
+  const link = await app.getByLabel('Link zur Weitergabe').inputValue();
+  await press(app, 'Fragebogen schließen');
+  await press(app, 'Eingänge zusammenführen');
+  await linkBox(app).fill(link);
+  await app.getByRole('button', { name: 'Link einlesen' }).dblclick({ delay: 30 });
+  await expect(inbox(app)).toHaveCount(1);
+  await expect(app.getByRole('alert')).toHaveCount(0);
+  await quiet();
+});

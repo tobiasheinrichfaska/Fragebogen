@@ -74,7 +74,7 @@ describe('whom a link to pass on is for', () => {
     );
 
   it('is the next person while someone fills in, then the recipient of the form', () => {
-    expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
+    expect(markup(undefined)).toContain('nur an Personen, für die sie bestimmt sind.');
     expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
     expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
   });

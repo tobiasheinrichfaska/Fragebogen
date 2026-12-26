@@ -87,7 +87,7 @@ import {
   masterDataForRole,
   masterDataRolesText,
 } from '../logic/masterData';
-import { parseTransferFragment, transferOffer } from '../logic/transferLink';
+import { lockedTransferLink, transferOffer } from '../logic/transferLink';
 import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
 import { usePasswordDialog } from './usePasswordDialog';
@@ -198,10 +198,7 @@ function AccessPage({ notice, onConfirmed }: { notice: string; onConfirmed: () =
  * notice (audit 2026-12-24); all else goes on.
  */
 function LinkGate({ registry }: { registry: FormRegistry }) {
-  const [locked] = useState(() => {
-    const parsed = parseTransferFragment(location.hash);
-    return parsed?.ok && parsed.kind === 'locked' ? parsed.locked : undefined;
-  });
+  const [locked] = useState(() => lockedTransferLink(location.hash));
   const [unlocked, setUnlocked] = useState<string | undefined>();
   const [skipped, setSkipped] = useState(false);
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
@@ -976,7 +973,7 @@ function Workspace({
                 <strong>{roleLabel}</strong>.
               </p>
             )}
-            <FlowSteps session={session} />
+            <FlowSteps session={session} link={transferOf(session).kind === 'link'} />
             <div className="nav">
               <button
                 type="button"

@@ -15,8 +15,8 @@ const STEP_STATE: Readonly<Record<GuideStep['state'], string>> = {
 };
 
 /** The way of the questionnaire in steps, the present one marked. */
-export function FlowSteps({ session }: { session: Session }) {
-  const { steps, notes } = flowGuide(session.questionnaire, session.form, allPartsDone(session));
+export function FlowSteps({ session, link }: { session: Session; link: boolean }) {
+  const { steps, notes } = flowGuide(session, allPartsDone(session), link);
   return (
     <>
       <ol className="guide-steps">
@@ -46,12 +46,12 @@ export function FlowSteps({ session }: { session: Session }) {
 }
 
 /** The box on the overview. */
-export function FlowGuideBox({ session }: { session: Session }) {
+export function FlowGuideBox({ session, link }: { session: Session; link: boolean }) {
   const id = useId();
   return (
     <section className="guide" aria-labelledby={id}>
       <h3 id={id}>So läuft es ab</h3>
-      <FlowSteps session={session} />
+      <FlowSteps session={session} link={link} />
     </section>
   );
 }
@@ -61,24 +61,27 @@ export function PassOnMessage({
   session,
   to,
   locked,
+  link,
 }: {
   session: Session;
   to: WhatNow['to'];
   locked: boolean;
+  /** Whether a link is offered here; else only the PDF is spoken of. */
+  link: boolean;
 }) {
   const [copied, setCopied] = useState<CopyState | undefined>();
   if (to === undefined) return null;
   // Only an address that opens elsewhere too, never a path on this computer.
   const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress).split('?')[0] ?? '';
   const app = base.startsWith('https:') ? base : undefined;
-  const text = messageFor(session.form.definition, to, app, locked);
+  const text = messageFor(session.form.definition, to, app, locked, link);
   const feedback = copyFeedback(copied, text);
   return (
     <details className="pass-on-message">
       <summary>Text für Ihre Nachricht an: {to.label}</summary>
       <p className="muted">
-        Zum Kopieren in die E-Mail oder den Messenger, mit dem Sie die PDF oder den Link
-        verschicken. Er enthält keine Angaben aus dem Fragebogen.
+        Zum Kopieren in die E-Mail oder den Messenger, mit dem Sie die PDF
+        {link ? ' oder den Link' : ''} verschicken. Er enthält keine Angaben aus dem Fragebogen.
       </p>
       <textarea
         readOnly

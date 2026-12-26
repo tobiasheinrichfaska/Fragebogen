@@ -1,5 +1,4 @@
-// After sealing: what was recorded, and what comes next (hand the device on, save, PDF — or a link
-// when the questionnaire holds only a few values, Tobias 2026-11-05). Once every needed part is
+// After sealing: what was recorded, and what comes next (hand the device on, save, PDF or a link). Once every needed part is
 // done, the PDF comes first and handing on steps back (Tobias 2026-11-12). „Was jetzt zu tun ist“ stands
 // right under the title: whose turn it is and to whom the PDF goes (Tobias 2026-12-26).
 import { useId } from 'react';
@@ -54,7 +53,8 @@ export function DoneScreen({
   // The PDF waits for the open parts, as in the overview (audit 2026-12-24).
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   const blocked = blockers.length > 0;
-  const now = whatNow(session, transfer.kind === 'link', blockers);
+  const link = transfer.kind === 'link';
+  const now = whatNow(session, link, blockers);
   // Once the PDF is made, „Zur Übersicht“ leads on; a second PDF stays possible (part 3 B11).
   const pdfFirst = done && !pdfMade;
   const pdfButton = (
@@ -132,6 +132,7 @@ export function DoneScreen({
         session={session}
         to={now.to}
         locked={protection.choice?.password !== undefined}
+        link={link}
       />
       {note && (
         <p className="muted">

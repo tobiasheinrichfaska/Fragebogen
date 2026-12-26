@@ -93,7 +93,7 @@ export function TransferLinkSection({
       <p className="muted">
         {transfer.interim
           ? 'Noch ist nicht alles abgeschlossen. Mit diesem Link machen Sie oder eine andere Person an diesem Stand weiter – später oder auf einem anderen Gerät, wie mit einem gespeicherten Zwischenstand. Er enthält alle bisherigen Angaben, auch die noch nicht abgeschlossenen – schicken Sie ihn nur an Personen, die weiter ausfüllen sollen. Was noch nicht abgeschlossen ist, bleibt offen; abgeschlossene und unterschriebene Teile gehen unverändert mit.'
-          : `Statt der PDF genügt dieser Link: Wer ihn öffnet, bekommt den Fragebogen mit allen bisherigen Teilen, geprüft wie eine eingelesene PDF. Er enthält alle Angaben – schicken Sie ihn nur an${recipient === undefined ? ' die Person, die als Nächstes ausfüllt' : `: ${recipient}`}.`}
+          : `Statt der PDF genügt dieser Link: Wer ihn öffnet, bekommt den Fragebogen mit allen bisherigen Teilen, geprüft wie eine eingelesene PDF. Er enthält alle Angaben – schicken Sie ihn nur an${recipient === undefined ? ' Personen, für die sie bestimmt sind' : `: ${recipient}`}.`}
         {password !== undefined &&
           ' Geschützt mit dem Kennwort oben: Öffnen kann ihn nur, wer auch das Kennwort hat.'}
       </p>
