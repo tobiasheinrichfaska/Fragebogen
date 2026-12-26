@@ -2074,7 +2074,7 @@ as `__APP_VERSION__`. Workflow: bump `package.json` → `chore: bump version to 
 
 ## Status / next step
 
-**START HERE — state after the live release (cloud session of 2026-12-25). Everything
+**START HERE — state after the audit of the live release (cloud session of 2026-12-26). Everything
 below this block is older history.** Tobias writes German; answer short and plain.
 
 _His decisions of 2026-12-25_ (complete in `Fragebogen-privat/recherche/audit-2026-12/offen/entscheidungen-tobias.md`):
@@ -2091,8 +2091,8 @@ _Released (Tobias 2026-12-25: „Führe alles zusammen lade alles live. Danach f
 pull requests 57 and 58 and Fragebogen-privat 8 merged; Personalfragebogen 1.4.0, Dienstwagen 1.3.0, Sofortmeldung 1.2.0,
 SEPA-Mandat 1.3.0 and Zustimmung 1.2.0 published, unchanged from their drafts; then `test` → `main`, the public app.
 Drafts left: Austritt, Eigenbeleg, Lohnmeldung (0.1.0); new since the audit after it (2026-12-26, not published):
-Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0. The complete audit after it runs on
-`claude/eager-einstein-yvotx2`; its state stands in `Fragebogen-privat/recherche/audit-2026-12/`.
+Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0. The complete audit after it is done
+(`reports/2026-12-26_04-30-00_audit-report.md`): 56 findings confirmed, none high, 5 medium, all fixed on `test`, not yet live.
 
 _Before the release_ (report: `reports/2026-12-25_21-00-00_audit-report.md`):
 
@@ -2109,6 +2109,8 @@ The nets run with `npm test` (the surface net with `npm run test:e2e`); `NETZ=we
 
 _Open, for Tobias:_
 
+0. Release the corrections of the audit (`test` → `main`) and the three new drafts; and whether to lengthen the per-value
+   digest of the seal (Known Limitations, „bound to its seal by 64 bit“; recommended: leave it).
 1. The signature pad on a real phone, and the import into the payroll program: not tried yet.
 2. [Pull request 53](https://github.com/tobiasheinrichfaska/Fragebogen/pull/53) (a hand-over note of 2026-12-23) is overtaken
    by this block and can be closed.
