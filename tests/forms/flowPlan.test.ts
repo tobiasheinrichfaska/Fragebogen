@@ -4,9 +4,10 @@
 import { join } from 'node:path';
 import { flowPlanPage } from '../../src/build/flowPlanPage';
 import { flowPlan, unexplainedConditions, type FlowStep } from '../../src/logic/flowPlan';
-import { compareVersions, isTestVersion } from '../../src/logic/formRegistry';
+import { compareVersions, isTestVersion, type RegisteredForm } from '../../src/logic/formRegistry';
 import {
   DRAFTS_DIR,
+  FIXTURE_FORMS_DIR,
   FORMS_DIR,
   definitionFiles,
   readJson,
@@ -242,10 +243,12 @@ describe('flow plan of the Personalfragebogen', () => {
     const kindOf = (id: string, fieldId: string) => {
       const entry = entries.find(({ form }) => form.definition.id === id);
       if (!entry) throw new Error(`no ${id}`);
-      return flowPlan(entry.form)
+      return kindIn(entry.form, fieldId);
+    };
+    const kindIn = (form: RegisteredForm, fieldId: string) =>
+      flowPlan(form)
         .stations.flatMap((station) => station.sections.flatMap((section) => section.steps))
         .find((step) => step.fieldId === fieldId)?.kind;
-    };
     const documents = kindOf('personalfragebogen', 'agUnterlagen');
     expect(documents).toContain(
       'Lohnsteuerbescheinigungen früherer Arbeitgeber in diesem Jahr (nur wenn nicht zutrifft, ' +
@@ -253,7 +256,10 @@ describe('flow plan of the Personalfragebogen', () => {
     );
     expect(documents).toMatch(/Schwerbehindertenausweis oder Gleichstellungsbescheid \(nur wenn /);
     const hourly = '(nur wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist)';
-    const employees = kindOf('lohnmeldung', 'mitarbeitende');
+    const firstDraft = registeredFrom(
+      readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')),
+    );
+    const employees = kindIn(firstDraft, 'mitarbeitende');
     expect(employees).toContain(`Ausgefallene Stunden Urlaub ${hourly}`);
     expect(employees).toContain(`Ausgefallene Stunden Krankheit ${hourly}`);
   });

@@ -16,7 +16,7 @@ import {
   type Session,
   type SessionResult,
 } from '../../src/logic/session';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FIXTURE_FORMS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
 import { employer, form, person as employee, withBoth } from '../support/svRegeln';
 
@@ -179,7 +179,7 @@ describe('definition rule for showWhileFilling', () => {
 // Audit 2026-12-25: the reporting month changed from the summary left the absences of the old month in
 // the report; only the calendar page, which is not shown again, named them.
 describe('days marked outside the month of their calendar (draft Monatsmeldung)', () => {
-  const monat = registeredFrom(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json')));
+  const monat = registeredFrom(readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')));
   const report = (monatswechsel: string) => {
     const before = Object.entries({
       abrechnungsmonat: '11.2026',

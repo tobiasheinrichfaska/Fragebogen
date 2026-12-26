@@ -28,6 +28,14 @@ import type {
 } from './model';
 import { ROW_ID_KEY } from './normalize';
 import {
+  DEFAULT_COLUMNS,
+  isUnanswered,
+  joinColumns,
+  nextMonthPayroll,
+  readPayroll,
+  storedPayroll,
+} from './payrollTable';
+import {
   adoptFromOtherRoles,
   adoptionNotes,
   currentPart,
@@ -98,6 +106,23 @@ function tableValue(
     return columns.some((column) => cells[column.id] !== null) ? [cells] : [];
   });
   return rows.length === 0 ? null : rows;
+}
+
+/** An answer of the other file as this field takes it. */
+function takenOver(origin: FieldDefinition, field: FieldDefinition, value: FieldValue): FieldValue {
+  if (field.type === 'repeatGroup') return tableValue(origin, field, value);
+  return field.type === 'payrollTable' ? nextMonthPayroll(value) : carried(field, value);
+}
+
+/** The table taken over with the wage types this one already has, from the link or typed. */
+function withOwnColumns(taken: FieldValue, present: FieldValue, fromLink: boolean): FieldValue {
+  const usual = new Set(DEFAULT_COLUMNS.map((column) => canonicalize({ ...column })));
+  const own = readPayroll(present).columns.filter(
+    // The columns every table begins with say nothing unless the link gave them.
+    (column) => fromLink || !usual.has(canonicalize({ ...column })),
+  );
+  const table = readPayroll(taken);
+  return storedPayroll({ ...table, columns: joinColumns(table.columns, own) });
 }
 
 /**
@@ -187,7 +212,8 @@ export function prefillFrom(
       const present = draft?.data[field.id] ?? null;
       // A preselection is not an answer yet: the other file's answer replaces it — or, where it is
       // the same, makes it one. An answer is kept, even one equal to the form's preselection.
-      if (present !== null && presetOf(draft, field.id) === undefined) {
+      const preset = presetOf(draft, field.id);
+      if (!isUnanswered(present) && preset === undefined) {
         report.kept.push(field.id);
         continue;
       }
@@ -197,9 +223,12 @@ export function prefillFrom(
         if (adoption.adopted.includes(field.id)) report.applied.push(field.id);
         continue;
       }
+      const carriedOver = takenOver(origin, field, value);
+      if (carriedOver === null) continue;
       const taken =
-        field.type === 'repeatGroup' ? tableValue(origin, field, value) : carried(field, value);
-      if (taken === null) continue;
+        field.type === 'payrollTable' && present !== null
+          ? withOwnColumns(carriedOver, present, preset === 'link')
+          : carriedOver;
       let result = setValue(q, targetForm, role.id, field.id, taken);
       // Rows taken over answer the yes/no question that opens their table: continuing absences
       // mean there are absences this month, too.

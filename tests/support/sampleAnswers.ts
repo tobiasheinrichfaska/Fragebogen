@@ -53,6 +53,29 @@ function dates(field: FieldDefinition, strategy: Strategy): readonly string[] {
   return field.maxDate === 'today' ? PAST : [FUTURE, ...PAST];
 }
 
+// A person paid by the hour with a calendar and a rate of their own for sickness, and one with a salary whose values are typed.
+const HOURLY = {
+  columns: [
+    { id: 'c1', kind: 'stunden', number: '1000', label: 'Stundenlohn' },
+    { id: 'c2', kind: 'betrag', number: null, label: 'Prämie' },
+    { id: 'krankheitslohn', kind: 'krankheitslohn', number: null, label: 'Krankheitslohn' },
+  ],
+  rows: [
+    {
+      rowId: 'r1',
+      number: '33',
+      name: 'Max Beispiel',
+      rates: { c1: '15', krankheitslohn: '16,5' },
+      cells: { c2: '50' },
+      days: ['2026-11-03:c1:8', '2026-11-04:c1:4', '2026-11-04:krank:4'],
+    },
+  ],
+};
+const SALARIED = {
+  columns: [{ id: 'c1', kind: 'gehalt', number: null, label: 'Gehalt' }],
+  rows: [{ rowId: 'r1', name: 'Erika Musterfrau', cells: { c1: '1500', urlaub: '2,5' } }],
+};
+
 const ordered = <T>(items: readonly T[], strategy: Strategy): T[] =>
   strategy === 'first' ? [...items] : [...items].reverse();
 
@@ -115,6 +138,8 @@ export function candidates(
       }
       return [[row]];
     }
+    case 'payrollTable':
+      return [strategy === 'first' ? HOURLY : SALARIED];
     case 'file':
     case 'calendar':
       return [];

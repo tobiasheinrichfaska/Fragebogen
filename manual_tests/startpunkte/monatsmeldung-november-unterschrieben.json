@@ -8,38 +8,80 @@
       "answers": {
         "abrechnungsmonat": "11.2026",
         "agFirma": "Beispiel Bau GmbH",
-        "agBetriebsnummer": "12345671",
         "mandantennummer": "99999",
         "abgabetag": "15",
         "ansprechpartner": "Jürgen Beispiel",
         "ansprechpartnerEmail": "lohn@example.org",
-        "lohnarten": "1000 Stundenlohn\n2000 Nachtzuschlag 25 %",
-        "mitarbeitende": [
-          {
-            "rowId": "r1",
-            "maName": "Musterfrau, Erika",
-            "maVerguetungsart": "stundenlohn",
-            "maVerguetung": "14,50",
-            "maFehltage": ["2026-11-03:urlaub", "2026-11-04:halberUrlaub", "2026-11-17:krank"],
-            "maUrlaubStunden": "6",
-            "maKrankStunden": "8"
-          },
-          {
-            "rowId": "r2",
-            "maName": "Beispiel, Max",
-            "maVerguetungsart": "monatsentgelt",
-            "maVerguetung": "2.400",
-            "maScheidetAus": true
-          }
-        ],
-        "monatWerte": [
-          {
-            "rowId": "r1",
-            "monatPerson": "Musterfrau, Erika",
-            "monatLohnart": "1000 Stundenlohn",
-            "monatWert": "100"
-          }
-        ],
+        "lohntabelle": {
+          "columns": [
+            {
+              "id": "c1",
+              "kind": "gehalt",
+              "number": "2000",
+              "label": "Gehalt"
+            },
+            {
+              "id": "c2",
+              "kind": "stunden",
+              "number": "1000",
+              "label": "Stundenlohn"
+            },
+            {
+              "id": "c3",
+              "kind": "zuschlag",
+              "number": "1100",
+              "label": "Nachtzuschlag 25 %"
+            },
+            {
+              "id": "urlaubslohn",
+              "kind": "urlaubslohn",
+              "number": "1200",
+              "label": "Urlaubslohn"
+            },
+            {
+              "id": "krankheitslohn",
+              "kind": "krankheitslohn",
+              "number": "1300",
+              "label": "Krankheitslohn"
+            }
+          ],
+          "rows": [
+            {
+              "rowId": "r1",
+              "number": "33",
+              "name": "Erika Musterfrau",
+              "rates": {
+                "c2": "14,50"
+              },
+              "days": [
+                "2026-11-02:c2:8",
+                "2026-11-02:c3:2",
+                "2026-11-03:urlaub:8",
+                "2026-11-04:halberUrlaub:4",
+                "2026-11-04:c2:4",
+                "2026-11-17:krank:8"
+              ]
+            },
+            {
+              "rowId": "r2",
+              "number": "34",
+              "name": "Tobias Beispiel",
+              "cells": {
+                "c1": "1.500"
+              },
+              "days": ["2026-11-05:urlaub", "2026-11-06:urlaub"]
+            },
+            {
+              "rowId": "r3",
+              "number": "35",
+              "name": "Max Beispiel",
+              "leaves": true,
+              "cells": {
+                "c1": "2.400"
+              }
+            }
+          ]
+        },
         "fragVormonat": false
       },
       "seal": {

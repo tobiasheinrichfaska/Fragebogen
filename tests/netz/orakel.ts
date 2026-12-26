@@ -83,6 +83,13 @@ const rowIncomplete = (field: FieldDefinition, row: Row) =>
       (c.showIf === undefined || holds(c.showIf, (id) => row[id] ?? null)),
   );
 
+type Json = Record<string, unknown>;
+const list = (value: unknown): Json[] => (Array.isArray(value) ? (value as Json[]) : []);
+
+/** A payroll table with wage types and nobody in it: the link gave the columns, no one has answered. */
+export const nobodyYet = (field: FieldDefinition, value: FieldValue | undefined) =>
+  field.type === 'payrollTable' && list((value as Json | null | undefined)?.rows).length === 0;
+
 /** Required and empty, or a table with an incomplete row: what stands between the role and signing. */
 export function missingIds(definition: FormDefinition, role: string, data: Data): string[] {
   const shown = visibleIds(definition, role, data);
@@ -91,7 +98,7 @@ export function missingIds(definition: FormDefinition, role: string, data: Data)
     .filter((f) => shown.has(f.id))
     .filter((f) => {
       const value = data[f.id] ?? null;
-      return value === null
+      return value === null || nobodyYet(f, value)
         ? isRequired(f, read)
         : f.type === 'repeatGroup' && rowsOf(value).some((row) => rowIncomplete(f, row));
     })
@@ -359,7 +366,7 @@ const holdsKey = (field: FieldDefinition) =>
  */
 export function singleKey(definition: FormDefinition, field: FieldDefinition): string | undefined {
   if (holdsKey(field) || field.fromRole || field.computed) return undefined;
-  if (['repeatGroup', 'calendar', 'file'].includes(field.type)) return undefined;
+  if (['repeatGroup', 'payrollTable', 'calendar', 'file'].includes(field.type)) return undefined;
   const role = definition.roles.find((r) => r.id === field.role);
   const prepares =
     definition.roles.length === 1 ||
@@ -396,6 +403,8 @@ export function otherFirm(q: Questionnaire, definition: FormDefinition, record: 
     return fieldsOf(definition, id).some((field) => {
       const here = read(field.id);
       const key = linkKey(field, read)?.key;
+      // One more wage type says nothing about the firm.
+      if (field.type === 'payrollTable') return false;
       if (here === null || key === undefined || !Object.hasOwn(record, key)) return false;
       if (part.preset?.[field.id] === 'initial') return false;
       const theirs = linkAnswer(field, { key }, record);
@@ -432,6 +441,36 @@ function onward(field: FieldDefinition, value: FieldValue): FieldValue {
   return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`;
 }
 
+/** Last month's people without those who left, with their salaries and rates; the rest starts empty. */
+function nextPayroll(value: FieldValue): FieldValue {
+  const { columns, rows } = value as unknown as { columns: Json[]; rows: Json[] };
+  const kept = (row: Json, part: string, ...kinds: string[]) =>
+    Object.fromEntries(
+      Object.entries(row[part] as Json).filter(([id]) =>
+        kinds.includes(String(columns.find((column) => column.id === id)?.kind)),
+      ),
+    );
+  const next = rows
+    .filter((row) => row.leaves !== true)
+    .map((row) => {
+      const cells = kept(row, 'cells', 'gehalt');
+      const rates = kept(row, 'rates', 'stunden', 'urlaubslohn', 'krankheitslohn');
+      return { ...row, cells, rates, before: { ...cells, ...rates }, days: [] };
+    });
+  return { columns, rows: next } as unknown as FieldValue;
+}
+
+/** The same table, but for wage types a link added since. */
+export function sameButColumns(here: FieldValue, wanted: FieldValue): boolean {
+  const [a, b] = [here, wanted] as unknown as (Json | null)[];
+  if (!a || !b) return false;
+  const present = list(a.columns).map((column) => canonicalize(column));
+  return (
+    canonicalize(a.rows) === canonicalize(b.rows) &&
+    list(b.columns).every((column) => present.includes(canonicalize(column)))
+  );
+}
+
 /**
  * What another file's answer becomes here (model.ts: `carryOver`, `carryRowsIf`, `carryFrom`); null
  * where nothing is left of it.
@@ -441,6 +480,7 @@ export function carried(
   origin: FieldDefinition,
   value: FieldValue,
 ): FieldValue {
+  if (field.type === 'payrollTable') return value === null ? null : nextPayroll(value);
   if (field.type !== 'repeatGroup') return onward(field, value);
   const theirs = new Map((origin.columns ?? []).map((c) => [c.id, c.type]));
   const rows = rowsOf(value)

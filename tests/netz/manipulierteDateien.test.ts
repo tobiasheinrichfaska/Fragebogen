@@ -134,14 +134,18 @@ describe.skipIf(PART > files.length)('real forms answered with nonsense', () => 
   );
 });
 
+const isTable = ({ type }: FieldDefinition) => type === 'repeatGroup' || type === 'payrollTable';
+function emptyRows(table: FieldDefinition, count: number): FieldValue {
+  const rows = Array.from({ length: count }, () => ({}));
+  return table.type === 'payrollTable' ? ({ columns: [], rows } as unknown as FieldValue) : rows;
+}
+
 const withTables = files
   .map((file) => ({
     name: `${file.folder} ${file.file}`,
     form: registeredFrom(readJson(file.path)),
   }))
-  .filter(({ form }) =>
-    [...fieldsById(form.definition).values()].some((field) => field.type === 'repeatGroup'),
-  );
+  .filter(({ form }) => [...fieldsById(form.definition).values()].some(isTable));
 // More parts than forms leave some parts without one.
 describe.skipIf(PART > withTables.length)('as many rows as a real form takes, and more', () => {
   // The normal run takes the newest version of each form.
@@ -180,7 +184,7 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
     async ({ form }) => {
       const { definition } = form;
       const fields = [...fieldsById(definition).values()];
-      const tables = fields.filter((field) => field.type === 'repeatGroup');
+      const tables = fields.filter(isTable);
       const open = (rowsOf: (table: FieldDefinition) => number) => {
         const seen = watch();
         const parts = Object.fromEntries(
@@ -189,8 +193,8 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
             const data = own.flatMap((field): [string, FieldValue][] =>
               field.type === 'boolean'
                 ? [[field.id, true]]
-                : field.type === 'repeatGroup'
-                  ? [[field.id, Array.from({ length: rowsOf(field) }, () => ({}))]]
+                : isTable(field)
+                  ? [[field.id, emptyRows(field, rowsOf(field))]]
                   : [],
             );
             return [role, [{ role, status: 'draft', data: Object.fromEntries(data) }]];
@@ -248,12 +252,12 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
       const file = { ...oddFile(form.definition, seeded(5)), versions: 2 };
       const { sealed } = seal(form, file);
       for (const table of fieldsById(form.definition).values()) {
-        if (table.type !== 'repeatGroup') continue;
+        if (!isTable(table)) continue;
         for (const at of [0, -1]) {
           const copy = structuredClone(sealed);
           const part = copy.parts[table.role]?.at(at);
           if (!part) throw new Error(`no part of ${table.role}`);
-          part.data[table.id] = Array.from({ length: maxRowsOf(table) + 1 }, () => ({}));
+          part.data[table.id] = emptyRows(table, maxRowsOf(table) + 1);
           const seen = watch();
           const result = readFile(seen, packageText(buildPackage(resealed(copy), form)));
           expect(lines(seen.problems)).toEqual([]);
@@ -741,6 +745,9 @@ describe.skipIf(process.env.npm_lifecycle_event === 'test:coverage')('the net it
         file.open = seed === 1 ? 'arbeitgeber' : 'person';
         everything(watch(), seal(form, file), file);
       }
+      const monthly = formVersion('lohnmeldung', '1.0.0');
+      const full = { ...fullTables(monthly.definition, seeded(1), () => 3), open: 'arbeitgeber' };
+      everything(watch(), seal(monthly, full), full);
       const ran = new Set<string>();
       inspector.post('Profiler.takePreciseCoverage', (_error, { result }) => {
         for (const { url, functions } of result) {

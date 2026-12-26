@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { todayIso } from '../logic/clock';
 import { describeDateOrderProblem } from '../logic/dateOrder';
-import { displayValue, fillPlaceholders } from '../logic/display';
+import { fillPlaceholders } from '../logic/display';
 import {
   fieldLabelIn,
   fieldStates,
@@ -19,7 +19,7 @@ import type { InterviewStep } from '../logic/interview';
 import { masterDataKeyFor, masterDataOf, mergedMasterData } from '../logic/masterData';
 import { MASTER_DATA_LINK_MESSAGES, masterDataFragment } from '../logic/masterDataLink';
 import { ISSUE_MESSAGES } from '../logic/issues';
-import type { FieldId, FormDefinition } from '../logic/model';
+import type { FieldDefinition, FieldId, FormDefinition } from '../logic/model';
 import { currentPart, latestSealed, presetOf } from '../logic/questionnaire';
 import {
   acknowledge,
@@ -53,6 +53,8 @@ import { JointStep } from './JointStep';
 import { MasterDataLink } from './MasterDataLink';
 import { Nav } from './Nav';
 import { isTextLike, takesStepFocus, typedSince } from './fieldKinds';
+import { AnswerText } from './PayrollView';
+import { PayrollStep } from './PayrollStep';
 import { focusHeading, focusIsLost, showAboveButtons, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
 import { TableStep } from './TableStep';
@@ -151,6 +153,21 @@ export function InterviewScreen(props: Props) {
     if (current) go(current);
   };
   const max = Math.max(progress.total, 1);
+  const isTable = tableField?.type === 'repeatGroup' || tableField?.type === 'payrollTable';
+  const tableProps = (
+    field: FieldDefinition,
+    question: Extract<InterviewStep, { kind: 'question' }>,
+  ) => ({
+    session,
+    field,
+    step: question,
+    steps,
+    onSession: props.onSession,
+    onWarnings: (answered: Session, warnings: readonly string[]) =>
+      props.onBanner(warningBanner(answered, props.forms, warnings)),
+    onTyped: props.onTyped,
+    pending,
+  });
   return (
     <div className="interview" ref={screen}>
       <div className="interview-head">
@@ -170,19 +187,7 @@ export function InterviewScreen(props: Props) {
       )}
       {step.kind === 'notice' && <NoticeStep {...props} step={step} steps={steps} />}
       {step.kind === 'question' && tableField?.type === 'repeatGroup' && (
-        <TableStep
-          key={step.key}
-          session={session}
-          field={tableField}
-          step={step}
-          steps={steps}
-          onSession={props.onSession}
-          onWarnings={(answered, warnings) =>
-            props.onBanner(warningBanner(answered, props.forms, warnings))
-          }
-          onTyped={props.onTyped}
-          pending={pending}
-        />
+        <TableStep key={step.key} {...tableProps(tableField, step)} />
       )}
       {step.kind === 'question' && jointPage && (
         <JointStep
@@ -196,7 +201,10 @@ export function InterviewScreen(props: Props) {
           }
         />
       )}
-      {step.kind === 'question' && !jointPage && tableField?.type !== 'repeatGroup' && (
+      {step.kind === 'question' && tableField?.type === 'payrollTable' && (
+        <PayrollStep key={step.key} {...tableProps(tableField, step)} />
+      )}
+      {step.kind === 'question' && !jointPage && !isTable && (
         <QuestionStep key={step.key} {...props} step={step} steps={steps} pending={pending} />
       )}
       {step.kind === 'summary' && <SummaryStep {...props} steps={steps} />}
@@ -723,7 +731,7 @@ function SummaryStep({
                 return (
                   <div key={field.id} className="summary-row">
                     <dt>{field.label}</dt>
-                    <dd>{displayValue(field, part.data[field.id])}</dd>
+                    <AnswerText field={field} value={part.data[field.id]} />
                     <dd>
                       {fixed.has(field.id) ? (
                         <span className="muted">festgelegt von: {fixed.get(field.id)}</span>
@@ -762,7 +770,7 @@ function SummaryStep({
               {otherFields.map((field) => (
                 <div key={field.id} className="summary-row">
                   <dt>{field.label}</dt>
-                  <dd>{displayValue(field, sealed.data[field.id])}</dd>
+                  <AnswerText field={field} value={sealed.data[field.id]} />
                 </div>
               ))}
             </dl>
