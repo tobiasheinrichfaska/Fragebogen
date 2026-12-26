@@ -1560,15 +1560,36 @@ table.sheet tr.sheet-mask th {
   padding-right: 0.25rem;
 }
 
+/* On a phone the values go below a name that needs the width, also with enlarged text. */
 @media (max-width: 600px) {
-  .payroll-sums th,
-  .payroll-sums td {
-    padding-right: 0.35rem;
-    font-size: 0.9rem;
+  .payroll-sums,
+  .payroll-sums caption,
+  .payroll-sums tbody,
+  .payroll-sums tfoot {
+    display: block;
+  }
+
+  .payroll-sums tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .payroll-sums th {
+    flex: 1 1 6rem;
     overflow-wrap: anywhere;
+  }
+
+  .payroll-sums td.amount {
+    padding-right: 0.25rem;
+  }
+
+  .payroll-sums td.amount:last-child {
+    min-width: 5.5rem;
+  }
+
+  .payroll-sums td.amount:first-of-type:empty {
+    display: none;
   }
 }
 

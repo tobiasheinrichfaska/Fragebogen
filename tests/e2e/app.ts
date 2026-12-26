@@ -43,6 +43,10 @@ export async function openTestApp(page: Page, startpunkt?: string): Promise<Open
   const query = startpunkt === undefined ? '' : `?startpunkt=${encodeURIComponent(startpunkt)}`;
   await page.goto(pathToFileURL(TEST_APP).href + query);
   const app = page.locator('.tr-app');
+  // On a phone the test page comes first unless a start point is opened.
+  const tab = page.locator('.tr-reiter').getByRole('button', { name: 'App' });
+  await expect(app.locator('main')).toBeAttached();
+  if (startpunkt === undefined && (await tab.isVisible())) await tab.click();
   await expect(app.locator('main')).toBeVisible();
   return { found, app };
 }
