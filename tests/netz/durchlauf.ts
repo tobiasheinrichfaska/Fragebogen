@@ -55,6 +55,7 @@ import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
 import * as payroll from '../../src/logic/payrollDraft';
+import { payrollSums, sumNotes } from '../../src/logic/payrollSums';
 import { normalizeFieldValue } from '../../src/logic/normalize';
 import { cellField, isDayMark, readPayroll, supplementOf } from '../../src/logic/payrollTable';
 import { printedNotices, shadedRoleLabels } from '../../src/logic/pdfContent';
@@ -789,6 +790,7 @@ export function everything(watch: Watch, built: Built, file: Crafted): void {
 function payrollWork(watch: Watch, field: FieldDefinition, value: FieldValue): void {
   const table = watch.run('Lohntabelle lesen', () => readPayroll(value));
   if (!table) return;
+  watch.run('Lohntabelle: Summen', () => sumNotes(payrollSums(table)));
   const draft = watch.run('Lohntabelle bearbeiten', () => {
     const own = payroll.addRow(payroll.draftOf(table));
     const { columns, id } = payroll.addColumn(own.columns, 'betrag');
@@ -810,6 +812,7 @@ function payrollWork(watch: Watch, field: FieldDefinition, value: FieldValue): v
       payroll.tapsOnly(columns, row);
       payroll.calendarTotals(columns, row);
       payroll.typedBesideCalendar(columns, row);
+      payroll.unreadableEntry(columns, row);
       payroll.entriesOutsideMonth(row, '2026-11');
       payroll.calendarToTable(columns, payroll.tapDay(row, '2026-11-30'));
       payroll.firstHours(columns);
