@@ -64,24 +64,26 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>): void {
  * For a button that goes with its entry while the page stays ("leer lassen", "entfernen"): call the
  * returned function with it when it is pressed. A focus lost by then goes to the heading of its
  * card, or of the first card beside it once that card is gone too (audit 2026-12-24). The second
- * click of a double click does not hit the entry that moves up. `goesOnIn`: an element of another card
- * the entry goes on in; that one is brought into sight, it may stand far away (audit 2026-12-26).
+ * click of a double click does not hit the entry that moves up. `goesOnIn`: an element of the card
+ * the entry goes on in, this one or another; its heading is brought into sight, it may stand far away
+ * (audit 2026-12-26).
  */
 export function useCardFocus(): (pressed: HTMLElement, goesOnIn?: HTMLElement | null) => void {
-  const from = useRef<
-    { card: HTMLElement; beside: HTMLElement | null; elsewhere: boolean } | undefined
-  >(undefined);
+  const from = useRef<{ card: HTMLElement; beside: HTMLElement | null; show: boolean } | undefined>(
+    undefined,
+  );
   useEffect(() => {
     const left = from.current;
     if (left === undefined) return;
     from.current = undefined;
     if (focusIsLost()) focusHeading(left.card.isConnected ? left.card : left.beside);
-    if (left.elsewhere) left.card.querySelector('h2')?.scrollIntoView({ block: 'nearest' });
+    if (left.show) left.card.querySelector('h2')?.scrollIntoView({ block: 'nearest' });
   });
   return useCallback((pressed, goesOnIn) => {
     contentMoved();
-    const own = pressed.closest<HTMLElement>('.card');
-    const card = goesOnIn?.closest<HTMLElement>('.card') ?? own;
-    from.current = card ? { card, beside: card.parentElement, elsewhere: card !== own } : undefined;
+    const card = (goesOnIn ?? pressed).closest<HTMLElement>('.card');
+    from.current = card
+      ? { card, beside: card.parentElement, show: goesOnIn !== undefined }
+      : undefined;
   }, []);
 }
