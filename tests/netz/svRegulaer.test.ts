@@ -121,6 +121,8 @@ const HINTS: Record<string, Message> = {
   entgeltAnspruchUeberUebergangsbereich: { causes: ['midi'], settled: noClaim },
   einmalzahlungAusserhalb: { causes: ['minijob', 'jaeg', 'midi'], settled: paidInTheJob },
   befreiungsantragFehlt: { causes: ['exemption'], settled: requestThere, inReason: true },
+  // The same missing request where the Minijob only changes: an earlier exemption goes on (1.5.0).
+  befreiungGiltWeiter: { causes: ['exemption'], settled: requestThere, inReason: true },
   befreiungsantragOhneWunsch: { causes: ['exemption'], settled: requestGone },
   befreiungsantragNichtGefragt: { causes: ['exemption'], settled: requestGone },
 };

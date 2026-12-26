@@ -144,6 +144,74 @@
       "erwartet": {
         "keineHinweise": ["fromRole:iban"]
       }
+    },
+    {
+      "id": "SM-VOR-05",
+      "titel": "Kontoinhaberin zuerst „einmalige Zahlung“, die Kanzlei „wiederkehrende Zahlungen“",
+      "sachverhalt": "Zu klären ist das, denn das Mandat selbst lautet anders. Fragen hängen von der Zahlungsart aber keine ab.",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Prüfung der App: Der Hinweis nennt nur Folgen, die es gibt"
+      },
+      "reihenfolge": ["kontoinhaber", "kanzlei"],
+      "antworten": {
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "zahlungsempfaenger": "Beispiel Kanzlei",
+            "vertragMit": "Erika Musterfrau",
+            "mandatZahlungsart": "einmalig",
+            "iban": "DE02120300000000202051"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {
+            "zahlungsart": "wiederkehrend"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:mandatZahlungsart": {
+            "nennt": [
+              "„Zahlungsart“ weicht ab",
+              "Bitte klären und gegebenenfalls neu unterschreiben lassen."
+            ],
+            "nenntNicht": ["hängen Fragen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-VOR-06",
+      "titel": "Kontoinhaberin nennt zuerst jemand anderen, der zu zahlen hat",
+      "sachverhalt": "Den Namen nennen und schlagen andere Fragen an die Kontoinhaberin vor: Der Hinweis sagt es.",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Prüfung der App: Der Hinweis nennt nur Folgen, die es gibt"
+      },
+      "reihenfolge": ["kontoinhaber", "kanzlei"],
+      "antworten": {
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "zahlungsempfaenger": "Beispiel Kanzlei",
+            "vertragMit": "Max Mustermann",
+            "iban": "DE02120300000000202051"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:vertragMit": {
+            "nennt": ["weicht ab", "Davon hängen Fragen an „Kontoinhaberin oder Kontoinhaber“ ab"]
+          }
+        }
+      }
     }
   ]
 }

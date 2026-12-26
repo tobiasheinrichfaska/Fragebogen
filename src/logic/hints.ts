@@ -5,7 +5,7 @@
 import { calendarEntries, describeCalendar, entriesOutside, entryText, weekday } from './calendar';
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { ageOn, dayNumber, formatGermanDate, isIsoDate, isIsoMonth, MONTH_NAMES } from './dates';
-import { quotedValue, rowName, titleColumns } from './display';
+import { placeholderIds, quotedValue, rowName, titleColumns } from './display';
 import { fieldLabelIn, fieldsById, roleLabel, takenOverValue, visibility } from './form';
 import { tableRows } from './interview';
 import { firstNamed, shortLabel } from './issues';
@@ -28,6 +28,7 @@ import { availableOptions } from './optionConditions';
 import { listCodesOf, optionsOf, validityByName, validityNote, validOn } from './options';
 import type {
   CheckHint,
+  Condition,
   FieldDefinition,
   FieldId,
   FieldType,
@@ -2869,6 +2870,59 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
   };
 }
 
+/**
+ * The pay is below the minimum wage of the year this job (or its change) starts in (§ 1 MiLoG; audit
+ * 2026-12-26: 1,39 € for 13,90 € went unnoticed): a stated hourly wage by itself, otherwise the monthly pay
+ * by the agreed hours. The hours of a month as people work them out — 13 : 3 or 4,33 weeks, or rounded to
+ * full hours — all pass. An internship for orientation or next to studies is exempt up to three months
+ * (§ 22 Abs. 1 Satz 2 Nr. 2, 3 MiLoG); the other exceptions are not known: for hints only. Without a table
+ * column, so that the employer sees the hint while filling in. Arguments: hourly wage, fixed and expected pay,
+ * start, kind and end of an internship, then the working-time model with its hours as in
+ * `rechtsanspruchUeber`.
+ */
+const unterMindestlohn: HintTest = {
+  args: [
+    'money',
+    'money',
+    'money',
+    'date',
+    'choice',
+    'date',
+    'choice',
+    ...Array<FieldType>(13).fill('number'),
+  ],
+  describe: ([wage = '', fixed = '', expected = '', on = '', kind = '', until = '', modell = '']) =>
+    `„${wage}“ oder, ohne ihn, „${fixed}“ bzw. „${expected}“ für die Wochenstunden laut „${modell}“ unter dem gesetzlichen Mindestlohn des Jahres von „${on}“ liegt (nicht bei einem Praktikum zur Orientierung oder neben dem Studium laut „${kind}“ von höchstens drei Monaten bis „${until}“)`,
+  run: ([wage, fixed, expected, on, kind, until, modell, ...times]) => {
+    const start = isoOrUndefined(on);
+    const year = yearOf(start);
+    const minimum = cents(RECHENGROESSEN[year ?? '']?.mindestlohnStunde ?? null);
+    if (start === undefined || year === undefined || minimum === undefined) return undefined;
+    if (kind === 'orientierung' || kind === 'begleitend') {
+      const end = isoOrUndefined(until);
+      if (end === undefined) return undefined;
+      if (end <= endOfMonths(start, 3)) return { holds: false, detail: [] };
+    }
+    const floor = `gesetzlicher Mindestlohn ${year}: ${euro(minimum)}.`;
+    const rate = cents(wage ?? null);
+    if (rate !== undefined) {
+      return { holds: rate < minimum, detail: [`Stundenlohn ${euro(rate)}; ${floor}`] };
+    }
+    const gross = ownPay(fixed, expected);
+    const own = exactWeeklyHours(modell, times.slice(0, 11), times.slice(11));
+    if (gross === undefined || !own) return undefined;
+    const monthly = own * WOCHEN_JE_MONAT;
+    const fewest = Math.min(own * 4.33, Math.round(monthly));
+    return {
+      // Whole cents, and no cent lost to the binary fraction.
+      holds: gross < Math.floor(fewest * minimum + 1e-6),
+      detail: [
+        `${euro(gross)} im Monat für ${hours(twoDecimals(own))} Wochenstunden sind rund ${euro(Math.round(gross / monthly))} je Stunde (Wochenstunden × 13 : 3); ${floor}`,
+      ],
+    };
+  },
+};
+
 /** The hints on such a claim: their conditions say for which jobs it counts. */
 const CLAIM_TESTS: ReadonlySet<string> = new Set([
   'rechtsanspruchUeberGeringfuegigkeitsgrenze',
@@ -3442,7 +3496,7 @@ const weitererMinijobNebenHauptbeschaeftigung: HintTest = {
         lifted?.holds === true
           ? lifted.detail
           : [
-              'Neben der Hauptbeschäftigung begann ein anderer Minijob früher; dieser wird mit ihr zusammengerechnet, wenn sie krankenversicherungspflichtig ist (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8).',
+              'Neben der Hauptbeschäftigung begann ein anderer Minijob früher; dieser wird mit ihr zusammengerechnet, wenn sie krankenversicherungspflichtig ist (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2).',
             ],
     };
   },
@@ -3478,6 +3532,22 @@ const werkstudentOderPraktikum = (
   art: FieldValue | undefined,
   praktikumArt: FieldValue | undefined,
 ) => art === 'werkstudent' || (art === 'praktikum' && minijobMoeglich(art, praktikumArt));
+
+/**
+ * Whether this job is short-term, by its kind: a Werkstudent job or an internship nobody prescribes with
+ * its own end, everything else as an Aushilfe with the end of one, so that no other kind counts as one.
+ */
+const kurzfristigNachArt = (
+  art: FieldValue,
+  praktikumArt: FieldValue | undefined,
+  end: FieldValue,
+  job: readonly FieldValue[],
+) => {
+  const [start = null, , ...rest] = job;
+  return werkstudentOderPraktikum(art, praktikumArt)
+    ? kurzfristigkeit('werkstudent').run([start, end, ...rest])
+    : kurzfristigkeit('gegeben').run(job);
+};
 
 /**
  * The JAEG as the employer of this job reads it (audit 2026-11-16): `massgeblicheJaeg` always adds
@@ -3749,6 +3819,32 @@ const einmalzahlungAusserhalb: HintTest = {
               }.`,
             ],
     };
+  },
+};
+
+/**
+ * The same only where the pay may decide the proposal: a job that is short-term whatever it pays reads no
+ * limit (audit 2026-12-26; for someone berufsmäßig by status it does, which the form knows). Arguments:
+ * those of the test, the kind of the job and of an internship, then those of the short-term tests.
+ */
+const einmalzahlungAusserhalbOhneKurzfristige: HintTest = {
+  args: [...einmalzahlungAusserhalb.args, 'choice', 'choice', ...KURZFRISTIG_ARGS],
+  optional: KURZFRISTIG_OPTIONAL,
+  describe: (labels) =>
+    `${einmalzahlungAusserhalb.describe(labels.slice(0, einmalzahlungAusserhalb.args.length))}, und die Beschäftigung nicht bei jedem Entgelt kurzfristig ist`,
+  run: (values, takenUp) => {
+    const at = einmalzahlungAusserhalb.args.length;
+    const [, , , until = null, , internshipEnd = null] = values;
+    const [art = null, praktikumArt = null, ...job] = values.slice(at);
+    const shortTerm = kurzfristigNachArt(
+      art,
+      praktikumArt,
+      internshipEnd ?? until,
+      job.map((value, i) => (i === KURZFRISTIG_ENTGELT ? HOHES_ENTGELT : value)),
+    );
+    return shortTerm?.holds && !shortTerm.uncertain
+      ? { holds: false, detail: [] }
+      : einmalzahlungAusserhalb.run(values.slice(0, at), takenUp);
   },
 };
 
@@ -4109,10 +4205,7 @@ const ueberBeitragsbemessungsgrenzeOhneKurzfristige: HintTest = {
   run: (values, takenUp) => {
     const at = ueberBeitragsbemessungsgrenze.args.length;
     const [art = null, praktikumArt, internshipEnd = null, until = null, ...job] = values.slice(at);
-    const [start = null, , ...rest] = job;
-    const shortTerm = werkstudentOderPraktikum(art, praktikumArt)
-      ? kurzfristigkeit('werkstudent').run([start, internshipEnd ?? until, ...rest])
-      : kurzfristigkeit('gegeben').run(job);
+    const shortTerm = kurzfristigNachArt(art, praktikumArt, internshipEnd ?? until, job);
     if (shortTerm?.holds && !shortTerm.uncertain) return { holds: false, detail: [] };
     const base = values.slice(0, at);
     if (cents(base[0] ?? null) === 0) return { holds: false, detail: [] };
@@ -4251,6 +4344,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   mehrArbeitstageAlsKalendertage,
   mehrAls24StundenJeArbeitstag,
   teilUeberGesamtbetrag,
+  unterMindestlohn,
   rechtsanspruchUeberGeringfuegigkeitsgrenze: rechtsanspruchUeber('minijob'),
   rechtsanspruchUeberUebergangsbereich: rechtsanspruchUeber('uebergangsbereich'),
   rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(
@@ -4357,6 +4451,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung: jaegDieserBeschaeftigung,
   ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen: jaegMitWeiterenBezuegen,
   einmalzahlungAusserhalb,
+  einmalzahlungAusserhalbOhneKurzfristige,
   // A list entry (e.g. a health insurer after a merger) that is not valid on the reference day.
   listeneintragNichtGueltig: {
     args: ['text', 'date'],
@@ -4809,6 +4904,20 @@ export function activeExclusions(
 }
 
 /**
+ * Without the hint on the minimum wage where one on the claim the hours give says the same with its
+ * consequence for a limit (`CLAIM_TESTS`; audit 2026-12-26). That one reads table columns, so whoever is
+ * still filling in sees the other instead (`fillingHints`).
+ */
+function withoutRepeatedPay(
+  definition: FormDefinition,
+  results: readonly HintResult[],
+): HintResult[] {
+  const testOf = new Map((definition.checkHints ?? []).map((hint) => [hint.id, hint.test?.fn]));
+  const claimed = results.some(({ id }) => CLAIM_TESTS.has(testOf.get(id) ?? ''));
+  return results.filter(({ id }) => !claimed || testOf.get(id) !== 'unterMindestlohn');
+}
+
+/**
  * The hints that hold for the questionnaire as it stands: each role's current part (the latest
  * version, a draft included), hidden fields counting as unanswered.
  */
@@ -4816,8 +4925,11 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
   const values = valuesOf(questionnaire, definition, IN_HINTS);
   const { valueOf } = values;
   const owners = ownersOf(definition);
-  const results = holding(definition.checkHints ?? [], values, (hint) =>
-    [...rolesOf(hint, owners)].every((role) => currentPart(questionnaire, role)),
+  const results = withoutRepeatedPay(
+    definition,
+    holding(definition.checkHints ?? [], values, (hint) =>
+      [...rolesOf(hint, owners)].every((role) => currentPart(questionnaire, role)),
+    ),
   );
   return [
     ...results,
@@ -4968,6 +5080,42 @@ interface FromRoleHint extends FieldHint {
 }
 
 /**
+ * The answers a role's own questions, offered answers or notices read, and those that decide whether a
+ * role has to sign. Table columns read only their own row (definition rule), so they are left out.
+ */
+function answersRead(definition: FormDefinition): {
+  byQuestions: ReadonlySet<FieldId>;
+  byRoles: ReadonlySet<FieldId>;
+} {
+  const byQuestions = new Set<FieldId>();
+  const byRoles = new Set<FieldId>();
+  const roleOfField = new Map<FieldId, RoleId>();
+  for (const field of fieldsById(definition).values()) roleOfField.set(field.id, field.role);
+  const readBy = (role: RoleId, condition: Condition | undefined) => {
+    if (!condition) return;
+    forEachLeaf(condition, '$', (leaf) => {
+      if (roleOfField.get(leaf.field) === role) byQuestions.add(leaf.field);
+    });
+  };
+  for (const { fields } of definition.sections) {
+    for (const field of fields) {
+      readBy(field.role, field.showIf);
+      readBy(field.role, field.requiredIf);
+      for (const option of field.options ?? []) readBy(field.role, option.showIf);
+      for (const text of [field.question, field.help, field.suggestedText].flat()) {
+        for (const id of placeholderIds(text ?? '')) byQuestions.add(id);
+      }
+    }
+  }
+  for (const notice of definition.infoBlocks) readBy(notice.role, notice.showIf);
+  for (const { requiredIf } of definition.roles) {
+    if (requiredIf?.kind !== 'answer') continue;
+    forEachLeaf(requiredIf.when, '$', (leaf) => byRoles.add(leaf.field));
+  }
+  return { byQuestions, byRoles };
+}
+
+/**
  * A field another role decides (fromRole) that differs from that role's answer — e.g. the person
  * signed before the employer changed the kind of wage tax. An own extra option ("Weiß ich nicht")
  * is no contradiction.
@@ -4983,6 +5131,18 @@ function fromRoleHints(
 ): FromRoleHint[] {
   const fields = fieldsById(definition);
   const results: FromRoleHint[] = [];
+  // Looked up once, and only for a difference that is shown.
+  let read: ReturnType<typeof answersRead> | undefined;
+  // What follows from the other answer, said only where something does (audit 2026-12-26: the hint on the
+  // Zahlungsart of a SEPA-Mandat named questions that do not exist).
+  const consequence = (id: FieldId, ownRole: string) => {
+    read ??= answersRead(definition);
+    if (read.byQuestions.has(id))
+      return `Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`;
+    if (read.byRoles.has(id))
+      return 'Davon hängt ab, wer unterschreiben muss; bitte klären und gegebenenfalls neu unterschreiben lassen.';
+    return 'Bitte klären und gegebenenfalls neu unterschreiben lassen.';
+  };
   for (const field of fields.values()) {
     const from = field.fromRole;
     const source = from && fields.get(from.field);
@@ -5069,7 +5229,7 @@ function fromRoleHints(
               : proposedBefore
                 ? `„${label}“ geändert: ${fromRole} hatte „${given()}“ vorbelegt, im Teil „${ownRole}“ steht jetzt „${held()}“.`
                 : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“, der ohne diese Angabe abgeschlossen wurde, steht „${held()}“ – bitte klären.`
-            : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“ steht „${held()}“. Davon hängen Fragen an „${ownRole}“ ab; bitte klären und gegebenenfalls neu unterschreiben lassen.`,
+            : `„${label}“ weicht ab: ${fromRole} gibt „${given()}“ an, im Teil „${ownRole}“ steht „${held()}“. ${consequence(field.id, ownRole)}`,
         detail: [],
       }),
     });

@@ -298,7 +298,11 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum; bei der Minijob-Grenze zählt eine Beschäftigung mit, die nur bis zu
   dieser Grenze kurzfristig ist, weil frühere Beschäftigungen im Jahr sie berufsmäßig machen); `hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`
   (die Felder von `hoechstensGeringfuegigkeitsgrenze`, dann dieselben: Entgelt bis zur Minijob-Grenze, aber nicht bei
-  einer Beschäftigung, die bei jedem Entgelt kurzfristig ist); `monatserster` (Datum: es ist der Erste eines Monats);
+  einer Beschäftigung, die bei jedem Entgelt kurzfristig ist);
+  `unterMindestlohn` (Stundenlohn, Monatsentgelt, erwarteter Verdienst, Beginn, Art und Ende des Praktikums, Arbeitszeitmodell und dieselben
+  13 Stundenfelder: der Stundenlohn oder, ohne ihn, das Monatsentgelt für die Wochenstunden liegt unter dem Mindestlohn des Jahres, in dem
+  die Beschäftigung beginnt; ein Praktikum zur Orientierung oder neben dem Studium bis drei Monate zählt nicht, ohne Stunden kein
+  Ergebnis; ohne Tabellenspalten, also auch mit `showWhileFilling` möglich); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze, neben einer laufenden Hauptbeschäftigung mit dem Status der Person auch darüber, dann mit „prüfen“); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigNachArbeitstagen` (feste Wochentage, Arbeitstage pro Woche, Arbeitstage und Wochen eines Schichtzyklus, Arbeitstage im Jahr, dann die Felder der
@@ -403,7 +407,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   der Sachbezüge, der Text der weiteren Bezüge und der Arbeitgeberanteil der vermögenswirksamen Leistungen: erst mit
   ihnen kann das Entgelt über der Grenze liegen; ohne lesbaren Betrag mit bis zu einem Drittel des Entgelts gerechnet,
   Überstunden nicht); `einmalzahlungAusserhalb` (die Spalten Monat und Anspruch der Einmalzahlungen, Beginn, drei mögliche Enden: eine Zahlung
-  mit Anspruch in einem Monat außerhalb einer Beschäftigung von weniger als einem Jahr, bei einer Änderung ab deren Tag); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
+  mit Anspruch in einem Monat außerhalb einer Beschäftigung von weniger als einem Jahr, bei einer Änderung ab deren Tag);
+  `einmalzahlungAusserhalbOhneKurzfristige` (dieselben sechs Felder, Art der Beschäftigung und des Praktikums, dann die 33 Felder der
+  Aushilfe-Tests: ebenso, aber nicht bei einer Beschäftigung, die bei jedem Entgelt kurzfristig ist); `imUebergangsbereich` (dieselben Felder wie `geringfuegigEntlohnt`: eigenes Entgelt mit
   Einmalzahlungen und nur die Entgelte versicherungspflichtiger weiterer Beschäftigungen – ohne Beamtenbezüge,
   kurzfristige Beschäftigungen und den zuerst aufgenommenen Minijob neben einer Hauptbeschäftigung – im Monat
   über der Minijob-Grenze und höchstens 2.000 €; liegt das Entgelt erst mit den kurzfristigen Beschäftigungen
@@ -472,6 +478,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`mehrArbeitstageAlsKalendertage`** 3: `number`, `date`, `date`
 - **`mehrAls24StundenJeArbeitstag`** 17: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`teilUeberGesamtbetrag`** 2: `money`, `money`
+- **`unterMindestlohn`** 20: `money`, `money`, `money`, `date`, `choice`, `date`, `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenze`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberUebergangsbereich`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
@@ -532,6 +539,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`ueberJahresarbeitsentgeltgrenzeDieserBeschaeftigung`** 24: `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money`, `choice`, `choice`, `choice`, `choice`, `boolean`, `boolean` – wahlweise dahinter bis zu 6: `boolean`, `date`, `date`, `boolean`, `money`, `date`
 - **`ueberJahresarbeitsentgeltgrenzeMitWeiterenBezuegen`** 30: `choice`, `text`, `choice`, `money`, `text`, `money`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `date`, `choice`, `date`, `choice`, `money`, `money`, `choice`, `choice`, `choice`, `choice`, `boolean`, `boolean` – wahlweise dahinter bis zu 6: `boolean`, `date`, `date`, `boolean`, `money`, `date`
 - **`einmalzahlungAusserhalb`** 6: `choice`, `boolean`, `date`, `date`, `date`, `date`
+- **`einmalzahlungAusserhalbOhneKurzfristige`** 41: `choice`, `boolean`, `date`, `date`, `date`, `date`, `choice`, `choice`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`
 - **`listeneintragNichtGueltig`** 2: `text`, `date`
 - **`ab55Jahren`** 2: `date`, `date`
 - **`unter60Jahren`** 2: `date`, `date`
