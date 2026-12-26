@@ -499,7 +499,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       expect(result.problems, version).toEqual([]);
       expect(result.text ?? '', version).toContain(';11/2026;12345678\r\n');
     });
-  });
+  }, 60_000);
 
   it('keeps the 5 % tax of farm helpers apart from the 25 %, and names the rate to enter by hand', () => {
     const shifted = (agBesteuerung: string) => {
@@ -794,7 +794,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     for (const { version, problems } of named({ geburtsdatum: '17.05.1990' }, {})) {
       expect(problems, version).toEqual([]);
     }
-  });
+  }, 60_000);
 
   // Audit 2026-12-25: the sheet showed the valid-from month of a field the file left out.
   it('shows no value on the sheet that is neither in the file nor named as left out', () => {

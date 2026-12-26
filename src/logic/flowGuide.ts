@@ -166,7 +166,7 @@ export function flowGuide(session: Session, complete: boolean, link: boolean): F
         },
         {
           who: 'Zum Schluss',
-          what: `${finished} erstellen und selbst schicken an: ${recipient}.`,
+          what: `Fertigen Fragebogen (${finished}) selbst schicken an: ${recipient}.`,
           state: complete ? 'now' : 'later',
         },
       ],

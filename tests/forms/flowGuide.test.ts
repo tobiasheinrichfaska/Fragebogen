@@ -294,7 +294,7 @@ it('one person alone: fill in, make the PDF, send it', () => {
       { who: 'Arbeitgeber', what: 'Teil ausfüllen und unterschreiben.', state: 'now' },
       {
         who: 'Zum Schluss',
-        what: 'PDF oder Link erstellen und selbst schicken an: Lohnabrechnende Stelle.',
+        what: 'Fertigen Fragebogen (PDF oder Link) selbst schicken an: Lohnabrechnende Stelle.',
         state: 'later',
       },
     ],

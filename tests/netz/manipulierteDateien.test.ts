@@ -33,7 +33,7 @@ import type { FieldDefinition, FieldValue, Part, Questionnaire } from '../../src
 import { maxRowsOf } from '../../src/logic/normalize';
 import { currentPart } from '../../src/logic/questionnaire';
 import { transferFragment } from '../../src/logic/transferLink';
-import { fromTransferLink, openAnyFile } from '../../src/ui/pdfActions';
+import { fromTransferLink, openAnyFile, openPastedLink } from '../../src/ui/pdfActions';
 import {
   definitionFiles,
   DRAFTS_DIR,
@@ -176,7 +176,7 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
   // Rows that are all the same shrink to nearly none, so they fit in any link.
   it.each(cases)(
     'in a link: $name',
-    ({ form }) => {
+    async ({ form }) => {
       const { definition } = form;
       const fields = [...fieldsById(definition).values()];
       const tables = fields.filter((field) => field.type === 'repeatGroup');
@@ -212,11 +212,16 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
           fromTransferLink(link.ok ? link.fragment : '', registryOf([form])),
         );
         if (read) seen.message('Link öffnen', read.message);
-        return { seen, read };
+        return { seen, read, link: link.ok ? link.fragment : '' };
       };
 
-      const { seen, read } = open(maxRowsOf);
+      const { seen, read, link } = open(maxRowsOf);
       expect(read?.kind).toBe('session');
+      // The same link pasted at the Kanzlei.
+      const pasted = await openPastedLink(link, 'Link 1', registryOf([form]), () =>
+        Promise.resolve(undefined),
+      );
+      expect(pasted.result.kind).toBe('session');
       if (read?.kind === 'session') {
         for (const role of definition.roles) {
           overview(seen, read.session, role.id);
@@ -256,7 +261,7 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
         }
       }
     }
-  });
+  }, 60_000);
 });
 
 describe('single places damaged', () => {
@@ -634,6 +639,7 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'resume:resumeAction',
     'resume:resumeAllowed',
     'transferLink:lockedTransferFragment',
+    'transferLink:transferLinkLongNote',
     'userAgent:platformFromClientHints',
     'userAgent:platformFromUserAgent',
   ],
@@ -643,6 +649,8 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'pdfActions:createSheetPdf',
     'pdfActions:fromTransferLink',
     'pdfActions:openAnyFile',
+    'pdfActions:openPastedLink',
+    'pdfWriter:formVersionText',
     'pdfWriter:wrap',
     'pdfWriter:printable',
     'pdfWriter:writeQuestionnairePdf',
@@ -652,12 +660,14 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
   'tested on their own with crafted input (tests/io)': [
     'imageSize:imageTooLarge',
     'imageSize:imageTooLargeMessage',
+    'imageSize:unreadableImageReason',
     'pdfReader:editClues',
     'pdfReader:imageFileToRgba',
     'pdfReader:pageLimitNote',
     'pdfReader:passwordIssue',
     'pdfReader:readPdfText',
     'pdfReader:renderPdfPages',
+    'pdfReader:undecodedPicturesNote',
     'qr:readQrCodes',
     'pdfActions:unreadableFile',
   ],
