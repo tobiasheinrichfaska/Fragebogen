@@ -206,7 +206,7 @@ button {
 /* aria-disabled: locked while its work runs, so it keeps the focus. */
 button:disabled,
 button[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
