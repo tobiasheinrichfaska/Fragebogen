@@ -98,3 +98,16 @@ it.each(['endeNachBefristung', 'endeNachBefristungVerlaengert'])(
     expect(hint?.source).toBe('§ 15 Abs. 6 TzBfG');
   },
 );
+
+// Audit 2026-12-26: a termination agreement in a court settlement was called ineffective, although the
+// settlement replaces the written form (§ 127a BGB).
+it('takes a court settlement for the form of a termination agreement', () => {
+  const field = fieldOf('agAufhebungsvertragForm');
+  expect(field?.options?.find((o) => o.id === 'papier')?.label).toContain(
+    'oder in einem gerichtlichen Vergleich',
+  );
+  const notice = form.definition.infoBlocks.find((b) => b.id === 'hinweisSchriftform')?.text;
+  for (const text of [field?.help, notice]) {
+    expect(text).toMatch(/gerichtlicher Vergleich [^.]*\(§ 127a BGB\)/);
+  }
+});

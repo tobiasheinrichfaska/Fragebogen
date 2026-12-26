@@ -8,8 +8,8 @@
 | Formular | lohnmeldung, Version 0.1.0 |
 | Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
 | Gültigkeit | gilt für „Abrechnungsmonat“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 16.11.2026 um 00:47 |
-| Definition (SHA-256) | 6ebd8bf0f3f0e696aaea9e143548f6fddd3c8a92a8a183d9ea7f29c42c5a6942 |
+| Stand | zuletzt überarbeitet am 26.12.2026 um 01:10 |
+| Definition (SHA-256) | fddc8bab694f5af15d87c5ade2eb6a081d2ed0d212cb049dafa13343337f1a58 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für die Monatsmeldung schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name mit dem Namen der meldenden Person (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Daten gemeldet hat. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -78,7 +78,7 @@
 
 | Feld | Zuständig | Art | Eingabe möglich | Pflicht | Zweck |
 | --- | --- | --- | --- | --- | --- |
-| Besonderheiten (besonderheiten)<br>Frage: Gibt es Besonderheiten in diesem Monat?<br>Hilfe: Neue Beschäftigte melden Sie bitte vor dem ersten Arbeitstag mit dem Personalfragebogen, in Branchen mit Sofortmeldepflicht mit der Sofortmeldung – nicht erst mit dieser Meldung. Hierher gehören zum Beispiel Austritte, eine neue Anschrift oder Bankverbindung, weitere Fehlzeiten (Kind krank, unbezahlter Urlaub, Mutterschutz, Elternzeit), Pfändungen, ein Arbeitsunfall, eine von Dritten verursachte Krankheit oder am ersten Krankheitstag noch gearbeitet. Bitte keine Diagnosen. | Arbeitgeber | Text, mehrzeilig; wird nicht aus einer anderen Datei übernommen | immer | optional | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
+| Besonderheiten (besonderheiten)<br>Frage: Gibt es Besonderheiten in diesem Monat?<br>Hilfe: Neue Beschäftigte melden Sie bitte vor dem ersten Arbeitstag mit dem Personalfragebogen, in Branchen mit Sofortmeldepflicht mit der Sofortmeldung – nicht erst mit dieser Meldung. Hierher gehören zum Beispiel Austritte, eine neue Anschrift oder Bankverbindung, weitere Fehlzeiten (Kind krank, unbezahlter Urlaub, Mutterschutz, Elternzeit), ein Arbeitsunfall, eine von Dritten verursachte Krankheit oder am ersten Krankheitstag noch gearbeitet. Bitte keine Diagnosen. Eine Pfändung oder Abtretung schicken Sie bitte sofort an die lohnabrechnende Stelle, nicht erst mit dieser Meldung; bei einer Pfändung ist die Erklärung als Drittschuldner binnen zwei Wochen fällig (§ 840 ZPO). | Arbeitgeber | Text, mehrzeilig; wird nicht aus einer anderen Datei übernommen | immer | optional | Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV) |
 
 ## Abhängigkeiten
 
@@ -122,7 +122,7 @@ Keine.
 ## Was dieser Fragebogen nicht abdeckt
 
 - Die Meldung ersetzt keine Arbeitszeitaufzeichnung (z. B. § 17 MiLoG); sie fasst nur zusammen, was abgerechnet werden soll.
-- Ein- und Austritte, Änderungen und Pfändungen nennt sie nur als Besonderheiten; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.
+- Ein- und Austritte und Änderungen nennt sie nur als Besonderheiten, Pfändungen gehen sofort und gesondert an die lohnabrechnende Stelle; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.
 - Bei Urlaub und Krankheit meldet sie die Tage, bei Stundenlohn auch die ausgefallenen Stunden; Durchschnitte und Lohnfortzahlung berechnet die Lohnabrechnung.
 - Sie fasst höchstens 100 Beschäftigte und je Tabelle der Monatswerte höchstens 100 Zeilen; weitere Werte kommen gesondert.
 

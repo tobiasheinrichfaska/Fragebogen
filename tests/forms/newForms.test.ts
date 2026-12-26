@@ -522,3 +522,15 @@ describe('Dienstwagen — standard only', () => {
     expect(missingRequired(form.definition, 'person', {})).not.toContain('wohnungAnschrift');
   });
 });
+
+// Audit 2026-12-26: the monthly report asked for garnishments, which cannot wait for it (§ 840 ZPO).
+it('sends a garnishment to the payroll office at once, not with the monthly report', () => {
+  const { sections, limits } = draft('lohnmeldung').definition;
+  const help = sections.flatMap((s) => s.fields).find((f) => f.id === 'besonderheiten')?.help ?? '';
+  expect(help.slice(help.indexOf('Hierher gehören'), help.indexOf('Bitte keine'))).not.toContain(
+    'Pfändung',
+  );
+  expect(help).toMatch(/Pfändung oder Abtretung schicken Sie bitte sofort .*\(§ 840 ZPO\)/s);
+  const limit = limits?.find((text) => text.includes('Pfändung'));
+  expect(limit).toContain('Pfändungen gehen sofort und gesondert');
+});

@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-25T16:36",
+  "revised": "2026-12-26T01:10",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
@@ -565,13 +565,16 @@
           "type": "choice",
           "label": "Form des Aufhebungsvertrags",
           "question": "In welcher Form wurde der Aufhebungsvertrag geschlossen?",
-          "help": "Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle.",
+          "help": "Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB); ein gerichtlicher Vergleich genügt auch (§ 127a BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle.",
           "required": true,
           "showIf": { "field": "agBeendigungsart", "equals": "aufhebungsvertrag" },
           "because": "Nur bei einem Aufhebungsvertrag; er bedarf der Schriftform (§ 623 BGB).",
           "purpose": "Wirksamkeit des Aufhebungsvertrags (§ 623 BGB)",
           "options": [
-            { "id": "papier", "label": "Auf Papier, von beiden Seiten eigenhändig unterschrieben" },
+            {
+              "id": "papier",
+              "label": "Auf Papier, von beiden Seiten eigenhändig unterschrieben, oder in einem gerichtlichen Vergleich"
+            },
             {
               "id": "anders",
               "label": "Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich"
@@ -1508,8 +1511,8 @@
       "id": "hinweisSchriftform",
       "role": "arbeitgeber",
       "title": "Kündigung und Aufhebungsvertrag nur auf Papier",
-      "text": "Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
-      "asOf": "2026-11-03",
+      "text": "Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB); beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
+      "asOf": "2026-12-26",
       "acknowledgement": "read",
       "showIf": {
         "field": "agBeendigungsart",
@@ -1613,8 +1616,8 @@
     {
       "id": "aufhebungNichtSchriftlich",
       "when": { "field": "agAufhebungsvertragForm", "equals": "anders" },
-      "message": "Der Aufhebungsvertrag wurde nicht auf Papier mit den eigenhändigen Unterschriften beider Seiten geschlossen. Ohne Schriftform ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.",
-      "source": "§ 623 BGB"
+      "message": "Der Aufhebungsvertrag wurde weder auf Papier mit den eigenhändigen Unterschriften beider Seiten noch in einem gerichtlichen Vergleich geschlossen. Ohne diese Form ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.",
+      "source": "§ 623, § 126 Abs. 5, § 127a BGB"
     },
     {
       "id": "befristungNichtSchriftlich",
