@@ -590,13 +590,20 @@ export function dropDraftQuestion(session: Session, role: RoleId): string {
   return `Entwurf „${label}“ verwerfen?\n\n${lost} ${stays} Das lässt sich nicht rückgängig machen. Bereits gespeicherte Dateien bleiben erhalten.`;
 }
 
-export function leaveRole(session: Session): Session {
-  const rest: Session = { ...session };
+/**
+ * The session about to leave its step: what lies before it is passed for good, also when the person
+ * goes back and leaves from there (audit 2026-12-26: then every preselected question came again).
+ */
+function withPassed(session: Session): Session {
   const unseen = session.role === undefined ? undefined : session.unseen?.[session.role];
-  if (session.role !== undefined && unseen && unseen.length > 0) {
-    const passed = questionsPassed(session);
-    rest.unseen = { ...session.unseen, [session.role]: unseen.filter((id) => !passed.has(id)) };
-  }
+  if (session.role === undefined || !unseen || unseen.length === 0) return session;
+  const passed = questionsPassed(session);
+  const left = unseen.filter((id) => !passed.has(id));
+  return { ...session, unseen: { ...session.unseen, [session.role]: left } };
+}
+
+export function leaveRole(session: Session): Session {
+  const rest: Session = { ...withPassed(session) };
   Reflect.deleteProperty(rest, 'role');
   Reflect.deleteProperty(rest, 'stepKey');
   Reflect.deleteProperty(rest, 'editing');
@@ -643,14 +650,14 @@ export function currentStep(
 }
 
 export function goTo(session: Session, key: string): Session {
-  const rest: Session = { ...session, stepKey: key };
+  const rest: Session = { ...withPassed(session), stepKey: key };
   Reflect.deleteProperty(rest, 'editing');
   return rest;
 }
 
 /** "ändern" in the summary: after this answer and the follow-ups it opens, back to the summary. */
 export function editFromSummary(session: Session, fieldId: FieldId): Session {
-  return { ...session, stepKey: `question:${fieldId}`, editing: [fieldId] };
+  return { ...withPassed(session), stepKey: `question:${fieldId}`, editing: [fieldId] };
 }
 
 /** Where "Weiter" leads from the current step (after a summary edit: its follow-ups, then back). */
@@ -666,7 +673,7 @@ export function nextStep(session: Session): Session {
   const next = nextTarget(session, stepsFor(session));
   if (!next) return session;
   if (session.editing !== undefined && next.kind !== 'summary') {
-    return { ...session, stepKey: next.key };
+    return { ...withPassed(session), stepKey: next.key };
   }
   return goTo(session, next.key);
 }
@@ -718,7 +725,7 @@ export function skipToMissing(session: Session): Session {
     // The step itself, so a further page of a table stays that page (audit 2026-11-14: the field
     // alone led to the table's first page, again and again).
     if (target.kind === 'question') {
-      return { ...session, stepKey: target.key, editing: [target.fieldId] };
+      return { ...withPassed(session), stepKey: target.key, editing: [target.fieldId] };
     }
     if (target.kind === 'notice') return noticeFromSummary(session, target.infoBlockId);
     return goTo(session, target.key);
@@ -741,13 +748,13 @@ function unconfirmedNotices(session: Session): ReadonlySet<string> {
 
 /** "bestätigen" in the summary: to that notice, and from there back to the summary. */
 export function noticeFromSummary(session: Session, infoBlockId: string): Session {
-  return { ...session, stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
+  return { ...withPassed(session), stepKey: `notice:${infoBlockId}`, editing: [infoBlockId] };
 }
 
 export function previousStep(session: Session): Session {
   const previous = stepBefore(stepsFor(session), session.stepKey ?? '');
   if (!previous) return session;
-  const back = { ...session, stepKey: previous.key };
+  const back = { ...withPassed(session), stepKey: previous.key };
   // Changed there, that answer opens follow-ups of its own (audit 2026-12-24: never asked).
   return session.editing !== undefined && previous.kind === 'question'
     ? { ...back, editing: [...new Set([...session.editing, previous.fieldId])] }

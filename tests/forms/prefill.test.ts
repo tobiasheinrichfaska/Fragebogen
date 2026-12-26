@@ -16,10 +16,12 @@ import { describePrefill, prefillFrom } from '../../src/logic/prefill';
 import {
   answer,
   currentStep,
+  editFromSummary,
   enterRole,
   leaveRole,
   markSaved,
   nextStep,
+  previousStep,
   seal,
   startSession,
   stepsFor,
@@ -622,6 +624,21 @@ describe('where a part goes on after answers were taken over', () => {
     let s = employerAfter();
     while (at(s) !== 'question:agSteuernummer') s = nextStep(s);
     expect(at(must(enterRole(leaveRole(s), 'arbeitgeber')))).toBe('question:agSteuernummer');
+  });
+
+  // Audit 2026-12-26: left at an earlier step, every preselected question behind it came again.
+  it('stays where it was once everything was passed, also when left at an earlier step', () => {
+    const again = (s: ReturnType<typeof employerAfter>) =>
+      at(must(enterRole(leaveRole(s), 'arbeitgeber')));
+    let s = employerAfter();
+    while (at(s) !== 'question:agSteuernummer') s = nextStep(s);
+    let back = s;
+    while (at(back) !== 'question:agFirma') back = previousStep(back);
+    expect(again(back)).toBe('question:agSteuernummer');
+
+    while (at(s) !== 'summary') s = nextStep(s);
+    expect(again(s)).toBe('question:agSteuernummer');
+    expect(again(editFromSummary(s, 'agFirma'))).toBe('question:agSteuernummer');
   });
 
   it('asks no preselected question again that was passed before the file was read in', () => {
