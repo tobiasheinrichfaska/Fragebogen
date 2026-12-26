@@ -384,7 +384,32 @@ function resolverFor(
     return asked ? 'written' : 'none';
   };
 
-  return { values, recordState, applies, fields, proposals, resolve, inputValue, rareCase };
+  /**
+   * Whether the record belongs to another kind of employment than this one: neither the answers nor the
+   * proposal ask for it. Not while the proposal is open (also „prüfen“, a value no record names), nor
+   * where only the record's own condition fails: that says nothing about the kind (review 2026-12-26).
+   */
+  const ofOtherKind = ({ fits }: ExportRecord): boolean => {
+    if (fits === undefined || applies(fits.when)) return false;
+    const { status, value = '' } = proposals.get(fits.derivation) ?? {};
+    const decided = mapping.records.some(
+      ({ fits: other }) =>
+        other?.derivation === fits.derivation && [...other.for, ...other.against].includes(value),
+    );
+    return status === 'proposed' && decided && !fits.for.includes(value);
+  };
+
+  return {
+    values,
+    recordState,
+    ofOtherKind,
+    applies,
+    fields,
+    proposals,
+    resolve,
+    inputValue,
+    rareCase,
+  };
 }
 
 /** The inputs the Kanzlei has to fill in for this questionnaire, in the mapping's order. */
@@ -507,7 +532,11 @@ function factsLeftOut(
  */
 function leftStanding(
   mapping: ExportMapping,
-  { values, recordState }: Pick<ReturnType<typeof resolverFor>, 'values' | 'recordState'>,
+  {
+    values,
+    recordState,
+    ofOtherKind,
+  }: Pick<ReturnType<typeof resolverFor>, 'values' | 'recordState' | 'ofOtherKind'>,
   sheet: readonly SheetRow[],
 ): string[] {
   const labelOf = (field: ExportField) => field.label ?? baseName(field.name);
@@ -520,7 +549,7 @@ function leftStanding(
       .flatMap((record) => record.fields.map((field) => `${record.mask}\n${labelOf(field)}`)),
   );
   const otherKind = mapping.records.flatMap((record) => {
-    if (record.fits === undefined || recordState(record) !== 'none') return [];
+    if (!ofOtherKind(record)) return [];
     const labels = record.fields
       .map(labelOf)
       .filter((label) => !written.has(`${record.mask}\n${label}`));

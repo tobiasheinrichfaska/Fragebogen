@@ -286,8 +286,7 @@ prüft ein automatischer Test (`tests/e2e/webApp.spec.ts`). Hier geht es um die 
 9. **„Ohne Kennwort“** tippen.
    - **Danach:** Die PDF wird erstellt wie online (am Handy mit „Teilen“ und „Speichern“).
 10. Den Flugmodus ausschalten und die App neu öffnen.
-
-- **Danach:** Sie startet wie gewohnt.
+    - **Danach:** Sie startet wie gewohnt.
 
 **Erwartet:**
 

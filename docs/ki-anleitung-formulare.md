@@ -299,9 +299,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   dieser Grenze kurzfristig ist, weil frühere Beschäftigungen im Jahr sie berufsmäßig machen); `hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`
   (die Felder von `hoechstensGeringfuegigkeitsgrenze`, dann dieselben: Entgelt bis zur Minijob-Grenze, aber nicht bei
   einer Beschäftigung, die bei jedem Entgelt kurzfristig ist);
-  `unterMindestlohn` (Stundenlohn, Monatsentgelt, erwarteter Verdienst, Beginn, Art und Ende des Praktikums, Arbeitszeitmodell und dieselben
+  `unterMindestlohn` (Stundenlohn, Monatsentgelt, erwarteter Verdienst, Beginn, Art und Ende des Praktikums, Ende der Aushilfe und der Befristung, Arbeitszeitmodell und dieselben
   13 Stundenfelder: der Stundenlohn oder, ohne ihn, das Monatsentgelt für die Wochenstunden liegt unter dem Mindestlohn des Jahres, in dem
-  die Beschäftigung beginnt; ein Praktikum zur Orientierung oder neben dem Studium bis drei Monate zählt nicht, ohne Stunden kein
+  die Beschäftigung beginnt; ein Praktikum zur Orientierung oder neben dem Studium bis drei Monate zählt nicht, bei weniger als einem Monat zählen nur die ganzen Wochen, ohne Stunden kein
   Ergebnis; ohne Tabellenspalten, also auch mit `showWhileFilling` möglich); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
@@ -478,7 +478,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`mehrArbeitstageAlsKalendertage`** 3: `number`, `date`, `date`
 - **`mehrAls24StundenJeArbeitstag`** 17: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`teilUeberGesamtbetrag`** 2: `money`, `money`
-- **`unterMindestlohn`** 20: `money`, `money`, `money`, `date`, `choice`, `date`, `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
+- **`unterMindestlohn`** 22: `money`, `money`, `money`, `date`, `choice`, `date`, `date`, `date`, `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenze`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberUebergangsbereich`** 23: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`
 - **`rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige`** 57: `choice`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `number`, `money`, `money`, `money`, `money`, `boolean`, `date`, `choice`, `money`, `money`, `date`, `date`, `date`, `number`, `boolean`, `boolean`, `choice`, `date`, `date`, `number`, `money`, `money`, `money`, `money`, `boolean`, `choice`, `money`, `date`, `date`, `choice`, `money`, `money`, `boolean`, `choice`, `date`, `date` – wahlweise dahinter bis zu 8: `date`, `choice`, `boolean`, `choice`, `choice`, `date`, `choice`, `choice`

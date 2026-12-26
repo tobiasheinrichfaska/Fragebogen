@@ -1,4 +1,4 @@
-// The drafts Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0 (audit 2026-12-26) against
+// Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0 (audit 2026-12-26) against
 // the versions before them: what changed and nothing else, texts, and the Betriebsnummer from one form to the
 // next. The answers and their hints are cases in tests/faelle/.
 import { fieldsById } from '../../src/logic/form';

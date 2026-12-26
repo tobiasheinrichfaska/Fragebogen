@@ -2875,10 +2875,12 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
  * 2026-12-26: 1,39 € for 13,90 € went unnoticed): a stated hourly wage by itself, otherwise the monthly pay
  * by the agreed hours. The hours of a month as people work them out — 13 : 3 or 4,33 weeks, or rounded to
  * full hours — all pass. An internship for orientation or next to studies is exempt up to three months
- * (§ 22 Abs. 1 Satz 2 Nr. 2, 3 MiLoG); the other exceptions are not known: for hints only. Without a table
+ * (§ 22 Abs. 1 Satz 2 Nr. 2, 3 MiLoG); the other exceptions are not known: for hints only. In a job of less
+ * than a month people state the pay of the whole job (example 4a of the Geringfügigkeits-Richtlinien 2026:
+ * 800 € for 20 days): only its whole weeks count then, and under a week nothing is said. Without a table
  * column, so that the employer sees the hint while filling in. Arguments: hourly wage, fixed and expected pay,
- * start, kind and end of an internship, then the working-time model with its hours as in
- * `rechtsanspruchUeber`.
+ * start, kind and end of an internship, end of an Aushilfe and of a fixed term, then the working-time model
+ * with its hours as in `rechtsanspruchUeber`.
  */
 const unterMindestlohn: HintTest = {
   args: [
@@ -2888,12 +2890,16 @@ const unterMindestlohn: HintTest = {
     'date',
     'choice',
     'date',
+    'date',
+    'date',
     'choice',
     ...Array<FieldType>(13).fill('number'),
   ],
-  describe: ([wage = '', fixed = '', expected = '', on = '', kind = '', until = '', modell = '']) =>
-    `„${wage}“ oder, ohne ihn, „${fixed}“ bzw. „${expected}“ für die Wochenstunden laut „${modell}“ unter dem gesetzlichen Mindestlohn des Jahres von „${on}“ liegt (nicht bei einem Praktikum zur Orientierung oder neben dem Studium laut „${kind}“ von höchstens drei Monaten bis „${until}“)`,
-  run: ([wage, fixed, expected, on, kind, until, modell, ...times]) => {
+  describe: ([wage = '', fixed = '', expected = '', on = '', kind = '', until = '', ...rest]) => {
+    const [helper = '', fixedTerm = '', modell = ''] = rest;
+    return `„${wage}“ oder, ohne ihn, „${fixed}“ bzw. „${expected}“ für die Wochenstunden laut „${modell}“ unter dem gesetzlichen Mindestlohn des Jahres von „${on}“ liegt (nicht bei einem Praktikum zur Orientierung oder neben dem Studium laut „${kind}“ von höchstens drei Monaten bis „${until}“; endet die Beschäftigung laut „${until}“, „${helper}“ oder „${fixedTerm}“ vor Ablauf eines Monats, zählen nur ihre ganzen Wochen)`;
+  },
+  run: ([wage, fixed, expected, on, kind, until, helper, fixedTerm, modell, ...times]) => {
     const start = isoOrUndefined(on);
     const year = yearOf(start);
     const minimum = cents(RECHENGROESSEN[year ?? '']?.mindestlohnStunde ?? null);
@@ -2913,6 +2919,22 @@ const unterMindestlohn: HintTest = {
     if (gross === undefined || !own) return undefined;
     const monthly = own * WOCHEN_JE_MONAT;
     const fewest = Math.min(own * 4.33, Math.round(monthly));
+    const [end] = [until, helper, fixedTerm]
+      .map(isoOrUndefined)
+      .filter((day) => day !== undefined && day >= start)
+      .sort();
+    if (end !== undefined && end < endOfMonths(start, 1)) {
+      const worked = own * Math.floor((dayNumber(end) - dayNumber(start) + 1) / 7);
+      return {
+        holds: gross < Math.floor(Math.min(worked, fewest) * minimum + 1e-6),
+        detail:
+          worked === 0
+            ? []
+            : [
+                `${euro(gross)} für ${hours(twoDecimals(own))} Wochenstunden vom ${formatGermanDate(start)} bis ${formatGermanDate(end)} sind höchstens rund ${euro(Math.round(gross / worked))} je Stunde; ${floor}`,
+              ],
+      };
+    }
     return {
       // Whole cents, and no cent lost to the binary fraction.
       holds: gross < Math.floor(fewest * minimum + 1e-6),

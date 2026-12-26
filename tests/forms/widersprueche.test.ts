@@ -27,7 +27,7 @@ const hintsOfForms = [...definitionFiles(FORMS_DIR), ...definitionFiles(DRAFTS_D
 
 /** How a hint says that two answers do not go together. */
 const WORDING =
-  /weich(t|en)\b.*\bab\b|pass(t|en)\b.* nicht|passt nur|Widerspr|(, |ist |sind |rechnen |wurde )aber\b|beendet, bevor|vor dem ersten Tag|liegt vor (dem|der)/;
+  /weich(t|en)\b.*\bab\b|pass(t|en)\b.* nicht|passt nur|Widerspr|(, |ist |sind |rechnen |wurde )aber\b|beendet, bevor|Tippfehler|mehr als 10 Wochenstunden|vor dem ersten Tag|liegt vor (dem|der)/;
 
 /** Hints of that wording that leave the answers alone: each may be right as it was given. */
 const NO_CONTRADICTION: Readonly<Record<string, string>> = {
@@ -62,6 +62,18 @@ describe('the hints that name a contradiction', () => {
     );
     expect(hintsOfForms.length).toBeGreaterThan(500);
     expect([...new Set(undecided.map(({ version, id }) => `${version}: ${id}`))]).toEqual([]);
+  });
+
+  // Found on review 2026-12-26: a hint split into two for two kinds of employment, only one was listed.
+  it('are decided alike for hints of the same words', () => {
+    const listed = new Set(
+      hintsOfForms.filter(({ id }) => CONTRADICTING_HINTS.has(id)).map(({ message }) => message),
+    );
+    const apart = hintsOfForms.filter(
+      ({ id, message }) => !CONTRADICTING_HINTS.has(id) && listed.has(message),
+    );
+    expect(listed.size).toBeGreaterThan(50);
+    expect([...new Set(apart.map(({ version, id }) => `${version}: ${id}`))]).toEqual([]);
   });
 
   it('exist, and are not at the same time the ones that are none', () => {

@@ -1254,6 +1254,45 @@ describe('a record that has to fit a proposal', () => {
       expect(open.problems.join(' ')).toContain('Beispiel|Minijob – Mini: passt nicht');
     });
 
+    // Review 2026-12-26: the 2 % tax of a Werkstudent with 500 € was to be ended by hand, although it
+    // belongs to this very job; so was the insurer of a Minijob while the person's part was missing.
+    it('but not a record of this very job, or one nobody can judge yet', () => {
+      const minijobTax = (base: ExportMapping): ExportMapping => ({
+        ...base,
+        records: base.records.map((record) =>
+          record.mask === 'Beispiel|Minijob'
+            ? { ...record, when: { field: 'agBesteuerung', equals: 'pauschal20' } }
+            : record,
+        ),
+      });
+      const staysOf = (employer: Answers, person: Answers | undefined = PERSON) => {
+        const base = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+        const own = person === undefined ? base : fillIn(newest, 'person', person, base);
+        const q = fillIn(newest, 'arbeitgeber', { ...EMPLOYER, ...employer }, own);
+        return buildLugImport(q, newest.definition, minijobTax(withFit()), {
+          mandantennummer: '123',
+          mode: 'vorhanden',
+          inputs: { kasse: '12345678' },
+        }).stays.join(' ');
+      };
+      const FOREIGN = 'gehört nicht zur Beschäftigung';
+      const helper = { agMonatsentgelt: '500,00', agBeschaeftigungsart: 'werkstudent' };
+      expect(staysOf(helper)).not.toContain(FOREIGN);
+      expect(staysOf({ ...helper, agBeschaeftigungsart: 'minijob' })).not.toContain('Mini: ');
+      expect(staysOf({ ...helper, agBeschaeftigungsart: 'pruefen' })).not.toContain('Mini: ');
+      const early = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+      const alone = fillIn(newest, 'arbeitgeber', { ...EMPLOYER, ...helper }, early);
+      expect(
+        buildLugImport(alone, newest.definition, withFit(), {
+          mandantennummer: '123',
+          mode: 'vorhanden',
+          inputs: { kasse: '12345678' },
+        }).stays.join(' '),
+      ).not.toContain(FOREIGN);
+      // The other way round it is named: nothing of the Minijob belongs to 2.500 € any more.
+      expect(staysOf({})).toContain(`Beispiel|Minijob – Mini: ${FOREIGN}`);
+    });
+
     it('in the safety question too', () => {
       expect(handOver('vorhanden', change).confirm).toMatch(
         /Eintritt 02\.11\.2026\? Die Datei trägt dort die Angaben des Fragebogens ein\. Sie beendet nichts: Das bisherige Entgelt /,

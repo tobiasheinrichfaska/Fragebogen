@@ -721,6 +721,144 @@
       "erwartet": {
         "keineHinweise": ["mindestlohnUnterschritten"]
       }
+    },
+    {
+      "id": "PF-ML-28",
+      "titel": "Aushilfe vom 1. bis 20. August, 800 € für 14 Wochenstunden",
+      "sachverhalt": "Angaben des Beispiels 4a der Geringfügigkeits-Richtlinien 2026: Die 800 € sind der Lohn für die ganze Zeit, nicht für einen vollen Monat. Vorher kam der Hinweis mit „rund 13,19 € je Stunde“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-20",
+            "agKurzfristigArbeitstage": "10",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-20",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-29",
+      "titel": "Dieselbe Aushilfe mit 80 € statt 800 €",
+      "sachverhalt": "Ein Tippfehler: Auch für die zwei ganzen Wochen ist das zu wenig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-20",
+            "agKurzfristigArbeitstage": "10",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-20",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "80.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": [
+              "80,00 € für 14 Wochenstunden vom 01.08.2026 bis 20.08.2026 sind höchstens rund 2,86 € je Stunde; gesetzlicher Mindestlohn 2026: 13,90 €."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-30",
+      "titel": "Fünf Tage mit 18 Wochenstunden und 300 €",
+      "sachverhalt": "Unter einer Woche sagt das Entgelt nichts über den Stundenlohn.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-03",
+            "agKurzfristigBis": "2026-08-07",
+            "agKurzfristigArbeitstage": "5",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-07",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "18.00",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-31",
+      "titel": "Genau ein Monat: 800 € für 14 Wochenstunden",
+      "sachverhalt": "Vom 1. bis 31. August ist es ein voller Monat, dann sind 800 € zu wenig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-31",
+            "agKurzfristigArbeitstage": "14",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-31",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["800,00 € im Monat für 14 Wochenstunden sind rund 13,19 € je Stunde"]
+          }
+        }
+      }
     }
   ]
 }

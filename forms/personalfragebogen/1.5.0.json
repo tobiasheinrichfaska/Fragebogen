@@ -8393,6 +8393,8 @@
           "agBeschaeftigungsbeginn",
           "agPraktikumArt",
           "agPraktikumBis",
+          "agKurzfristigBis",
+          "agBefristetBis",
           "agArbeitszeitmodell",
           "agWochenstunden",
           "agStdMo",

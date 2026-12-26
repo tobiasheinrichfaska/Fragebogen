@@ -6,7 +6,7 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | steuerfreigabe, Version 1.3.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Datum des Anschreibens“ ab 01.01.2026 |
 | Stand | zuletzt überarbeitet am 26.12.2026 um 09:13 |
 | Definition (SHA-256) | 17789cc4207f472a18c5d127a1ae4917b7fa7cd3feb896966ab9c7db4bb1d825 |
