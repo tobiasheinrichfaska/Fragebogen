@@ -10,6 +10,7 @@ import { beantwortet, fragebogen, hinweise, vorschlag, type AppErgebnis } from '
 import { faelle, GRUPPEN, type Gruppe } from './svAusbildungFaelle';
 import {
   geringfuegigkeitsgrenze,
+  GERINGVERDIENERGRENZE,
   kalendertage,
   letzterTag,
   urteil,
@@ -453,14 +454,18 @@ describe('every case ends with the right key or with a message that names the do
 
 // Audit 2026-12-26: the hint to add allowances and benefits in kind came wherever the pay lay within the
 // Minijob limit, also in a prescribed internship or a short-term job, where that limit decides nothing.
-describe('other pay is named exactly where the Minijob limit decides the key', () => {
+// Then it was missing where a job is short-term only up to that limit, and at the limit of 325 €.
+describe('other pay is named exactly where a pay limit decides the key', () => {
   it.each(GRUPPEN)(
     '%s',
     (gruppe) => {
       const abweichungen: Abweichung[] = [];
-      for (const fall of faelle(gruppe, ANZAHL[gruppe] * (WEIT ? 4 : 1), SAAT)) {
-        const grenze = geringfuegigkeitsgrenze(fall.von);
-        if (fall.entgelt * 12 + (fall.einmalzahlung ?? 0) > grenze * 12) continue;
+      for (const einer of faelle(gruppe, ANZAHL[gruppe] * (WEIT ? 4 : 1), SAAT)) {
+        const grenze = geringfuegigkeitsgrenze(einer.von);
+        const { einmalzahlung = 0, ...ohne } = einer;
+        // Drawn above the limit, a case is judged right at it.
+        const fall =
+          einer.entgelt * 12 + einmalzahlung > grenze * 12 ? { ...ohne, entgelt: grenze } : einer;
         const q = fragebogen(fall, form, { agWeitereBezuege: 'Zulage nach Vereinbarung' });
         const app = vorschlag(q, form.definition);
         if (app.gesperrt.length > 0) continue;
@@ -472,8 +477,11 @@ describe('other pay is named exactly where the Minijob limit decides the key', (
           fall.neben?.art === 'minijob' ||
           fall.frueher !== undefined ||
           app.zweifel.pgr !== undefined;
-        // An Aushilfe that is no short-term job after all is rare and has no such hint (CLAUDE.md).
-        const noetig = app.pgr === '109' && fall.art !== 'aushilfe';
+        // An Aushilfe that is no short-term job after all is rare and has no such hint (CLAUDE.md). A
+        // Werkstudent job or an internship may be short-term only up to the limit, after earlier jobs.
+        const nurBisZurGrenze =
+          app.pgr === '110' && darueber.every((wert) => !wert.startsWith('110'));
+        const noetig = (app.pgr === '109' || nurBisZurGrenze) && fall.art !== 'aushilfe';
         const genannt = hinweise(q, form.definition).some(({ id }) =>
           id.startsWith('weitereBezuegeImMinijob'),
         );
@@ -488,4 +496,35 @@ describe('other pay is named exactly where the Minijob limit decides the key', (
     },
     300_000,
   );
+
+  it('325 € in a training and a prescribed internship before or after the studies', () => {
+    const abweichungen: Abweichung[] = [];
+    const gezogen = GRUPPEN.flatMap((gruppe) => faelle(gruppe, ANZAHL[gruppe], SAAT)).filter(
+      ({ art }) => art === 'ausbildung' || art === 'vorpraktikum' || art === 'pflichtpraktikum',
+    );
+    for (const einer of gezogen) {
+      for (const entgelt of [0, 1, GERINGVERDIENERGRENZE, GERINGVERDIENERGRENZE + 1]) {
+        const fall = { ...einer, entgelt };
+        const q = fragebogen(fall, form, { agWeitereBezuege: 'Zulage nach Vereinbarung' });
+        const app = vorschlag(q, form.definition);
+        if (app.gesperrt.length > 0) continue;
+        const mehr = urteil({ ...fall, entgelt: GERINGVERDIENERGRENZE + 5_000 });
+        // Whether the KV is 1 or, in a short fixed term, 3 does not hang on the pay; whether it is 0 does.
+        const zaehlt = !mehr.richtig.some(
+          ({ pgr, bgr }) => pgr === app.pgr && bgr.startsWith('0') === app.bgr.startsWith('0'),
+        );
+        const genannt = hinweise(q, form.definition).some(
+          ({ id }) => id === 'weitereBezuegeInAusbildung',
+        );
+        if (genannt === zaehlt) continue;
+        abweichungen.push({
+          was: genannt ? 'Hinweis, wo die Grenze nichts entscheidet' : 'kein Hinweis',
+          fall,
+          zeile: `App ${alsText(app)}`,
+        });
+      }
+    }
+    expect(gezogen.length).toBeGreaterThan(100);
+    expect(bericht(abweichungen)).toEqual([]);
+  }, 300_000);
 });

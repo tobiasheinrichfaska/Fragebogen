@@ -35,6 +35,7 @@ it.each<[keyof typeof pairs, string[], string[]]>([
     [
       'weitereBezuegeImMinijob',
       'weitereBezuegeImMinijobStudentenjob',
+      'weitereBezuegeInAusbildung',
       'renteVorBeginnBeendet',
       'stundenJeArbeitstagUeber24',
       'vwlAnteilUeberSparrate',

@@ -1113,6 +1113,36 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-UNM-40",
+      "titel": "Acht 24-Stunden-Dienste im Monat",
+      "herkunft": {
+        "befund": "2026-12-26"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "192 Stunden an durchschnittlich 1,85 Tagen in der Woche. Das Formular nimmt nur 1,8 an; genauer kann der Arbeitgeber nicht antworten: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "3200.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "monatsstunden",
+            "agMonatsstunden": "192.00",
+            "agArbeitstageProWoche": "1.8"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["stundenJeArbeitstagUeber24"]
+      }
     }
   ]
 }

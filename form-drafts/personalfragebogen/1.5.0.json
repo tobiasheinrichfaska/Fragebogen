@@ -1,7 +1,7 @@
 {
   "id": "personalfragebogen",
   "version": "1.5.0",
-  "revised": "2026-12-26T01:01",
+  "revised": "2026-12-26T02:02",
   "title": "Personalfragebogen: Angaben für die Lohnabrechnung",
   "signaturePolicy": "electronic",
   "roles": [
@@ -8925,6 +8925,64 @@
       },
       "message": "Das angegebene Entgelt hält die Minijob-Grenze ein, vereinbart sind aber auch Zuschläge, Sachbezüge oder weitere Bezüge. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt für die Grenze (zum Beispiel Schicht- oder Erschwerniszuschläge, feste Zulagen oder der geldwerte Vorteil eines Dienstwagens; steuerfreie Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nicht). Ein festes Monatsentgelt enthält sie nicht, der Vorschlag rechnet dann ohne sie: bitte nachrechnen. Im erwarteten Monatsverdienst (Stundenlohn, Leistungslohn, Pauschale) sollen sie schon stecken: bitte klären und nur nachrechnen, was fehlt.",
       "source": "§ 14 SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1, 2.2.1.5"
+    },
+    {
+      "id": "weitereBezuegeInAusbildung",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["ausbildung", "dualesStudium"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "equals": "pflichtVorNach"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "agZuschlaege",
+                "answered": true
+              },
+              {
+                "field": "agSachbezuege",
+                "answered": true
+              },
+              {
+                "field": "agWeitereBezuege",
+                "answered": true
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "ausbildungsentgeltBisGeringverdienergrenze",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "avBetrag",
+          "agBeschaeftigungsbeginn",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "avGueltigAb"
+        ]
+      },
+      "message": "Angegeben sind höchstens 325 € im Monat, vereinbart sind aber auch Zuschläge, Sachbezüge oder weitere Bezüge. Der Vorschlag rechnet ohne sie. Was davon regelmäßiges, beitragspflichtiges Arbeitsentgelt ist, zählt mit (steuerfreie Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nicht). Liegt das Entgelt damit über 325 €, gilt in der Regel 102 oder 105 statt 121, und der Arbeitgeber trägt die Beiträge nicht mehr allein. Sind 0 € angegeben, fallen mit solchen Bezügen auch Beiträge zur Kranken- und Pflegeversicherung an (1111 statt 0110). Bitte nachrechnen. Im erwarteten Monatsverdienst sollen sie schon stecken: dann nur nachrechnen, was fehlt.",
+      "source": "§ 14, § 20 Abs. 3 SGB IV; § 5 Abs. 1 Nr. 10 SGB V; DEÜV Anlage 2"
     },
     {
       "id": "weitereBezuegeImUebergangsbereich",

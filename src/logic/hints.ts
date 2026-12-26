@@ -1851,6 +1851,8 @@ const KURZFRISTIG_VB_ART = 5;
 const KURZFRISTIG_VB_TAGE = 8;
 /** Where the agricultural business stands among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_LANDWIRTSCHAFT = KURZFRISTIG_LATER - 4;
+/** Where the fixed and, behind it, the expected pay stand among `KURZFRISTIG_ARGS`. */
+const KURZFRISTIG_ENTGELT = 10;
 /** Where the one-off amounts stand among `KURZFRISTIG_ARGS`. */
 const KURZFRISTIG_ONE_OFF = 12;
 /** Where the kinds of the other current jobs stand among `KURZFRISTIG_ARGS`. */
@@ -2725,23 +2727,26 @@ function wochenstunden(bound: string, holds: (hours: number) => boolean): HintTe
 
 const STUNDEN_DES_TAGES = 24;
 
+/** The form takes the days a week with one decimal: 1.85 becomes 1.8 (audit 2026-12-26). */
+const RUNDUNG_TAGE_JE_WOCHE = 0.05;
+
 /**
  * More than 24 hours on each working day, by the agreed hours and working days (audit 2026-12-26): one of
- * the two is wrong. Arguments: the working-time model with its hours as in `wochenstunden`, then the
- * working days a week, in a shift cycle and in a year.
+ * the two is wrong, unless only the rounding of the days a week makes it so. Arguments: the working-time
+ * model with its hours as in `wochenstunden`, then the working days a week, in a shift cycle and in a year.
  */
 const mehrAls24StundenJeArbeitstag: HintTest = {
   args: ['choice', ...Array<FieldType>(16).fill('number')],
   describe: ([modell = '', ...rest]) =>
-    `die Arbeitszeit laut „${modell}“ mehr als 24 Stunden je Arbeitstag ergibt („${rest[13] ?? ''}“, „${rest[14] ?? ''}“ oder „${rest[15] ?? ''}“)`,
+    `die Arbeitszeit laut „${modell}“ mehr als 24 Stunden je Arbeitstag ergibt („${rest[13] ?? ''}“, auch wenn der Wert gerundet ist, „${rest[14] ?? ''}“ oder „${rest[15] ?? ''}“)`,
   run: ([modell, ...rest]) => {
     const week = exactWeeklyHours(modell, rest.slice(0, 11), rest.slice(11, 13));
     const days = arbeitstageJeWoche([rest[13], rest[14], rest[12], rest[15]]);
     if (week === undefined || !days) return undefined;
-    const perDay = twoDecimals(week / days);
+    const atMost = numberOrUndefined(rest[13]) === undefined ? days : days + RUNDUNG_TAGE_JE_WOCHE;
     return {
-      holds: perDay > STUNDEN_DES_TAGES,
-      detail: [`Rechnerisch ${hours(perDay)} Stunden je Arbeitstag.`],
+      holds: twoDecimals(week / atMost) > STUNDEN_DES_TAGES,
+      detail: [`Rechnerisch ${hours(twoDecimals(week / days))} Stunden je Arbeitstag.`],
     };
   },
 };
@@ -3134,23 +3139,34 @@ function weitergehendeBeschaeftigung(test: HintTest, mode: 'gegeben' | 'werkstud
   };
 }
 
+/** A monthly pay above the Minijob limit of every year. */
+const HOHES_ENTGELT = '9999.00';
+
 /**
  * A test about the pay of a Werkstudent job or an internship nobody prescribes only where that job is not
- * short-term: up to three months the pay decides nothing (audit 2026-12-25; for someone berufsmäßig it
- * does, which the form knows). Arguments: those of the test, the end of an internship (instead of the
- * fixed term, where given), then those of the short-term tests.
+ * short-term: up to three months the pay decides nothing (audit 2026-12-25; for someone berufsmäßig by
+ * status it does, which the form knows). `mitGrenze`: a test about pay that may lie above the Minijob
+ * limit after all also counts where the job is short-term only up to that limit — berufsmäßig from
+ * earlier jobs of the year (GfR B 2.3.3.3; audit 2026-12-26). Arguments: those of the test, the end of
+ * an internship (instead of the fixed term, where given), then those of the short-term tests.
  */
-function ohneKurzfristige(test: HintTest): HintTest {
+function ohneKurzfristige(test: HintTest, mitGrenze?: 'mitGrenze'): HintTest {
   const at = test.args.length;
   return {
     args: [...test.args, 'date', ...KURZFRISTIG_ARGS],
     optional: KURZFRISTIG_OPTIONAL,
     describe: (labels) =>
-      `${test.describe(labels.slice(0, at))}, und die Beschäftigung (Ende laut „${labels[at] ?? ''}“ oder „${labels[at + 2] ?? ''}“) nicht kurzfristig ist`,
+      `${test.describe(labels.slice(0, at))}, und die Beschäftigung (Ende laut „${labels[at] ?? ''}“ oder „${labels[at + 2] ?? ''}“) nicht kurzfristig ist${mitGrenze ? ' oder es über der Geringfügigkeitsgrenze nicht wäre' : ''}`,
     run: (values, takenUp) => {
       const [internshipEnd = null, start = null, end = null, ...rest] = values.slice(at);
-      const shortTerm = kurzfristigkeit('werkstudent').run([start, internshipEnd ?? end, ...rest]);
-      return shortTerm?.holds && !shortTerm.uncertain
+      const job = [start, internshipEnd ?? end, ...rest];
+      const surely = (facts: readonly FieldValue[]) => {
+        const shortTerm = kurzfristigkeit('werkstudent').run(facts);
+        return shortTerm?.holds === true && !shortTerm.uncertain;
+      };
+      return surely(job) &&
+        (!mitGrenze ||
+          surely(job.map((value, i) => (i === KURZFRISTIG_ENTGELT ? HOHES_ENTGELT : value))))
         ? { holds: false, detail: [] }
         : test.run(values.slice(0, at), takenUp);
     },
@@ -3467,9 +3483,9 @@ const werkstudentOderPraktikum = (
  * The JAEG as the employer of this job reads it (audit 2026-11-16): `massgeblicheJaeg` always adds
  * this job's own pay — right for a main job, wrong where this job is a Minijob in the KV. A Minijob
  * is free there (§ 7 Abs. 1 Satz 1 SGB V) and owes no Beitragszuschuss (§ 257 Abs. 1, 2 SGB V ask for
- * freedom by the JAEG); it counts only where it is added up (Geringfügigkeits-Richtlinien B 2.2.2.8,
- * examples 25–27): a further Minijob next to a main job subject to KV (first KV-pflichtig, freedom and
- * subsidy only from the next year), or — next to a main job free in the KV or without one — when the
+ * freedom by the JAEG); it counts only where it is added up (Geringfügigkeits-Richtlinien B 2.2.2.2,
+ * 2.2.2.8, examples 25–27): a further Minijob next to a main job subject to KV (first KV-pflichtig,
+ * freedom and subsidy only from the next year), or — next to a main job free in the KV or without one — when the
  * Minijobs together exceed the limit (then none is a Minijob, each employer pays its share of the
  * subsidy, § 257 Abs. 1 Satz 3). The first Minijob next to a main job subject to KV never counts. A
  * short-term job fixed in advance is left out (free; whether it is one, the Personengruppe decides);
@@ -4128,6 +4144,51 @@ const nachRegelaltersgrenze = (birth: FieldValue, on: FieldValue) =>
 const bisRagText = (birth: string, on: string) =>
   `laut „${birth}“ am „${on}“ der Monat, in dem die Regelaltersgrenze erreicht wird, noch nicht abgelaufen ist`;
 
+// Not without pay: DEÜV Anlage 2 (121) "Dies gilt nicht für Auszubildende ohne Arbeitsentgelt".
+// The bAV counts since 2026-12-23 (audit): the Personalfragebogen up to 1.2.0 hands over the pay
+// only (`withBav` adds the rest), 1.3.0 hands over the bAV itself, 1.4.0 also from when each row
+// of the training pay is valid.
+const hoechstensGeringverdienergrenze: HintTest = {
+  args: ['money', 'date', ...UMWANDLUNG_ARGS, 'date'],
+  optional: 2 + UMWANDLUNG_ARGS.length,
+  describe: ([pay = '', on = '', kind, , , validFrom]) =>
+    validFrom === undefined
+      ? `„${pay}“ (bei einer Tabelle die erste Zeile${kind === undefined ? '' : `; nach Abzug einer Entgeltumwandlung laut „${kind}“`}) über 0 € und höchstens 325 € im Monat beträgt`
+      : `${amountOnText(pay, validFrom, on)}, nach Abzug einer Entgeltumwandlung laut „${kind ?? ''}“, über 0 € und höchstens 325 € im Monat beträgt`,
+  run: ([pay, on, kind, beitrag, zuschuss, validFrom]) => {
+    const gross = amountOn(pay, validFrom, on);
+    if (gross === undefined) return undefined;
+    const off = umwandlung(kind, beitrag, zuschuss, on);
+    const amount = Math.max(0, gross - off.cents);
+    const max = cents(GERINGVERDIENERGRENZE) ?? 0;
+    return {
+      holds: gross > 0 && amount <= max,
+      ...(off.uncertain || (gross > 0 && amount === 0) ? { uncertain: true } : {}),
+      detail: [
+        `${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`,
+        ...(gross > 0 && amount === 0 ? [ALL_CONVERTED_NOTE] : []),
+        ...off.notes,
+      ],
+    };
+  },
+};
+
+/**
+ * The pay of a training or a prescribed internship up to 325 € or none at all: there other pay changes the
+ * proposal (audit 2026-12-26). Arguments: the fixed, the expected and the training pay, of which one is
+ * asked, then those of `hoechstensGeringverdienergrenze` behind its pay.
+ */
+const ausbildungsentgeltBisGeringverdienergrenze: HintTest = {
+  args: ['money', 'money', 'money', 'date', ...UMWANDLUNG_ARGS, 'date'],
+  describe: ([fixed = '', expected = '', table = '', on = '', kind = '', , , validFrom = '']) =>
+    `„${fixed}“, „${expected}“ oder ${amountOnText(table, validFrom, on)}, nach Abzug einer Entgeltumwandlung laut „${kind}“, höchstens 325 € im Monat beträgt, auch 0 €`,
+  run: ([fixed = null, expected = null, table = null, on = null, ...rest]) => {
+    const pay = fixed ?? expected ?? table;
+    const low = hoechstensGeringverdienergrenze.run([pay, on, ...rest]);
+    return low && { ...low, holds: low.holds || amountOn(pay, rest[3], on) === 0 };
+  },
+};
+
 // Training or a prescribed internship without pay (DEÜV Anlage 2: 102/105; Rundschreiben
 // Studenten und Praktikanten, Teil C: 0-1-1-0). No form hands over the bAV: pay converted
 // completely keeps the proposal and asks for a check (`withBav`, see ALL_CONVERTED_NOTE).
@@ -4194,6 +4255,7 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   rechtsanspruchUeberUebergangsbereich: rechtsanspruchUeber('uebergangsbereich'),
   rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(
     rechtsanspruchUeber('minijob'),
+    'mitGrenze',
   ),
   rechtsanspruchUeberUebergangsbereichOhneKurzfristige: ohneKurzfristige(
     rechtsanspruchUeber('uebergangsbereich'),
@@ -4278,7 +4340,10 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
   minijobNebenHauptbeschaeftigung,
   minijobNebenRuhenderHauptbeschaeftigung,
   hoechstensGeringfuegigkeitsgrenze: geringfuegigkeit(true),
-  hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(geringfuegigkeit(true)),
+  hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige: ohneKurzfristige(
+    geringfuegigkeit(true),
+    'mitGrenze',
+  ),
   ueberGeringfuegigkeitsgrenze: geringfuegigkeit(false),
   imUebergangsbereich: uebergangsbereich,
   imUebergangsbereichMitAnderenBeschaeftigungen: uebergangsbereichMitAnderen,
@@ -4359,34 +4424,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
       return { holds: days < 70 && !haupt, detail: [`Dauer: ${days} Tage.`] };
     },
   },
-  // Not without pay: DEÜV Anlage 2 (121) "Dies gilt nicht für Auszubildende ohne Arbeitsentgelt".
-  // The bAV counts since 2026-12-23 (audit): the Personalfragebogen up to 1.2.0 hands over the pay
-  // only (`withBav` adds the rest), 1.3.0 hands over the bAV itself, 1.4.0 also from when each row
-  // of the training pay is valid.
-  hoechstensGeringverdienergrenze: {
-    args: ['money', 'date', ...UMWANDLUNG_ARGS, 'date'],
-    optional: 2 + UMWANDLUNG_ARGS.length,
-    describe: ([pay = '', on = '', kind, , , validFrom]) =>
-      validFrom === undefined
-        ? `„${pay}“ (bei einer Tabelle die erste Zeile${kind === undefined ? '' : `; nach Abzug einer Entgeltumwandlung laut „${kind}“`}) über 0 € und höchstens 325 € im Monat beträgt`
-        : `${amountOnText(pay, validFrom, on)}, nach Abzug einer Entgeltumwandlung laut „${kind ?? ''}“, über 0 € und höchstens 325 € im Monat beträgt`,
-    run: ([pay, on, kind, beitrag, zuschuss, validFrom]) => {
-      const gross = amountOn(pay, validFrom, on);
-      if (gross === undefined) return undefined;
-      const off = umwandlung(kind, beitrag, zuschuss, on);
-      const amount = Math.max(0, gross - off.cents);
-      const max = cents(GERINGVERDIENERGRENZE) ?? 0;
-      return {
-        holds: gross > 0 && amount <= max,
-        ...(off.uncertain || (gross > 0 && amount === 0) ? { uncertain: true } : {}),
-        detail: [
-          `${euro(amount)} im Monat; Geringverdienergrenze: ${euro(max)}.`,
-          ...(gross > 0 && amount === 0 ? [ALL_CONVERTED_NOTE] : []),
-          ...off.notes,
-        ],
-      };
-    },
-  },
+  hoechstensGeringverdienergrenze,
+  ausbildungsentgeltBisGeringverdienergrenze,
   keinArbeitsentgelt,
   // The same for a table of the pay per training year: the row valid on the start day counts.
   keineAusbildungsverguetung: {

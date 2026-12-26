@@ -284,7 +284,8 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   geboren); `mehrArbeitstageAlsKalendertage` (Zahl, Datum, Datum: mehr Arbeitstage als Kalendertage vom Beginn bis
   zum Ende; auch drei Spalten einer Tabelle);
   `mehrAls24StundenJeArbeitstag` (Auswahl, 16 Zahlen: die Felder von `wenigerAls35Wochenstunden`, dann Arbeitstage pro
-  Woche, im Schichtzyklus und im Jahr: mehr als 24 Stunden je Arbeitstag; ohne Stunden oder Tage kein Ergebnis);
+  Woche, im Schichtzyklus und im Jahr: mehr als 24 Stunden je Arbeitstag, auch wenn die Tage pro Woche auf eine
+  Nachkommastelle gerundet sind; ohne Stunden oder Tage kein Ergebnis);
   `teilUeberGesamtbetrag` (Betrag, Betrag: der erste ist ein Teil des zweiten, aber höher als dieser; auch zwei Spalten
   einer Tabelle);
   `rechtsanspruchUeberGeringfuegigkeitsgrenze` (Auswahl Arbeitszeitmodell und dieselben elf Stundenfelder,
@@ -294,9 +295,10 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   liegt zwischen Minijob-Grenze und 2.000 €, der Anspruch aus den Stunden darüber);
   `rechtsanspruchUeberGeringfuegigkeitsgrenzeOhneKurzfristige` und `rechtsanspruchUeberUebergangsbereichOhneKurzfristige`
   (die Felder des jeweiligen Tests, dann Praktikum bis und die 33 Felder der Aushilfe-Tests: ebenso, aber nicht bei einer sicher
-  kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum); `hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`
+  kurzfristigen Werkstudententätigkeit oder einem solchen Praktikum; bei der Minijob-Grenze zählt eine Beschäftigung mit, die nur bis zu
+  dieser Grenze kurzfristig ist, weil frühere Beschäftigungen im Jahr sie berufsmäßig machen); `hoechstensGeringfuegigkeitsgrenzeOhneKurzfristige`
   (die Felder von `hoechstensGeringfuegigkeitsgrenze`, dann dieselben: Entgelt bis zur Minijob-Grenze, aber nicht bei
-  einer solchen kurzfristigen Beschäftigung); `monatserster` (Datum: es ist der Erste eines Monats);
+  einer Beschäftigung, die bei jedem Entgelt kurzfristig ist); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`
   (dieselben Felder: ebenso, für berufsmäßig Beschäftigte nur mit einem Entgelt bis zur Minijob-Grenze, neben einer laufenden Hauptbeschäftigung mit dem Status der Person auch darüber, dann mit „prüfen“); `kurzfristigBisAufBefristung` (die Felder von `kurzfristigGegeben`: „befristet“ ist mit Nein beantwortet, nach Ende, Arbeitstagen und früheren Beschäftigungen wäre sie aber kurzfristig); `kurzfristigNachArbeitstagen` (feste Wochentage, Arbeitstage pro Woche, Arbeitstage und Wochen eines Schichtzyklus, Arbeitstage im Jahr, dann die Felder der
@@ -350,7 +352,9 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   Spalte der Einmalzahlungen und Spalte „Anspruch“ derselben Tabelle, Stichtag; zwölf Monate plus
   Einmalzahlungen mit Anspruch höchstens bzw. mehr als das Zwölffache der Minijob-Grenze des
   Jahres); `geringfuegigEntlohnt` (wie `hoechstensGeringfuegigkeitsgrenze`, dazu die Spalten Art, Monatsentgelt und Beginn der weiteren Beschäftigungen: neben einer Hauptbeschäftigung bleibt nur der zuerst aufgenommene Minijob frei, ohne sie zählen alle Minijobs zusammen, § 8 Abs. 2 SGB IV; dahinter, wenn gewünscht, Ja/Nein „in Elternzeit“: Die ruhende Hauptbeschäftigung zählt dann nicht); `geringfuegigEntlohntNebenBefreitemMinijob` und `geringfuegigEntlohntOhneAnderenMinijob` (dieselben Felder mit der Elternzeit und der Spalte „von der Rentenversicherung befreit“: ein Minijob, und ein anderer laufender ist befreit bzw. es gibt keinen anderen, § 6 Abs. 1b SGB VI); `geringfuegigEntlohntBefreiungRechtzeitig` und `geringfuegigEntlohntNachRegelaltersgrenze` (dieselben Felder mit der Elternzeit und ein Datum: ein Minijob, und der Eingang des Befreiungsantrags liegt nicht in einem späteren Kalendermonat als der Beginn bzw. laut Geburtsdatum ist der Monat der Regelaltersgrenze am Beginn abgelaufen); `geringfuegigEntlohntBisRegelaltersgrenze` (ebenso, aber dieser Monat ist noch nicht abgelaufen); `geringfuegigEntlohntNurNebenMinijobs` (die Felder von `geringfuegigEntlohnt`: ein Minijob neben anderen Minijobs, ohne eine Hauptbeschäftigung unter den weiteren Beschäftigungen); `geringfuegigEntlohntVerzichtNachBeginn` (dieselben Felder: ein Minijob, und die Verzichtserklärung ging nach dem Beginn ein, wie `verzichtNachBeginn`); `geringfuegigEntlohntBefreiungVerspaetet` (dieselben Felder: ein Minijob, und der Befreiungsantrag ging erst in einem späteren Kalendermonat ein, wie `inSpaeteremMonat`); `nurZusammenKeinMinijob` (die Felder von `geringfuegigEntlohnt`: allein bis zur Grenze, mit den anderen Beschäftigungen aber kein Minijob); `nichtGeringfuegigEntlohnt` (das Gegenteil von `geringfuegigEntlohnt`: allein oder mit den anderen Beschäftigungen kein Minijob); `minijobNebenHauptbeschaeftigung` (die Felder von `geringfuegigEntlohnt`: Entgelt bis zur Grenze und eine Hauptbeschäftigung – arbeitslosenversicherungsfrei auch als zweiter Minijob; mit der Elternzeit zählt eine ruhende nicht); `minijobNebenRuhenderHauptbeschaeftigung` (dieselben 11 Felder ohne die Elternzeit, für Personen in Elternzeit: Die einzige Hauptbeschäftigung ruht, für sie ist aber ein Entgelt angegeben); `hoechstensGeringverdienergrenze` (Betrag, dazu Beginn der Beschäftigung, Art der betrieblichen Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge; ohne diese vier rechnet der Test ohne sie und der Vorschlag verlangt eine Prüfung, wo sie entscheiden: über 0 € und bis 325 €, bei einer Tabellenspalte die
-  erste Zeile oder, mit der Datumsspalte „gültig ab“ als letztem Feld, die am Beginn gültige, vor der ersten die früheste); `keinArbeitsentgelt` (Betrag, Betrag, dazu, wenn gewünscht, Beginn der Beschäftigung, Art der betrieblichen
+  erste Zeile oder, mit der Datumsspalte „gültig ab“ als letztem Feld, die am Beginn gültige, vor der ersten die früheste); `ausbildungsentgeltBisGeringverdienergrenze`
+  (Betrag, Betrag, Betrag: festes und erwartetes Entgelt und die Spalte der Ausbildungsvergütung, dann Beginn, Art, Beitrag und Zuschuss der betrieblichen
+  Altersversorgung und die Spalte „gültig ab“: höchstens 325 €, auch 0 € – für Hinweise); `keinArbeitsentgelt` (Betrag, Betrag, dazu, wenn gewünscht, Beginn der Beschäftigung, Art der betrieblichen
   Altersversorgung und die Spalten Beitrag und Zuschuss ihrer Verträge: der erste beantwortete Betrag ist 0 €, mit diesen
   vier auch nach Abzug der Entgeltumwandlung; die mitgelieferten Formulare lassen die vier bewusst weg, weil
   rechtlich offen ist, ob vollständig umgewandeltes Entgelt als „ohne Arbeitsentgelt“ gilt – der Vorschlag verlangt dann eine Prüfung); `arbeitsentgeltVorhanden` (dieselben Felder, das Gegenteil); `keineAusbildungsverguetung` (Tabellenspalte der Beträge, Spalte „gültig ab“, Beginn der Beschäftigung, dazu,
@@ -533,6 +537,7 @@ Feldtypen in der festen Reihenfolge; sie wird aus der App erzeugt und gilt, wenn
 - **`unter60Jahren`** 2: `date`, `date`
 - **`kuerzerAlsZehnWochen`** 4: `date`, `date`, `choice`, `boolean`
 - **`hoechstensGeringverdienergrenze`** 6: `money` – wahlweise dahinter bis zu 5: `date`, `choice`, `money`, `money`, `date`
+- **`ausbildungsentgeltBisGeringverdienergrenze`** 8: `money`, `money`, `money`, `date`, `choice`, `money`, `money`, `date`
 - **`keinArbeitsentgelt`** 6: `money`, `money` – wahlweise dahinter bis zu 4: `date`, `choice`, `money`, `money`
 - **`keineAusbildungsverguetung`** 6: `money`, `date`, `date` – wahlweise dahinter bis zu 3: `choice`, `money`, `money`
 - **`arbeitsentgeltVorhanden`** 6: `money`, `money` – wahlweise dahinter bis zu 4: `date`, `choice`, `money`, `money`

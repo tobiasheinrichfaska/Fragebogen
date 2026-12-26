@@ -261,6 +261,7 @@ describe('check hints — definition rules', () => {
       'andereBeschaeftigungUeberMassgeblicherJahresarbeitsentgeltgrenze',
       'anderesKalenderjahr',
       'arbeitsentgeltVorhanden',
+      'ausbildungsentgeltBisGeringverdienergrenze',
       'belegSpaeterErstellt',
       'bicPasstNichtZurIban',
       'einmalzahlungAusserhalb',
@@ -913,7 +914,7 @@ describe('the short-term tests', () => {
   });
 });
 
-// 2026-11-02, Geringfügigkeits-Richtlinien 2026 B 2.2.2.8 and examples 25, 26 (GFR-25C, -26C,
+// 2026-11-02, Geringfügigkeits-Richtlinien 2026 B 2.2.2.2 and examples 25, 26 (GFR-25C, -26C,
 // D-JAEGMJ).
 describe('Minijobs next to a main job above the JAEG', () => {
   const rows = (main: string, first: string) => [
@@ -1383,6 +1384,32 @@ describe('a share above its whole amount', () => {
     expect(run('100.00', null)).not.toBe(true);
     expect(run(null, '100.00')).not.toBe(true);
     expect(run([null, '40.00'], ['100.00', '40.00'])).not.toBe(true);
+  });
+});
+
+// Audit 2026-12-26: the form takes the working days a week with one decimal only.
+describe('24-hour shifts', () => {
+  const run = (modell: string, stunden: Partial<Record<number, string>>) =>
+    HINT_TESTS.mehrAls24StundenJeArbeitstag?.run([
+      modell,
+      ...Array.from({ length: 16 }, (_, i) => stunden[i] ?? null),
+    ])?.holds;
+  const MONATSSTUNDEN = 9;
+  const TAGE_JE_WOCHE = 13;
+
+  it.each(Array.from({ length: 15 }, (_, i) => i + 1))(
+    'fit in the rounded days with %i of them a month',
+    (dienste) => {
+      const tage = ((dienste * 12) / 52).toFixed(1);
+      const stunden = (dienste * 24).toFixed(2);
+      expect(run('monatsstunden', { [MONATSSTUNDEN]: stunden, [TAGE_JE_WOCHE]: tage })).toBe(false);
+    },
+  );
+
+  it('do not hide hours that fit in no rounding', () => {
+    const at = (tage: string) =>
+      run('monatsstunden', { [MONATSSTUNDEN]: '192.00', [TAGE_JE_WOCHE]: tage });
+    expect([at('1.8'), at('1.7')]).toEqual([false, true]);
   });
 });
 
