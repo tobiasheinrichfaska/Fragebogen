@@ -193,6 +193,204 @@
           "agKldb": "hat 5 Ziffern"
         }
       }
+    },
+    {
+      "id": "PF-TTS-08",
+      "titel": "Ohne Schulabschluss und ohne beruflichen Abschluss",
+      "sachverhalt": "Stelle 6 ist 1, Stelle 7 ist 1.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "ohne",
+            "berufsabschluss": "ohne"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714021112",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-09",
+      "titel": "Hauptschulabschluss und anerkannte Berufsausbildung",
+      "sachverhalt": "Stelle 6 ist 2, Stelle 7 ist 2.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "hauptschule",
+            "berufsabschluss": "berufsausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714022212",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-10",
+      "titel": "Mittlere Reife und anerkannte Berufsausbildung",
+      "sachverhalt": "Stelle 6 ist 3, Stelle 7 ist 2.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "mittlereReife",
+            "berufsabschluss": "berufsausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714023212",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-11",
+      "titel": "Mittlere Reife und Meister",
+      "sachverhalt": "Stelle 6 ist 3, Stelle 7 ist 3.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "mittlereReife",
+            "berufsabschluss": "meister"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714023312",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-12",
+      "titel": "Abitur und Master",
+      "sachverhalt": "Stelle 6 ist 4, Stelle 7 ist 5.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "berufsabschluss": "master"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024512",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-13",
+      "titel": "Abitur und Promotion",
+      "sachverhalt": "Stelle 6 ist 4, Stelle 7 ist 6.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "berufsabschluss": "promotion"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714024612",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-14",
+      "titel": "Schulabschluss nicht zuzuordnen",
+      "sachverhalt": "Stelle 6 ist 9, Stelle 7 ist 2. Die 9 gibt es nur, wenn gar nichts bekannt ist: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "unbekannt",
+            "berufsabschluss": "berufsausbildung"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714029212",
+            "pruefen": true
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-TTS-15",
+      "titel": "Beruflicher Abschluss nicht zuzuordnen",
+      "sachverhalt": "Stelle 6 ist 3, Stelle 7 ist 9. Die 9 gibt es nur, wenn gar nichts bekannt ist: „prüfen“.",
+      "antworten": {
+        "person": {
+          "wie": "Bachelor mit Abitur",
+          "antworten": {
+            "schulabschluss": "mittlereReife",
+            "berufsabschluss": "unbekannt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "unbefristet in Teilzeit, Büro (71402)"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "714023912",
+            "pruefen": true
+          }
+        }
+      }
     }
   ]
 }
