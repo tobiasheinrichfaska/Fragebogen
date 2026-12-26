@@ -35,7 +35,6 @@ const EMPLOYER: Readonly<Record<string, string>> = {
   agVorname: 'Erika',
   agPersonalnummer: '',
   agBeschaeftigungsbeginn: '02.11.2026',
-  agAusweisHinweis: 'ausgehaendigt',
 };
 
 /** Runs `action` and waits until the step changed; returns the new heading. */

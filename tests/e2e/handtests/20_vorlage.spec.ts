@@ -2,17 +2,7 @@
 // every question, „Vorlage erstellen“, the sheet about identity papers, the link for the person who
 // begins. Fictitious data only.
 import { expect, test, type Locator } from '@playwright/test';
-import {
-  answerUntil,
-  APP,
-  download,
-  formFields,
-  heading,
-  openApp,
-  openHosted,
-  pdfPages,
-  press,
-} from '../app';
+import { answerUntil, APP, formFields, heading, openApp, openHosted, press } from '../app';
 import { expectClean } from '../guards';
 
 const PERSONAL = formFields('personalfragebogen', false);
@@ -122,9 +112,9 @@ test('„Vorlage erstellen“ makes a link that opens a new questionnaire with t
   await quiet();
 });
 
-test('the Sofortmeldung begins with the person, and the employer prints the sheet', async ({
+test('the Sofortmeldung begins with the person, who confirms the notice on identity papers', async ({
   page,
-}, testInfo) => {
+}) => {
   const { app, quiet } = await openHosted(page, APP);
   await press(app, 'Personalfragebogen: Angaben für die Sofortmeldung');
   const steps = app.locator('.flow-guide li, ol li');
@@ -133,36 +123,41 @@ test('the Sofortmeldung begins with the person, and the employer prints the shee
   const link = await app.getByLabel('Link für: Beschäftigte Person').inputValue();
   expect(link).toMatch(/#stammdaten=1&formular=sofortmeldung$/);
 
-  await press(app, 'Ich bin: Arbeitgeber');
-  await answerUntil(
-    app,
-    formFields('sofortmeldung', false),
-    {
-      agFirma: 'Beispiel Bau GmbH',
-      agBetriebsnummer: '12345671',
-      agBranche: 'bau',
-      agFamilienname: 'Musterfrau',
-      agVorname: 'Erika',
-      agBeschaeftigungsbeginn: '01.02.2027',
-    },
-    'agAusweisHinweis',
-  );
-  const sheet = await download(
-    page,
-    app,
-    'Hinweisblatt als PDF erstellen',
-    testInfo.outputPath('hinweisblatt.pdf'),
-  );
-  expect(sheet.name).toMatch(/^Hinweisblatt_[0-9a-f]{8}\.pdf$/);
-  const pages = await pdfPages(sheet.path);
-  expect(pages).toHaveLength(1);
-  const text = JSON.stringify(pages);
-  expect(text).toContain('Beispiel Bau GmbH');
-  expect(text).toContain('Erika Musterfrau');
-  await expect(app).toContainText('Bitte ausdrucken und unterschreiben lassen.');
-  // The question still waits for its answer.
-  await expect(next(app)).toBeDisabled();
-  await press(app, 'Ja, die Person hat ihn erhalten');
+  await press(app, 'Ich bin: Beschäftigte Person');
+  const notice = app.locator('.card').filter({ hasText: 'Das geschieht mit diesem Hinweis' });
+  for (let i = 0; i < 3 && !(await notice.isVisible()); i++) {
+    const before = await heading(app);
+    await app.locator('.card input[type=checkbox]').check();
+    await next(app).click();
+    await expect.poll(() => heading(app)).not.toBe(before);
+  }
+  await expect(notice).toBeVisible();
+  // Left without the tick, the summary names it and leads back to it.
+  await next(app).click();
+  await press(app, 'Zur Zusammenfassung');
   await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app.getByRole('button', { name: 'Weiter zum Abschluss' })).toBeDisabled();
+  const open = app.getByRole('button', { name: /^ansehen und bestätigen/ });
+  await expect(open).toHaveCount(1);
+  await open.click();
+  await expect(notice).toBeVisible();
+  await app.getByRole('checkbox', { name: 'Ich habe den Hinweis gelesen.' }).check();
+  await press(app, 'Zur Zusammenfassung');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(open).toHaveCount(0);
+
+  // The employer has no question and no sheet on it.
+  await press(app, 'Unterbrechen');
+  await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(app, formFields('sofortmeldung', false), {
+    agFirma: 'Beispiel Bau GmbH',
+    agBetriebsnummer: '12345671',
+    agBranche: 'bau',
+    agFamilienname: 'Musterfrau',
+    agVorname: 'Erika',
+    agBeschaeftigungsbeginn: '01.02.2027',
+  });
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await expect(app).not.toContainText('Ausweispapieren');
   await quiet();
 });

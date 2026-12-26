@@ -5,7 +5,8 @@
     "grundlage": "§ 2a Abs. 2 SchwarzArbG: vor dem Arbeitsbeginn nachweislich und schriftlich"
   },
   "fassungen": {
-    "ab": "1.4.0"
+    "ab": "1.4.0",
+    "bis": "1.4.0"
   },
   "vorlagen": {
     "Arbeitgeber": {
