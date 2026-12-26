@@ -1,0 +1,108 @@
+{
+  "titel": "Zustimmung: Angaben, die im Teil der Kanzlei anders stehen",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "Prüfung der App: Der Hinweis nennt nur Folgen, die es gibt"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "Kanzlei, Einkommensteuer": {
+      "rolle": "kanzlei",
+      "antworten": {
+        "mandantName": "Erika Musterfrau",
+        "vorlageDatum": "2026-10-28",
+        "erklaerungen": ["est"],
+        "veranlagung": "einzel"
+      }
+    },
+    "Mandantin, Einkommensteuer": {
+      "rolle": "mandant",
+      "antworten": {
+        "zustimmungMandant": "Erika Musterfrau",
+        "zustimmungSchreibenVom": "2026-10-28",
+        "zustimmungErklaerungen": ["est"],
+        "zustimmungVeranlagung": "einzel",
+        "unterzeichnerName": "Erika Musterfrau"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "ZU-VOR-01",
+      "titel": "Mandantin nennt zuerst einen anderen Tag des Schreibens",
+      "sachverhalt": "Vom Tag des Schreibens hängt keine Frage ab; zu klären ist er trotzdem.",
+      "reihenfolge": ["mandant", "kanzlei"],
+      "antworten": {
+        "mandant": {
+          "wie": "Mandantin, Einkommensteuer",
+          "antworten": {
+            "zustimmungSchreibenVom": "2026-10-27"
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei, Einkommensteuer"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:zustimmungSchreibenVom": {
+            "nennt": ["weicht ab", "Bitte klären"],
+            "nenntNicht": ["Davon häng"]
+          }
+        }
+      }
+    },
+    {
+      "id": "ZU-VOR-02",
+      "titel": "Mandantin nennt zuerst andere Erklärungen",
+      "sachverhalt": "Von den Erklärungen hängen weitere Fragen und Hinweisseiten ab: Der Hinweis sagt es.",
+      "reihenfolge": ["mandant", "kanzlei"],
+      "antworten": {
+        "mandant": {
+          "wie": "Mandantin, Einkommensteuer",
+          "antworten": {
+            "zustimmungErklaerungen": ["ebilanz", "est"]
+          }
+        },
+        "kanzlei": {
+          "wie": "Kanzlei, Einkommensteuer"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:zustimmungErklaerungen": {
+            "nennt": ["Davon hängen Fragen an „Mandant / Steuerpflichtiger“ ab"]
+          }
+        }
+      }
+    },
+    {
+      "id": "ZU-VOR-03",
+      "titel": "Mandantin nennt die Einzelveranlagung, die Kanzlei die Zusammenveranlagung",
+      "sachverhalt": "Davon hängt keine Frage an die Mandantin ab, aber ob auch der Ehegatte unterschreiben muss.",
+      "reihenfolge": ["mandant", "kanzlei"],
+      "antworten": {
+        "mandant": {
+          "wie": "Mandantin, Einkommensteuer"
+        },
+        "kanzlei": {
+          "wie": "Kanzlei, Einkommensteuer",
+          "antworten": {
+            "veranlagung": "zusammen",
+            "ehegatteNameKanzlei": "Max Mustermann"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fromRole:zustimmungVeranlagung": {
+            "nennt": ["Davon hängt ab, wer unterschreiben muss"],
+            "nenntNicht": ["hängen Fragen"]
+          }
+        }
+      }
+    }
+  ]
+}

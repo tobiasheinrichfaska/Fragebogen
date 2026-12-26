@@ -13,7 +13,7 @@ import { canonicalHash, SHA256_HEX } from './hash';
 import { PACKAGE_FORMAT, PACKAGE_FORMAT_VERSION } from './dataPackage';
 import { Decoder } from './decode';
 import { ID } from './formDefinition';
-import { MASTER_DATA_FILL_STATES, type MasterDataFill } from './masterData';
+import { LINK_KEY, MASTER_DATA_FILL_STATES, type MasterDataFill } from './masterData';
 import { RECEIVED_SOURCES, type FormDefinition, type Sha256Hex } from './model';
 import { decodeFieldValue } from './questionnaireFile';
 import type { Arrival, Session } from './session';
@@ -178,12 +178,14 @@ export function resumeMasterData(record: ResumeRecord): LinkData | undefined {
   const d = new Decoder();
   const o = d.object(raw, 'masterData', ['record', 'fills']);
   if (!o) return undefined;
-  const link = d.record(o.record, 'record', ID, (value, path) => decodeFieldValue(d, value, path));
+  const link = d.record(o.record, 'record', LINK_KEY, (value, path) =>
+    decodeFieldValue(d, value, path),
+  );
   const fills = d.record(o.fills, 'fills', ID, (ofRole, rolePath) =>
     d.record(ofRole, rolePath, ID, (value, path): MasterDataFill | undefined => {
       const fill = d.object(value, path, ['key', 'value', 'state']);
       if (!fill) return undefined;
-      const key = d.string(fill.key, `${path}.key`, ID);
+      const key = d.string(fill.key, `${path}.key`, LINK_KEY);
       const filled = decodeFieldValue(d, fill.value, `${path}.value`);
       const state = d.literal(fill.state, `${path}.state`, MASTER_DATA_FILL_STATES);
       if (key === undefined || filled === undefined || state === undefined) return undefined;

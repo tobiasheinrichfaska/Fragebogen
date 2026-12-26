@@ -2,6 +2,7 @@
 // so that one questionnaire asks every question of every role once — no combination of answers has to
 // be found for it. The app takes such a form like any other that only the file describes. All answers
 // are as long as the field allows, with German words that do not break by themselves.
+import { fileURLToPath } from 'node:url';
 import { buildPackage, packageText } from '../../src/logic/dataPackage';
 import { fieldDependencies } from '../../src/logic/dependencies';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
@@ -35,7 +36,9 @@ import {
   summaryOf,
   type Session,
 } from '../../src/logic/session';
-import { registeredFrom } from './formFiles';
+import { buildStartPoint, isFormStart, parseStartPoint } from '../../src/logic/startPoints';
+import { transferFragment } from '../../src/logic/transferLink';
+import { newestPublished, readJson, registeredFrom } from './formFiles';
 import { candidates, type Strategy } from './sampleAnswers';
 
 /** Words of real German forms; the first one is a single word of 79 letters. */
@@ -376,4 +379,21 @@ export function layoutForm(
 function must(result: ReturnType<typeof enterRole>): Session {
   if (!result.ok) throw new Error(`${result.message} ${result.detail.join(', ')}`);
   return result.session;
+}
+
+/** A link with only the part of the Kanzlei in the SEPA-Mandat: it leads straight to the holder's part. */
+export function linkIntoPart(): string {
+  const file = '../../manual_tests/startpunkte/sepa-kanzlei-abgeschlossen.json';
+  const parsed = parseStartPoint(readJson(fileURLToPath(new URL(file, import.meta.url))));
+  if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no start point');
+  const built = buildStartPoint(parsed.point, newestPublished(parsed.point.form), {
+    questionnaireId: '5f1c0b7e-3a2d-4c69-9e58-0d7b6a1f2c3e',
+    nonce: () => 'c5'.repeat(16),
+    now: { local: NOTE.signedAtLocal, utc: NOTE.signedAtUtc },
+    systemNote: NOTE,
+  });
+  if (!built.ok) throw new Error(built.problems.join(' '));
+  const link = transferFragment(built.session.questionnaire);
+  if (!link.ok) throw new Error('link too long');
+  return link.fragment;
 }

@@ -150,6 +150,7 @@ test('MT-119: the Kanzlei makes a master-data link for the mandate', async ({
   await expect(form.locator('.summary-section h3')).toHaveText([
     'Zahlungsempfänger',
     'Vertrag und Mandatsreferenz',
+    'Weitere Angaben vorbelegen',
     'Ihr Link',
   ]);
   await expect(form.locator('#master-firma')).toHaveCount(0);
@@ -534,7 +535,16 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem Link zur Weitergabe geöffnet.');
-  // Straight into the account holder's part, at the mandate text.
+  // Straight to the account holder's part, how it goes on said first, then at the mandate text.
+  await at(main, 'So läuft es ab');
+  await expect(main).toContainText('Sie füllen aus als: Kontoinhaberin oder Kontoinhaber.');
+  await expect(main.locator('.guide-steps li')).toHaveText([
+    'Kanzlei (Zahlungsempfänger): Angaben vorbelegen (freiwillig), dann weitergeben. erledigt',
+    'Kontoinhaberin oder Kontoinhaber: Teil ausfüllen und unterschreiben. jetzt dran',
+    'Nur wenn nötig: Zweite Kontoinhaberin oder zweiter Kontoinhaber.',
+    'Zum Schluss: Fertigen Fragebogen (PDF oder Link) zurückschicken an: Kanzlei.',
+  ]);
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(device.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toHaveCount(0);
   // Nothing done yet: nothing is kept in the browser, and a reload still finds the link (audit
@@ -543,6 +553,8 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   expect(await kept()).toBeNull();
   expect(device.url()).toBe(link);
   await device.reload();
+  await at(main, 'So läuft es ab');
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   await expect(main).not.toContainText('Angefangener Fragebogen gefunden');
   await main.locator('label.confirm input').check();
@@ -581,22 +593,13 @@ test('MT-124: the Kanzlei part passes on as a link instead of a PDF', async ({
   await there.quiet();
   await other.close();
 
-  // The complete Sofortmeldung (compact link, about 1,600 characters) still fits in a link.
+  // The complete Sofortmeldung (compact link, about 1,600 characters) needs no note on its length;
+  // a longer one: 19_link_weitergeben.spec.ts.
   await page.goto(`${ORIGIN}/?startpunkt=sofortmeldung-vollstaendig`);
   await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
   await requestLink(app);
   await expect(app.getByLabel('Link zur Weitergabe')).toHaveCount(1);
-  await expect(app).not.toContainText('Für einen Link sind es zu viele Angaben.');
-
-  // A questionnaire with many answers (the complete Personalfragebogen, about 2,500 characters)
-  // offers no link.
-  await page.goto(`${ORIGIN}/?startpunkt=personalfragebogen-vollstaendig`);
-  await expect(app.getByRole('heading', { name: 'Wer füllt jetzt aus?' })).toBeVisible();
-  await requestLink(app);
-  await expect(app).toContainText(
-    'Für einen Link sind es zu viele Angaben. Bitte die PDF weitergeben.',
-  );
-  await expect(app.getByLabel('Link zur Weitergabe')).toHaveCount(0);
+  await expect(app).not.toContainText('Der Link ist lang');
   await quiet();
 });
 
@@ -1074,6 +1077,8 @@ test('MT-131: the Kanzlei part passes on as a link with a password', async ({
     'Geprüft: Alle abgeschlossenen Teile sind unverändert seit ihrem Abschluss.',
   );
   await expect(main).toContainText('Aus einem geschützten Link zur Weitergabe geöffnet.');
+  await at(main, 'So läuft es ab');
+  await press(main, 'Beginnen');
   await at(main, 'SEPA-Basislastschriftmandat');
   // The link leaves the address with the first thing done, as in MT-124.
   expect(device.url()).toBe(link);

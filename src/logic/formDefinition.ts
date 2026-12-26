@@ -975,6 +975,8 @@ export const DEFINITION_LIMITS = {
   options: 2_000,
   /** Check hints, exclusions, the rules of all proposals and what joined ones are made of: most pages run them. */
   rules: 2_000,
+  /** The Kanzlei compares them between every two questionnaires (audit 2026-12-26); the forms have 1 or 2. */
+  matchKeys: 100,
   /** What the proposals may say in all (`proposalText`); the largest form has 200,000. */
   proposalText: 1_000_000,
   /** Placeholders in one text: each brings an answer along. */
@@ -997,11 +999,13 @@ function sizes(definition: FormDefinition, report: (path: string, message: strin
     checkHints.length + exclusions.length,
   );
   atMost('$.derivations', rules, DEFINITION_LIMITS.rules, 'hints, exclusions and rules');
+  atMost('$.matchKeys', definition.matchKeys.length, DEFINITION_LIMITS.matchKeys, 'match keys');
   const said = proposalText(definition);
   atMost('$.derivations', said, DEFINITION_LIMITS.proposalText, 'characters in all proposals');
   const named = (path: string, { label }: { label: string }) =>
     atMost(path, label.length, DEFINITION_LIMITS.label, 'characters in a label');
   definition.roles.forEach((role, r) => named(`$.roles[${r}].label`, role));
+  definition.matchKeys.forEach((key, k) => named(`$.matchKeys[${k}].label`, key));
   definition.sections.forEach((section, s) => {
     section.fields.forEach((field, f) => {
       const path = `$.sections[${s}].fields[${f}]`;

@@ -115,6 +115,7 @@
         "agArbeitszeitform": "teilzeit",
         "agArbeitszeitmodell": "wechselnd",
         "agWochenstunden": "18.00",
+        "agArbeitstageProWoche": "3.0",
         "agBav": "keine",
         "agVorlesungszeitStunden": "18.00",
         "agPraktikumArt": "freiwillig",
@@ -152,7 +153,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit an drei Tagen in der Woche, seit Oktober etwa 78 Arbeitstage. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studienbewerberin im Praktikum",
@@ -201,7 +202,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.10.2025, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit an drei Tagen in der Woche, seit Oktober etwa 78 Arbeitstage. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studienbewerberin im Praktikum",
@@ -239,7 +240,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -293,7 +294,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Werkstudententätigkeit geändert zum 01.03.2026 bis 31.03.2026, hier tätig seit 01.03.2024, 1.200 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -337,7 +338,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (Minijob, 450 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 15.05.2026, hier tätig seit 01.03.2024, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Keine Befreiung von der Rentenversicherung gewünscht. Vorher vom 01.03.2024 bis 28.02.2026 schon hier beschäftigt (Minijob, 450 € im Monat). Werkstudententätigkeit geändert zum 01.03.2026 bis 15.05.2026, hier tätig seit 01.03.2024, 500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studentin",
@@ -392,7 +393,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.02.2026 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 30.04.2026, hier tätig seit 01.02.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.02.2026 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum geändert zum 01.03.2026 bis 30.04.2026, hier tätig seit 01.02.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studienbewerberin im Praktikum",
@@ -445,7 +446,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Nur wenn sie insgesamt höchstens drei Monate dauert, ist sie kurzfristig.",
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 1.500 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Ändert sich nur etwas an einer laufenden Beschäftigung, zählt ihre Dauer ab dem ersten Eintritt. Kurzfristig ist sie nur, wenn sie insgesamt höchstens drei Monate dauert oder auf höchstens 70 Arbeitstage begrenzt ist.",
       "antworten": {
         "person": {
           "wie": "Studienbewerberin im Praktikum",
@@ -528,7 +529,7 @@
         "befund": "2026-12-25",
         "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.4, B 3.2"
       },
-      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 schon hier beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 7.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Der Hinweis auf die Jahresarbeitsentgeltgrenze kommt nur, wenn das Praktikum mit der Zeit davor nicht mehr kurzfristig ist.",
+      "sachverhalt": "Im Haushalt tätig, geboren am 17.05.1990, gesetzlich krankenversichert. Vorher vom 01.10.2025 bis 28.02.2026 bei einem anderen Arbeitgeber beschäftigt (mehr als geringfügig, 1.200 € im Monat). Freiwilliges Praktikum ab 01.03.2026 bis 31.03.2026, 7.000 € im Monat, 18 Wochenstunden in der Vorlesungszeit. Der Hinweis auf die Jahresarbeitsentgeltgrenze kommt nur, wenn das Praktikum mit der Zeit davor nicht mehr kurzfristig ist.",
       "antworten": {
         "person": {
           "wie": "Studienbewerberin im Praktikum",
@@ -539,7 +540,7 @@
             "vorbeschaeftigungen": [
               {
                 "rowId": "r1",
-                "vbArbeitgeber": "Hier",
+                "vbArbeitgeber": "Anderer Betrieb",
                 "vbVon": "2025-10-01",
                 "vbBis": "2026-02-28",
                 "vbArt": "mehr",

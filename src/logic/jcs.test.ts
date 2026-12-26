@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { CanonicalizationError, MAX_DEPTH, canonicalize, isWellFormed } from './jcs';
 
 function doubleFromHex(hex: string): number {
@@ -94,10 +95,10 @@ describe('canonicalize — behaviour', () => {
     expect(canonicalize(bare)).toBe('{"a":2,"z":1}');
   });
 
-  it('accepts plain objects from another realm (structuredClone, JSON modules)', () => {
-    expect(canonicalize(structuredClone({ b: [1], a: { c: true } }))).toBe(
-      '{"a":{"c":true},"b":[1]}',
-    );
+  it('accepts plain objects from another realm', () => {
+    const foreign: unknown = runInNewContext('({ b: [1], a: { c: true } })');
+    expect(Object.getPrototypeOf(foreign)).not.toBe(Object.prototype);
+    expect(canonicalize(foreign)).toBe('{"a":{"c":true},"b":[1]}');
   });
 
   it('round-trips through JSON.parse unchanged', () => {

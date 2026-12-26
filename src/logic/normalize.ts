@@ -28,8 +28,13 @@ import {
 
 export const CANON_VERSION = 1;
 
-/** Soft hyphen, zero-width space/non-joiner/joiner, word joiner, BOM. */
-const INVISIBLE = /[\u00ad\u200b-\u200d\u2060\ufeff]/g;
+/**
+ * Soft hyphen, zero-width space/non-joiner/joiner, word joiner, BOM; and the marks of the writing
+ * direction, which address books and chats put around a copied number or name: it looked right and
+ * was refused, or was stored with them (audit 2026-12-26). Only input comes through here; what a file
+ * holds is hashed as it is.
+ */
+const INVISIBLE = /[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
 const LINE_BREAKS = /\r\n|[\r\u0085\u2028\u2029]/g;
 // C0/C1 control characters except TAB and LF (CR is converted before), plus DEL.
 // eslint-disable-next-line no-control-regex -- matching control characters is the point here

@@ -1645,7 +1645,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-09-30"
       },
-      "hinweis": "Wie ST-VP0, aber Nachpraktikum. Eine Antwort „ohne Arbeitsentgelt“ fehlt dem Fragebogen; abgebildet mit 0,00 € Monatsentgelt (Befund H in sv-vorgaben.md). Status „sonstiges“, weil die Person nicht mehr studiert."
+      "hinweis": "Wie ST-VP0, aber Nachpraktikum. Eine Antwort „ohne Arbeitsentgelt“ fehlt dem Fragebogen; abgebildet mit 0,00 € Monatsentgelt. Status „sonstiges“, weil die Person nicht mehr studiert."
     },
     {
       "id": "VL-24",
@@ -2919,7 +2919,7 @@
         "agBeschaeftigungsart": "minijob",
         "agBefristet": false
       },
-      "hinweis": "Bestätigt GFR-21 (Übergangsbereich 1: die Beamtenbezüge zählen nicht). Beamtenbezüge im Fragebogen als Zeile „beamter“ mit angenommenem Betrag (Befund F)."
+      "hinweis": "Bestätigt GFR-21 (Übergangsbereich 1: die Beamtenbezüge zählen nicht). Beamtenbezüge im Fragebogen als Zeile „beamter“ mit angenommenem Betrag."
     },
     {
       "id": "VL-46",

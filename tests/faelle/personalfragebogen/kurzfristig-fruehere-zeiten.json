@@ -166,7 +166,11 @@
           "wie": "Studentin im Praktikum, von Februar bis April Aushilfe"
         },
         "arbeitgeber": {
-          "wie": "freiwilliges Praktikum, 01.07. bis 30.09.2026, fünf Tage je Woche"
+          "wie": "freiwilliges Praktikum, 01.07. bis 30.09.2026, fünf Tage je Woche",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
         }
       },
       "erwartet": {

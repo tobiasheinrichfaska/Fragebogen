@@ -1919,7 +1919,7 @@
           "type": "repeatGroup",
           "label": "Frühere Beschäftigungen",
           "question": "Wo haben Sie im Kalenderjahr des Beginns schon gearbeitet, und wann waren Sie arbeit- oder ausbildungsuchend gemeldet?",
-          "help": "Tragen Sie auch frühere Zeiten bei diesem Arbeitgeber ein. Läuft eine Beschäftigung über den Jahreswechsel, geben Sie ihren wirklichen Anfang und ihr wirkliches Ende an; gezählt wird nur die Zeit im Jahr des Beginns. Bei Aushilfen tragen Sie die Zahl der Arbeitstage ein; bei durchgehender Beschäftigung bleibt das Feld leer. Waren Sie bei der Agentur für Arbeit oder beim Jobcenter arbeit- oder ausbildungsuchend gemeldet und hatten keine Beschäftigung, tragen Sie auch diese Zeit ein.",
+          "help": "Tragen Sie auch frühere Zeiten bei diesem Arbeitgeber ein. Läuft eine Beschäftigung über den Jahreswechsel, geben Sie ihren wirklichen Anfang und ihr wirkliches Ende an; gezählt wird nur die Zeit im Jahr des Beginns. Bei Aushilfen tragen Sie die Zahl der Arbeitstage ein; bei durchgehender Beschäftigung bleibt das Feld leer. Waren Sie bei der Agentur für Arbeit oder beim Jobcenter arbeit- oder ausbildungsuchend gemeldet und hatten keine Beschäftigung, tragen Sie auch diese Zeit ein, als Arbeitgeber dann die Agentur für Arbeit oder das Jobcenter.",
           "required": true,
           "purpose": "Zeitgrenzen der kurzfristigen Beschäftigung (3 Monate oder 70 Arbeitstage im Kalenderjahr, § 8 Abs. 1 Nr. 2 SGB IV); Erklärung zu Vorbeschäftigungen (§ 8 Abs. 2 Nr. 7 BVV)",
           "showIf": {
@@ -2320,7 +2320,7 @@
               }
             ]
           },
-          "because": "Die niedrigere Jahresarbeitsentgeltgrenze gilt nur für Personen, die am 31.12.2002 privat versichert waren (§ 6 Abs. 7 SGB V). In der kurzfristigen Aushilfe entfällt die Frage, im Minijob auch, außer neben einer anderen Beschäftigung: Ob ein weiterer Minijob in der Krankenversicherung mit der Hauptbeschäftigung zusammengerechnet wird, hängt davon ab, ob sie über dieser Grenze liegt (Geringfügigkeits-Richtlinien B 2.2.2.8).",
+          "because": "Die niedrigere Jahresarbeitsentgeltgrenze gilt nur für Personen, die am 31.12.2002 privat versichert waren (§ 6 Abs. 7 SGB V). In der kurzfristigen Aushilfe entfällt die Frage, im Minijob auch, außer neben einer anderen Beschäftigung: Ob ein weiterer Minijob in der Krankenversicherung mit der Hauptbeschäftigung zusammengerechnet wird, hängt davon ab, ob sie über dieser Grenze liegt (Geringfügigkeits-Richtlinien B 2.2.2.2).",
           "options": [
             {
               "id": "nein",
@@ -2581,7 +2581,7 @@
           "type": "choice",
           "label": "Befreiung von der Rentenversicherungspflicht im Minijob",
           "question": "Möchten Sie sich im Minijob von der Rentenversicherungspflicht befreien lassen?",
-          "help": "Auch eine Werkstudententätigkeit oder ein Praktikum kann ein Minijob sein: bei höchstens 603 € im Monat, bei einem Beginn im Jahr 2027 höchstens 633 €. Verdienen Sie mehr, wählen Sie „Nein“. Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts; verdienen Sie im Monat weniger als 175 €, in der Regel mehr, weil der Beitrag dann aus 175 € berechnet wird). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Bei Minderjährigen unterschreibt die gesetzliche Vertretung den Antrag. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
+          "help": "Auch eine Werkstudententätigkeit oder ein Praktikum kann ein Minijob sein: bei höchstens 603 € im Monat, bei einem Beginn im Jahr 2027 höchstens 633 €. Verdienen Sie mehr, wählen Sie „Nein“. Sind Sie in genau diesem Minijob schon befreit (zum Beispiel, wenn sich nur Ihre Stunden oder Ihr Verdienst ändern), wählen Sie „Ja“: Die Befreiung gilt weiter, einen neuen Antrag brauchen Sie dann nicht. Im Minijob zahlen Sie einen kleinen Eigenanteil zur Rentenversicherung (derzeit 3,6 % des Verdiensts; verdienen Sie im Monat weniger als 175 €, in der Regel mehr, weil der Beitrag dann aus 175 € berechnet wird). Den Befreiungsantrag stellen Sie auf Papier mit eigenhändiger Unterschrift; Ihr Arbeitgeber gibt Ihnen das Formular. Bei Minderjährigen unterschreibt die gesetzliche Vertretung den Antrag. Die Befreiung gilt für alle Ihre Minijobs. Seit Juli 2026 können Sie eine Befreiung einmal für die Zukunft wieder aufheben, ebenfalls auf Papier.",
           "required": true,
           "purpose": "Befreiung von der Rentenversicherungspflicht (§ 6 Abs. 1b SGB VI); Eingangstag beim Arbeitgeber (§ 8 Abs. 2 Nr. 4a BVV)",
           "showIf": {
@@ -6984,7 +6984,7 @@
           "type": "date",
           "label": "Befreiungsantrag eingegangen am",
           "question": "An welchem Tag ist der unterschriebene Befreiungsantrag bei Ihnen eingegangen?",
-          "help": "Bei Minderjährigen unterschreibt die gesetzliche Vertretung den Antrag. Das Papieroriginal gehört mit diesem Datum zu den Entgeltunterlagen. Die Befreiung wird mit der nächsten Entgeltabrechnung gemeldet, spätestens innerhalb von sechs Wochen nach Eingang.",
+          "help": "Ändert sich nur ein bestehender Minijob, gilt ein früherer Antrag der Person bei Ihnen weiter: Tragen Sie dann den Tag ein, an dem er damals eingegangen ist. Bei Minderjährigen unterschreibt die gesetzliche Vertretung den Antrag. Das Papieroriginal gehört mit diesem Datum zu den Entgeltunterlagen. Die Befreiung wird mit der nächsten Entgeltabrechnung gemeldet, spätestens innerhalb von sechs Wochen nach Eingang.",
           "required": true,
           "purpose": "Eingangsdatum des Befreiungsantrags (§ 8 Abs. 2 Nr. 4a BVV); Beginn der Befreiung (§ 6 Abs. 4 SGB VI)",
           "showIf": {
@@ -8343,6 +8343,79 @@
       "source": "§ 12 Abs. 1 TzBfG; § 8 Abs. 1a SGB IV"
     },
     {
+      "id": "mindestlohnUnterschritten",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["svpflichtig", "minijob", "kurzfristig", "werkstudent", "pruefen"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "minijob"
+                },
+                {
+                  "field": "agArbeitszeitmodell",
+                  "equals": "abruf"
+                },
+                {
+                  "field": "agAbrufWochenstunden",
+                  "greaterThan": "10"
+                },
+                {
+                  "not": {
+                    "field": "agEntgeltArt",
+                    "equals": "stundenlohn"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "unterMindestlohn",
+        "args": [
+          "agStundenlohn",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "agBeschaeftigungsbeginn",
+          "agPraktikumArt",
+          "agPraktikumBis",
+          "agKurzfristigBis",
+          "agBefristetBis",
+          "agArbeitszeitmodell",
+          "agWochenstunden",
+          "agStdMo",
+          "agStdDi",
+          "agStdMi",
+          "agStdDo",
+          "agStdFr",
+          "agStdSa",
+          "agStdSo",
+          "agAbrufWochenstunden",
+          "agMonatsstunden",
+          "agJahresstunden",
+          "agStundenZyklus",
+          "agZyklusWochen"
+        ]
+      },
+      "message": "Der angegebene Verdienst liegt unter dem gesetzlichen Mindestlohn. Bitte Verdienst und Stunden prüfen, auch auf Tippfehler: Für die Beiträge zählt mindestens das Entgelt, auf das die Person einen Anspruch hat, auch wenn weniger gezahlt wird. Ein festes Monatsentgelt kann mit Zulagen reichen, die nicht darin stecken. Ausgenommen vom Mindestlohn sind zum Beispiel Jugendliche unter 18 Jahren ohne Berufsabschluss und vorher Langzeitarbeitslose in den ersten sechs Monaten.",
+      "source": "§ 1, § 22 MiLoG; § 22 Abs. 1 SGB IV",
+      "showWhileFilling": true
+    },
+    {
       "id": "minijobAnspruchUeberGrenze",
       "when": {
         "all": [
@@ -9054,6 +9127,261 @@
     },
     {
       "id": "einmalzahlungAusserhalb",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "all": [
+                {
+                  "field": "agBeschaeftigungsart",
+                  "equals": "praktikum"
+                },
+                {
+                  "field": "agPraktikumArt",
+                  "equals": "pflichtStudium"
+                },
+                {
+                  "field": "status",
+                  "equals": "student"
+                },
+                {
+                  "not": {
+                    "field": "studienArt",
+                    "in": ["teilzeit", "dual", "promotion"]
+                  }
+                },
+                {
+                  "not": {
+                    "field": "fachsemester",
+                    "greaterThan": "25"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "field": "agBeschaeftigungsart",
+                      "in": ["kurzfristig", "werkstudent"]
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "agBeschaeftigungsart",
+                          "equals": "praktikum"
+                        },
+                        {
+                          "field": "agPraktikumArt",
+                          "in": ["orientierung", "begleitend", "freiwillig"]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "any": [
+                    {
+                      "field": "status",
+                      "equals": "arbeitslos"
+                    },
+                    {
+                      "field": "grundsicherung",
+                      "equals": true
+                    },
+                    {
+                      "field": "leistungArbeitslos",
+                      "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+                    },
+                    {
+                      "field": "elternzeitAnderswo",
+                      "equals": true
+                    },
+                    {
+                      "field": "ruhendeBeschaeftigung",
+                      "in": ["elternzeitHier", "unbezahlterUrlaub"]
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+                    },
+                    {
+                      "field": "urlaubssemester",
+                      "equals": true
+                    },
+                    {
+                      "field": "planNachSchule",
+                      "equals": "offen"
+                    },
+                    {
+                      "field": "status",
+                      "equals": "sonstiges"
+                    },
+                    {
+                      "all": [
+                        {
+                          "field": "status",
+                          "equals": "arbeitnehmer"
+                        },
+                        {
+                          "not": {
+                            "field": "pensionArt",
+                            "equals": "alter"
+                          }
+                        },
+                        {
+                          "not": {
+                            "field": "weitereBeschaeftigung",
+                            "equals": true
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "test": {
+        "fn": "einmalzahlungAusserhalbOhneKurzfristige",
+        "args": [
+          "ezMonat",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "agBefristetBis",
+          "agKurzfristigBis",
+          "agPraktikumBis",
+          "agBeschaeftigungsart",
+          "agPraktikumArt",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status",
+          "ruhendeBeschaeftigung"
+        ]
+      },
+      "message": "Eine Einmalzahlung mit Anspruch ist für einen Monat angegeben, in dem die Beschäftigung nicht besteht (bei einer Änderung: der zwischen dem Tag der Änderung und dem Ende nicht vorkommt). Der Vorschlag rechnet sie zum regelmäßigen Arbeitsentgelt. Das ist nur richtig, wenn sie wirklich gezahlt wird, etwa nachträglich; fällt sie weg, kann das regelmäßige Arbeitsentgelt unter die Minijob-Grenze, die 2.000 € des Übergangsbereichs oder die Jahresarbeitsentgeltgrenze sinken: bitte Monat und Anspruch klären.",
+      "source": "§ 23a SGB IV; Geringfügigkeits-Richtlinien 2026 B 2.2.1"
+    },
+    {
+      "id": "einmalzahlungAusserhalbBerufsmaessig",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "werkstudent"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "praktikum"
+                  },
+                  {
+                    "field": "agPraktikumArt",
+                    "in": ["orientierung", "begleitend", "freiwillig"]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "status",
+                "equals": "arbeitslos"
+              },
+              {
+                "field": "grundsicherung",
+                "equals": true
+              },
+              {
+                "field": "leistungArbeitslos",
+                "in": ["arbeitslosengeld", "grundsicherungsgeld"]
+              },
+              {
+                "field": "elternzeitAnderswo",
+                "equals": true
+              },
+              {
+                "field": "ruhendeBeschaeftigung",
+                "in": ["elternzeitHier", "unbezahlterUrlaub"]
+              },
+              {
+                "field": "planNachSchule",
+                "in": ["ausbildung", "freiwilligendienst", "wehrdienst", "arbeit"]
+              },
+              {
+                "field": "urlaubssemester",
+                "equals": true
+              },
+              {
+                "field": "planNachSchule",
+                "equals": "offen"
+              },
+              {
+                "field": "status",
+                "equals": "sonstiges"
+              },
+              {
+                "all": [
+                  {
+                    "field": "status",
+                    "equals": "arbeitnehmer"
+                  },
+                  {
+                    "not": {
+                      "field": "pensionArt",
+                      "equals": "alter"
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "weitereBeschaeftigung",
+                      "equals": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "test": {
         "fn": "einmalzahlungAusserhalb",
         "args": [
@@ -9476,6 +9804,12 @@
       "when": {
         "all": [
           {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          },
+          {
             "field": "rvBefreiungWunsch",
             "equals": "schonBefreit"
           },
@@ -9489,6 +9823,188 @@
       },
       "message": "Die Person nennt eine Befreiung aus einem anderen Minijob, aber keine andere laufende Beschäftigung: Die Befreiung endet mit dem Minijob, für diesen ist ein neuer Antrag nötig.",
       "source": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1, 2.2.4.4"
+    },
+    {
+      "id": "befreiungGiltWeiter",
+      "when": {
+        "all": [
+          {
+            "field": "agAnlass",
+            "equals": "aenderung"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "equals": "ja"
+                  },
+                  {
+                    "not": {
+                      "field": "agUnterlagen",
+                      "contains": "rvBefreiung"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "equals": "schonBefreit"
+                  },
+                  {
+                    "not": {
+                      "field": "weitereBeschaeftigung",
+                      "equals": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["minijob", "pruefen"]
+              },
+              {
+                "all": [
+                  {
+                    "field": "agBeschaeftigungsart",
+                    "equals": "svpflichtig"
+                  },
+                  {
+                    "not": {
+                      "field": "agArbeitszeitmodell",
+                      "equals": "altersteilzeit"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "geringfuegigEntlohnt",
+        "args": [
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "agBeschaeftigungsbeginn",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "elternzeitAnderswo"
+        ]
+      },
+      "message": "Es ändert sich nur ein bestehendes Arbeitsverhältnis. War die Person in diesem Minijob schon von der Rentenversicherungspflicht befreit, gilt die Befreiung weiter, solange er ein Minijob geblieben ist; ein neuer Antrag ist dann nicht nötig. Bitte den früheren Antrag mit seinem Eingangstag heraussuchen. Sonst ist ein neuer Antrag auf Papier nötig, auch wenn sie in einem Minijob bei einem anderen Arbeitgeber befreit war, der zu Ende ist.",
+      "source": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+    },
+    {
+      "id": "befreiungGiltWeiterBefristet",
+      "when": {
+        "all": [
+          {
+            "field": "agAnlass",
+            "equals": "aenderung"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "equals": "ja"
+                  },
+                  {
+                    "not": {
+                      "field": "agUnterlagen",
+                      "contains": "rvBefreiung"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "field": "rvBefreiungWunsch",
+                    "equals": "schonBefreit"
+                  },
+                  {
+                    "not": {
+                      "field": "weitereBeschaeftigung",
+                      "equals": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "field": "agBeschaeftigungsart",
+                "in": ["kurzfristig", "werkstudent"]
+              },
+              {
+                "field": "agPraktikumArt",
+                "in": ["orientierung", "begleitend", "freiwillig"]
+              }
+            ]
+          }
+        ]
+      },
+      "test": {
+        "fn": "minijobStattKurzfristig",
+        "args": [
+          "agBeschaeftigungsart",
+          "agPraktikumBis",
+          "agBefristetBis",
+          "agBeschaeftigungsbeginn",
+          "agKurzfristigBis",
+          "agKurzfristigArbeitstage",
+          "agRahmenvereinbarung",
+          "agBefristet",
+          "vbArt",
+          "vbVon",
+          "vbBis",
+          "vbArbeitstage",
+          "vbEntgeltMonat",
+          "agMonatsentgelt",
+          "agErwartetMonat",
+          "ezBetrag",
+          "ezAnspruch",
+          "jobArt",
+          "jobEntgeltMonat",
+          "jobSeit",
+          "jobBefristetBis",
+          "agBav",
+          "bavBeitrag",
+          "bavZuschuss",
+          "agLandwirtschaft",
+          "rentenart",
+          "renteSeit",
+          "ausgeschiedenSeit",
+          "agErsteintritt",
+          "agAnlass",
+          "elternzeitAnderswo",
+          "jobRvBefreit",
+          "auslandsrenteArt",
+          "pensionSeit",
+          "status",
+          "ruhendeBeschaeftigung"
+        ]
+      },
+      "message": "Es ändert sich nur ein bestehendes Arbeitsverhältnis. War die Person in diesem Minijob schon von der Rentenversicherungspflicht befreit, gilt die Befreiung weiter, solange er ein Minijob geblieben ist; ein neuer Antrag ist dann nicht nötig. Bitte den früheren Antrag mit seinem Eingangstag heraussuchen. Sonst ist ein neuer Antrag auf Papier nötig, auch wenn sie in einem Minijob bei einem anderen Arbeitgeber befreit war, der zu Ende ist.",
+      "source": "§ 6 Abs. 1b SGB VI; Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
     },
     {
       "id": "minijobAusbildung",
@@ -10277,6 +10793,12 @@
             }
           },
           {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
+            }
+          },
+          {
             "any": [
               {
                 "field": "agBeschaeftigungsart",
@@ -10332,6 +10854,12 @@
             "not": {
               "field": "agUnterlagen",
               "contains": "rvBefreiung"
+            }
+          },
+          {
+            "not": {
+              "field": "agAnlass",
+              "equals": "aenderung"
             }
           },
           {
@@ -29032,7 +29560,7 @@
         },
         {
           "value": "3",
-          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. Neben einer Altersvollrente, ab 2027 auch einer Teilrente von mehr als zwei Dritteln, einer Rente wegen voller Erwerbsminderung, einer ihr entsprechenden Rente eines Versorgungswerks oder einem Ruhegehalt besteht kein Anspruch auf Krankengeld: bei Versicherungspflicht daher der ermäßigte Beitrag (3; § 44 Abs. 2 S. 1 Nr. 4, § 50 Abs. 1, § 243 SGB V).",
           "when": {
             "all": [
               {
@@ -29141,7 +29669,7 @@
         },
         {
           "value": "1",
-          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen.",
+          "reason": "Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen.",
           "when": {
             "all": [
               {
@@ -32876,7 +33404,7 @@
               "jobRvBefreit"
             ]
           },
-          "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
+          "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Ändert sich nur dieser Minijob und war sie darin schon befreit, gilt die Befreiung weiter, dann 5. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
           "check": true
         },
         {
@@ -32977,7 +33505,7 @@
               "ruhendeBeschaeftigung"
             ]
           },
-          "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
+          "reason": "Minijob. Die Person gibt an, in einem anderen Minijob schon befreit zu sein, nennt aber keinen laufenden: Die Befreiung endet mit dem letzten befreiten Minijob (Geringfügigkeits-Richtlinien B 2.2.4.1, 2.2.4.4), ohne neuen Antrag also rentenversicherungspflichtig. Ändert sich nur dieser Minijob und war sie darin schon befreit, gilt die Befreiung weiter, dann 5. Bestand der frühere Minijob bei diesem Arbeitgeber und liegt sein Ende weniger als zwei Monate zurück, gilt sie weiter, dann 5.",
           "check": true
         },
         {
@@ -33254,7 +33782,7 @@
               "elternzeitAnderswo"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1)."
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1). War die Person in diesem Minijob schon vor einer Änderung befreit, gilt die Befreiung weiter; dann den früheren Antrag heraussuchen."
         },
         {
           "value": "0",
@@ -33418,7 +33946,7 @@
               "elternzeitAnderswo"
             ]
           },
-          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Ob im Teilzeit- oder dualen Studium noch ordentlich studiert wird, ist offen; sonst 5. Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1).",
+          "reason": "Nicht vorgeschriebenes Praktikum während des Studiums, Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Bei ordentlich Studierenden fällt kein Pauschalbeitrag an (§ 172 Abs. 3 S. 2 SGB VI; Geringfügigkeits-Richtlinien C 3.3.2). Ob im Teilzeit- oder dualen Studium noch ordentlich studiert wird, ist offen; sonst 5. Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 0 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1). War die Person in diesem Minijob schon vor einer Änderung befreit, gilt die Befreiung weiter; dann den früheren Antrag heraussuchen.",
           "check": true
         },
         {
@@ -33634,7 +34162,7 @@
         },
         {
           "value": "5",
-          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, Befreiung von der Rentenversicherungspflicht gewünscht – Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1).",
+          "reason": "Als kurzfristige Aushilfe vorgesehen, aber keine kurzfristige Beschäftigung (Zeitgrenze von drei Monaten oder 70 Arbeitstagen, in der Landwirtschaft 15 Wochen oder 90 Arbeitstagen, überschritten, regelmäßig oder berufsmäßig; Geringfügigkeits-Richtlinien B 2.3): Minijob, Befreiung von der Rentenversicherungspflicht gewünscht – Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1). War die Person in diesem Minijob schon vor einer Änderung befreit, gilt die Befreiung weiter; dann den früheren Antrag heraussuchen.",
           "when": {
             "all": [
               {
@@ -33993,7 +34521,7 @@
               "elternzeitAnderswo"
             ]
           },
-          "reason": "Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1)."
+          "reason": "Minijob, Befreiung von der Rentenversicherungspflicht gewünscht: Pauschalbeitrag des Arbeitgebers (§ 6 Abs. 1b, § 172 Abs. 3 SGB VI). Der unterschriebene Antrag liegt dem Arbeitgeber noch nicht vor: 5 gilt ab Beginn nur, wenn er noch im Monat des Beschäftigungsbeginns eingeht; bis zum Eingangsmonat ist die Person rentenversicherungspflichtig, dann 1 (§ 6 Abs. 4 S. 2 SGB VI; Geringfügigkeits-Richtlinien B 2.2.4.1). War die Person in diesem Minijob schon vor einer Änderung befreit, gilt die Befreiung weiter; dann den früheren Antrag heraussuchen."
         },
         {
           "value": "5",
@@ -44182,6 +44710,44 @@
             "jobStundenWoche",
             "agStundenZyklus",
             "agZyklusWochen"
+          ]
+        }
+      },
+      {
+        "id": "festeStelleVollzeitNachArbeitslosengeld",
+        "label": "dieselbe Neueinstellung in Vollzeit, auch wenn die Wochenstunden nicht genannt sind",
+        "when": {
+          "all": [
+            {
+              "field": "agBeschaeftigungsart",
+              "equals": "svpflichtig"
+            },
+            {
+              "field": "agArbeitszeitform",
+              "equals": "vollzeit"
+            },
+            {
+              "field": "agAnlass",
+              "equals": "neueinstellung"
+            },
+            {
+              "field": "status",
+              "in": ["arbeitnehmer", "haushalt", "arbeitslos"]
+            },
+            {
+              "field": "leistungArbeitslos",
+              "equals": "arbeitslosengeld"
+            },
+            {
+              "field": "krankenversicherung",
+              "equals": "gesetzlich"
+            },
+            {
+              "not": {
+                "field": "rentenart",
+                "equals": "altersvoll"
+              }
+            }
           ]
         }
       },

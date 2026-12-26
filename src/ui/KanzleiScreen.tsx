@@ -14,8 +14,10 @@ import { fileNameFor } from '../logic/fileNames';
 import { fieldLabelIn, fieldsById } from '../logic/form';
 import type { FormRegistry } from '../logic/formRegistry';
 import { hintLine } from '../logic/hints';
+import { joinOffers, type JoinCandidate, type JoinOffer } from '../logic/joining';
 import {
   addToInbox,
+  completeText,
   decide,
   decisionsOfGroup,
   describeDecision,
@@ -43,13 +45,22 @@ import type { FormDefinition, MergeDecision } from '../logic/model';
 import { blockerLine } from '../logic/requirements';
 import { sessionFromFile } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
+import { transferFragmentsIn } from '../logic/transferLink';
 import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
 import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
 import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
-import { createPdf, namesFile, openAnyFile, unreadableFile } from './pdfActions';
+import {
+  createPdf,
+  namesFile,
+  openAnyFile,
+  openPastedLink,
+  unreadableFile,
+  type Received,
+} from './pdfActions';
+import { errorLink } from './fieldKinds';
 import { withDetail } from '../logic/issues';
 
 interface Props {
@@ -68,6 +79,12 @@ interface Props {
   /** Whether the form of the Stammdaten-Link holds entries that are in no copied link yet. */
   onLinkTyped: (typed: boolean) => void;
   onBack: () => void;
+}
+
+/** A file or a pasted link to read; `codes`: the QR codes of the photos read so far. */
+interface Source {
+  name: string;
+  open: (codes: readonly Uint8Array[]) => Promise<Received>;
 }
 
 interface FileReport {
@@ -95,7 +112,7 @@ const PRINT_OUT_COMPLETE: BannerMessage = {
 
 const READ_ALREADY: BannerMessage = {
   tone: 'info',
-  text: 'Diese Datei ist schon eingelesen; sie zählt einmal.',
+  text: 'Das ist schon eingelesen und zählt einmal.',
 };
 
 const PART_STATUS = {
@@ -168,27 +185,53 @@ export function KanzleiScreen({
     {},
   );
   const [busy, setBusy] = useState(false);
+  const [pasted, setPasted] = useState('');
+  const [noLink, setNoLink] = useState(false);
+  const linksRead = useRef(0);
   const { dialog: passwordDialog, ask: askPassword } = usePasswordDialog();
   const keepFocus = useCardFocus();
   const input = useRef<HTMLInputElement>(null);
   const merged = useMemo(() => mergeInbox(inbox, registry), [inbox, registry]);
   const forms = useMemo(() => inboxRegistry(registry, inbox), [inbox, registry]);
+  const offers = useMemo(() => joinOffers(merged, inbox, forms), [merged, inbox, forms]);
   const fileName = (sha: string) => inbox.files.find((f) => f.fileSha256 === sha)?.name ?? sha;
 
   // Leaving also loses the QR codes of photos read so far and a file still being read.
   const filled = (inbox !== initialInbox && inbox.files.length > 0) || collected.length > 0 || busy;
   useEffect(() => onFilled(filled), [onFilled, filled]);
 
-  const addFiles = async (files: readonly File[]) => {
+  const addFiles = (files: readonly File[]) =>
+    addSources(
+      files.map((file) => ({
+        name: file.name,
+        open: (codes) => openAnyFile(file, registry, codes, askPassword),
+      })),
+    );
+
+  /** The links of the pasted text, the message around them included (Tobias 2026-12-26). */
+  const addLinks = () => {
+    const fragments = transferFragmentsIn(pasted);
+    setNoLink(fragments.length === 0);
+    if (fragments.length === 0) return;
+    setPasted('');
+    void addSources(
+      fragments.map((fragment) => {
+        const name = `Link ${(linksRead.current += 1)}`;
+        return { name, open: () => openPastedLink(fragment, name, registry, askPassword) };
+      }),
+    );
+  };
+
+  const addSources = async (sources: readonly Source[]) => {
     setBusy(true);
     let codes = collected;
     const added: ReadFile[] = [];
     try {
       // One after the other: photos of one print-out add up their QR codes.
-      for (const file of files) {
-        let opened: Awaited<ReturnType<typeof openAnyFile>>;
+      for (const file of sources) {
+        let opened: Received;
         try {
-          opened = await openAnyFile(file, registry, codes, askPassword);
+          opened = await file.open(codes);
         } catch (error) {
           // A file that cannot be read is reported and the next one is still read (cycle 5, 12).
           added.push({ name: file.name, message: unreadableFile(error) });
@@ -336,6 +379,39 @@ export function KanzleiScreen({
             {busy ? 'Wird gelesen …' : 'Dateien hinzufügen …'}
           </button>
         </div>
+        <form
+          className="paste-link"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // The second click of a double click finds the box emptied by the first.
+            if (!busy && pasted.trim() !== '') addLinks();
+          }}
+        >
+          <label htmlFor="kanzlei-link">Oder einen Link zur Weitergabe einfügen</label>
+          <div className="master-link">
+            <textarea
+              id="kanzlei-link"
+              rows={2}
+              value={pasted}
+              spellCheck={false}
+              placeholder="https://…#weitergabe=…"
+              onChange={(event) => {
+                setPasted(event.target.value);
+                setNoLink(false);
+              }}
+              {...(noLink ? errorLink('kanzlei-link-error') : {})}
+            />
+            <button type="submit" aria-disabled={busy || pasted.trim() === ''}>
+              Link einlesen
+            </button>
+          </div>
+          {noLink && (
+            <p className="field-error" role="alert" id="kanzlei-link-error">
+              Darin steht kein Link zur Weitergabe. Bitte den ganzen Link einfügen; er enthält
+              „#weitergabe=“.
+            </p>
+          )}
+        </form>
         {reports.length > 0 && (
           <details
             className="file-reports"
@@ -438,12 +514,14 @@ export function KanzleiScreen({
         const state = groupState(group, inbox);
         const { questionnaire } = group;
         const ready = questionnaire !== undefined;
+        const complete = completeText(group);
+        const offer = offers.get(group.questionnaireId);
         return (
           <Card
             key={group.questionnaireId}
             title={`${title} · ${group.questionnaireId.slice(0, 8)}`}
           >
-            <p className="muted">
+            <p id={cardId(group.questionnaireId)} className="muted">
               {groupFiles.length} Datei(en)
               {group.sourceIds.length > 1
                 ? ` · zusammengeführt aus ${group.sourceIds.map((id) => id.slice(0, 8)).join(', ')}`
@@ -510,8 +588,24 @@ export function KanzleiScreen({
                 }}
               />
             )}
-            {ready && group.gaps.length === 0 && group.contradictions.length === 0 && (
-              <Banner message={{ tone: 'success', text: 'Vollständig und ohne Widersprüche.' }} />
+            {offer && (
+              <JoinOfferView
+                offer={offer}
+                onJoin={(candidate, pressed) => {
+                  const questionnaireIds = [
+                    group.questionnaireId,
+                    candidate.questionnaireId,
+                  ].sort();
+                  // The joined questionnaire goes on in the card of the smaller id.
+                  keepFocus(pressed, document.getElementById(cardId(questionnaireIds[0] ?? '')));
+                  setInbox(decide(inbox, { kind: 'link', questionnaireIds }));
+                }}
+              />
+            )}
+            {complete && (
+              <Banner
+                message={{ tone: complete.toClarify ? 'info' : 'success', text: complete.text }}
+              />
             )}
             {decisions.length > 0 && (
               <div className="decisions">
@@ -519,7 +613,7 @@ export function KanzleiScreen({
                 <ul>
                   {decisions.map((decision) => (
                     <li key={JSON.stringify(decision)}>
-                      {describeDecision(decision, definition, inbox)}{' '}
+                      {describeDecision(decision, definition, inbox, group)}{' '}
                       <button
                         type="button"
                         className="link"
@@ -599,6 +693,71 @@ export function KanzleiScreen({
         );
       })}
     </>
+  );
+}
+
+const cardId = (questionnaireId: string) => `fragebogen-${questionnaireId}`;
+
+/** The other questionnaires that hold the missing part; which of them belongs to it a human decides. */
+function JoinOfferView({
+  offer,
+  onJoin,
+}: {
+  offer: JoinOffer;
+  onJoin: (candidate: JoinCandidate, pressed: HTMLElement) => void;
+}) {
+  const list = (candidates: readonly JoinCandidate[]) => (
+    <ul className="roles">
+      {candidates.map((candidate) => (
+        <li key={candidate.questionnaireId} className="role">
+          <div>
+            <strong>{candidate.who === '' ? 'Ohne Namen' : candidate.who}</strong>
+            <span className="state">
+              {candidate.parts.join(', ')} · Fragebogen {candidate.questionnaireId.slice(0, 8)} ·{' '}
+              {candidate.files.join(', ')}
+            </span>
+            {candidate.agreeing.length > 0 && (
+              <span className="state">Übereinstimmend: {candidate.agreeing.join(', ')}</span>
+            )}
+            {candidate.differing.map((line, i) => (
+              <span key={i} className="state">
+                {line}
+              </span>
+            ))}
+            {candidate.obstacle !== undefined && <p>{candidate.obstacle}</p>}
+          </div>
+          {candidate.obstacle === undefined && (
+            <button type="button" onClick={(event) => onJoin(candidate, event.currentTarget)}>
+              Zusammenführen
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="join-offer">
+      <h3>Liegt der fehlende Teil in einem anderen Fragebogen?</h3>
+      {[...offer.near, ...offer.others].some((one) => one.obstacle === undefined) && (
+        <p className="muted">
+          Bitte nur zusammenführen, wenn es dieselbe Person und derselbe Vorgang ist. Das lässt sich
+          wieder zurücknehmen.
+        </p>
+      )}
+      {offer.near.length > 0 && list(offer.near)}
+      {offer.others.length > 0 && (
+        <details>
+          <summary>Fragebögen ohne übereinstimmenden Namen ansehen ({offer.others.length})</summary>
+          {list(offer.others)}
+        </details>
+      )}
+      {offer.more > 0 && (
+        <p className="muted">
+          {offer.more} weitere sind hier nicht genannt. Gehört der fehlende Teil dazu, bitte nur die
+          beiden Dateien einlesen, die zusammengehören.
+        </p>
+      )}
+    </div>
   );
 }
 

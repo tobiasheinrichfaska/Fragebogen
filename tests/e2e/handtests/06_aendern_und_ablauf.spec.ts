@@ -955,7 +955,7 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await expect(linkOf(form)).toHaveCount(0);
   await form.locator('#master-betriebsnummer').fill('1234 5671');
   await expect(linkOf(form)).toBeVisible();
-  await expect(form).toContainText(/\d+ von 2\.000 Zeichen/);
+  await expect(form).toContainText(/\d+ von 8\.000 Zeichen/);
 
   const choices = (entry: Locator) => entry.getByRole('radio').allTextContents();
   const labels = (...ids: string[]) => ids.map((id) => option('agBesteuerung', id));
@@ -979,7 +979,7 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   );
   await radio(kind, option('agBetriebsart', 'knappschaft')).click();
   await expect(effects).toContainText(
-    'Für diesen Betrieb lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
+    'Mit diesen Vorbelegungen lässt sich der Fragebogen nicht abschließen und nicht weitergeben – Beschäftigung in einem knappschaftlichen Betrieb',
   );
   await radio(sea, 'Ja').click();
   await expect(effects).toContainText('Beschäftigung an Bord eines Seeschiffs');
@@ -988,7 +988,9 @@ test('MT-99: the master-data link page shows one form’s data and names what it
   await radio(sea, 'Nein').click();
   await expect(effects).toHaveCount(0);
   // The Kassen are only asked after a „Ja“; left empty, that question keeps its preselected „Nein“.
-  await expect(form).toContainText('behalten die Vorbelegung des Formulars');
+  await expect(masterEntry(form, question('agSozialkasse'))).toContainText(
+    'Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.',
+  );
   const soka = masterEntry(form, question('agSozialkassen')).getByLabel(
     option('agSozialkassen', 'sokaBau'),
   );
@@ -1033,6 +1035,107 @@ test('MT-99: the master-data link page shows one form’s data and names what it
     radio(masterEntry(kanzlei, 'Abwälzung der Pauschalsteuer bei kurzfristigen Aushilfen'), 'Nein'),
   ).toHaveAttribute('aria-checked', 'true');
   await expect(app.locator('ul.inbox')).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
+// Tobias 2026-12-26: „beliebige Informationen als Vorbelegung“, „Wie kann ich Einträge, die einen
+// Standard haben, im Stammdatenlink auslassen?“
+test('the link preselects any other question, says what it leaves out, and answers nothing unseen', async ({
+  page,
+}) => {
+  // Walks through most of a part's questions.
+  test.slow();
+  const { found, app } = await openTestApp(page);
+  await button(app, 'Stammdaten-Link erstellen oder ändern …').click();
+  const form = app.locator('.master-link-form');
+  await expect(form).not.toContainText('Weitere Angaben vorbelegen');
+  await form.locator('#master-opens').selectOption('personalfragebogen');
+  await form.locator('#master-firma').fill('Beispiel Gastro GmbH');
+
+  // An entry with a standard: in the link, and out of it again.
+  const kasse = masterEntry(form, question('agSozialkasse'));
+  await radio(kasse, 'Nein').click();
+  await expect(kasse).toContainText('Kommt in den Link.');
+  await expect(linkOf(form)).toHaveValue(/&sozialkasse=nein/);
+  await button(kasse, 'Aus dem Link nehmen').click();
+  await expect(kasse).toContainText('Nicht im Link – im Fragebogen gilt die Vorbelegung „Nein“.');
+  await expect(linkOf(form)).not.toHaveValue(/sozialkasse/);
+
+  // Added from the list with the keyboard: the focus goes to the new question, then to its box.
+  const search = form.getByRole('combobox', { name: /Frage hinzufügen$/ });
+  const focused = () => page.evaluate(() => document.activeElement?.textContent);
+  const add = async (words: string, id: string) => {
+    await search.fill(words);
+    await search.press('Enter');
+    await expect.poll(focused).toBe(question(id));
+    await expect(search).toHaveValue('');
+    return masterEntry(form, question(id));
+  };
+  const days = await add('Urlaubstage', 'agUrlaubstage');
+  await expect(days).toContainText(
+    'Nicht im Link – wird im Fragebogen gefragt, falls die Frage dort vorkommt.',
+  );
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('28');
+  await expect(days).toContainText('Kommt in den Link.');
+  const home = await add(question('agHeimarbeit'), 'agHeimarbeit');
+  await expect(home).toContainText('im Fragebogen gilt die Vorbelegung „Nein“.');
+  // Removed: the question that stays takes the focus, and the list offers it again.
+  await button(home, 'Frage entfernen').press('Enter');
+  await expect(home).toHaveCount(0);
+  await expect.poll(focused).toBe(question('agUrlaubstage'));
+  await search.fill(question('agHeimarbeit'));
+  await expect(form.locator('.search-list li')).toHaveText([question('agHeimarbeit')]);
+  await search.fill('');
+  await search.press('Escape');
+
+  // Too long for a link: what to do about it (audit 2026-12-26: „Bitte einen neuen Link erzeugen.“).
+  const pay = await add(question('agWeitereBezuege'), 'agWeitereBezuege');
+  await pay.locator('textarea').fill('ü'.repeat(2000));
+  await expect(form).toContainText(
+    /Der Link wäre mit 12\.\d{3} Zeichen zu lang, höchstens 8\.000 sind möglich\. Bitte lange Texte kürzen/,
+  );
+  await expect(linkOf(form)).toHaveCount(0);
+  await button(pay, 'Frage entfernen').click();
+
+  // It belongs to this form only.
+  await form.locator('#master-opens').selectOption('sofortmeldung');
+  await expect(form).toContainText(`gehören: ${question('agUrlaubstage')} (${FORM}).`);
+  await expect(linkOf(form)).not.toHaveValue(/feld/);
+  await form.locator('#master-opens').selectOption('personalfragebogen');
+  const link = await linkOf(form).inputValue();
+  expect(fragmentOf(link)).toBe(
+    '#stammdaten=1&formular=personalfragebogen&feld.agUrlaubstage=28.0&firma=Beispiel+Gastro+GmbH',
+  );
+  // Read in again it is all there.
+  await form.locator('#master-paste').fill(`${link}&feld.gibtEsNicht=x`);
+  await button(form, 'Einlesen').click();
+  await expect(form).toContainText('Link eingelesen: 3 Angaben.');
+  await expect(days.getByRole('textbox')).toHaveValue('28,0');
+  const unknown = form.getByText('Sie bleiben unverändert im Link: feld.gibtEsNicht.');
+  await expect(unknown).toBeVisible();
+  await button(form, 'Aus dem Link nehmen').last().click();
+  await expect(unknown).toHaveCount(0);
+  await expect(linkOf(form)).toHaveValue(link);
+
+  const opened = await openInNewTab(page, `${link}&feld.gibtEsNicht=x`);
+  // Not dropped without a word.
+  await expect(note(opened.app, 'nicht vorbelegen lassen: gibtEsNicht.')).toBeVisible();
+  await button(opened.app, 'Ich bin: Arbeitgeber').click();
+  await walk(opened.app, {}, { stopAt: 'agFirma' });
+  // Preselected questions follow that nobody has seen: no button leads past them.
+  await expect(primary(opened.app)).toBeVisible();
+  await expect(button(opened.app, 'Zur nächsten fehlenden Angabe')).toHaveCount(0);
+  // Whoever goes to the summary all the same sees there what is only preselected.
+  await toSummary(opened.app);
+  const label = fieldById('agUrlaubstage').label;
+  await expect(row(opened.app, label)).toContainText('vorbelegt aus Ihrem Stammdaten-Link');
+  await expect(row(opened.app, fieldById('agHeimarbeit').label)).toContainText('(vorbelegt)');
+  await expect(toClose(opened.app)).toBeDisabled();
+  await change(opened.app, label);
+  await expect(opened.app.locator('.question input').first()).toHaveValue('28,0');
+  await expect(opened.app).toContainText('Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.');
+  await expectQuiet(opened.tab, opened.found);
   await expectQuiet(page, found);
 });
 

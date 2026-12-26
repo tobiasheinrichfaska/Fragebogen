@@ -15,11 +15,12 @@ import { formatLocalDateTime } from '../logic/time';
 import {
   A4,
   BOTTOM,
+  formVersionText,
   INK,
   Layout,
   MARGIN,
   MUTED,
-  printable,
+  REPLACED_NOTE,
   wrap,
   type PdfFonts,
 } from './pdfWriter';
@@ -27,6 +28,8 @@ import {
 export interface SheetPdfInput {
   questionnaire: Questionnaire;
   definition: FormDefinition;
+  /** The form is only a draft in this build. */
+  draftForm?: boolean;
   mapping: ExportMapping;
   result: LugImport;
   inputs: NeededInput[];
@@ -63,7 +66,7 @@ const rowHeight = (label: readonly string[], valued: readonly SheetLine[]) =>
 export async function writeSheetPdf(
   input: SheetPdfInput,
   fontBytes: PdfFonts,
-): Promise<{ bytes: Uint8Array; fileName: string; pages: number }> {
+): Promise<{ bytes: Uint8Array; fileName: string; pages: number; replaced: boolean }> {
   const { questionnaire, definition, mapping, result } = input;
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
@@ -93,7 +96,7 @@ export async function writeSheetPdf(
     [
       input.config.kanzleiName,
       `Fragebogen-ID ${id}`,
-      `Formular ${definition.id} ${definition.version}`,
+      `Formular ${formVersionText(definition, input.draftForm)}`,
     ]
       .filter(Boolean)
       .join(' · '),
@@ -160,11 +163,11 @@ export async function writeSheetPdf(
   let mask: string | undefined;
   for (const row of result.sheet) {
     const value = row.problem ? `– (${row.problem})` : row.value || '–';
-    const valueLines = wrap(printable(value), fonts.sans, 9, valueWidth);
+    const valueLines = wrap(layout.printable(value), fonts.sans, 9, valueWidth);
     const noteLines =
       row.note === undefined
         ? []
-        : wrap(printable(`Hinweis: ${row.note}`), fonts.sans, 7.5, valueWidth);
+        : wrap(layout.printable(`Hinweis: ${row.note}`), fonts.sans, 7.5, valueWidth);
     const valued: SheetLine[] = [
       ...valueLines.map((text) => ({
         text,
@@ -174,7 +177,7 @@ export async function writeSheetPdf(
       })),
       ...noteLines.map((text) => ({ text, size: 7.5, leading: 10, color: MUTED })),
     ];
-    const label = (text: string) => wrap(printable(text), fonts.sans, 8.5, labelWidth - 6);
+    const label = (text: string) => wrap(layout.printable(text), fonts.sans, 8.5, labelWidth - 6);
     const labelLines = label(row.field);
     // A row stays together; one taller than a page goes on over the next ones, its label repeated
     // (audit 2026-12-25).
@@ -209,15 +212,27 @@ export async function writeSheetPdf(
     layout.heading('Vorschläge der App – bitte prüfen', 10, line);
     for (const check of result.checks) layout.text(`– ${check}`, { size: 8.5 });
   }
+  if (result.stays.length > 0) {
+    layout.heading(
+      `Frühere Einträge beendet die Datei nicht – in ${mapping.title} prüfen`,
+      10,
+      line,
+    );
+    for (const entry of result.stays) layout.text(`– ${entry}`, { size: 8.5 });
+  }
   if ((mapping.howTo ?? []).length > 0) {
     layout.heading('Einspielen', 10, line);
     for (const step of mapping.howTo ?? []) layout.text(step, { size: 8.5 });
+  }
+  if (layout.replaced) {
+    layout.heading('Hinweis zur Schrift', 10, line);
+    layout.text(`${REPLACED_NOTE} Die genauen Angaben zeigt die App.`, { size: 8.5 });
   }
 
   const pages = doc.getPages();
   pages.forEach((page, i) => {
     page.drawText(
-      printable(
+      layout.printable(
         `Erfassungsblatt ${mapping.title} · Fragebogen-ID ${id.slice(0, 8)} · Seite ${i + 1} von ${pages.length}`,
       ),
       { x: MARGIN, y: 28, size: 7.5, font: fonts.sans, color: MUTED },
@@ -229,5 +244,6 @@ export async function writeSheetPdf(
     bytes,
     fileName: sheetFileName(mapping.target, input.mandant, employee.number, id),
     pages: pages.length,
+    replaced: layout.replaced,
   };
 }

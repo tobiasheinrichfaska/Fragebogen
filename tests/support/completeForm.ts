@@ -23,7 +23,10 @@ import { candidates, type Strategy } from './sampleAnswers';
 
 const AT = { local: '2026-12-26T10:00:00.000+01:00', utc: '2026-12-26T09:00:00.000Z' };
 
-function filled(base: Session, roleId: string, strategy: Strategy): Session {
+/** Answers by field id that go before the invented ones, in place of a preselection or earlier answer too. */
+type Given = Readonly<Record<string, unknown>>;
+
+function filled(base: Session, roleId: string, strategy: Strategy, given: Given): Session {
   const entered = enterRole(base, roleId);
   if (!entered.ok) throw new Error(`${roleId}: ${entered.message} ${entered.detail.join(', ')}`);
   let s = entered.session;
@@ -35,9 +38,10 @@ function filled(base: Session, roleId: string, strategy: Strategy): Session {
     else {
       const field = fields.get(step.fieldId);
       if (!field) throw new Error(`no field ${step.fieldId}`);
-      if (step.state !== 'answered') {
+      if (step.state !== 'answered' || field.id in given) {
         const data = currentPart(s.questionnaire, roleId)?.data ?? {};
-        const taken = candidates(s.form.definition, field, strategy, data)
+        const invented = candidates(s.form.definition, field, strategy, data);
+        const taken = [...(field.id in given ? [given[field.id]] : []), ...invented]
           .map((raw) => answer(s, field.id, raw))
           .find((result) => result.ok);
         if (taken?.ok) s = taken.session;
@@ -54,23 +58,40 @@ function filled(base: Session, roleId: string, strategy: Strategy): Session {
   return s;
 }
 
+/** One role filled in and sealed on this device, its signature drawn; throws when it cannot be. */
+export function completeRole(
+  base: Session,
+  roleId: string,
+  strategy: Strategy,
+  strokes = STROKES,
+  given: Given = {},
+): Session {
+  const roles = base.form.definition.roles;
+  const role = roles.find((one) => one.id === roleId);
+  const sealed = seal(filled(base, roleId, strategy, given), {
+    nonce: (roles.findIndex((one) => one.id === roleId) + 1)
+      .toString(16)
+      .padStart(2, '0')
+      .repeat(16),
+    systemNote: note(AT.local, AT.utc),
+    ...(role?.signature === 'none' ? {} : { signature: { method: 'drawn', strokes } }),
+    now: AT,
+  });
+  if (!sealed.ok) throw new Error(`${roleId}: ${sealed.message} ${sealed.detail.join(' ')}`);
+  return leaveRole(sealed.session);
+}
+
 /** Every needed role filled in and sealed, the signatures drawn (`strokes`); throws when one cannot be. */
 export function completeForm(
   form: RegisteredForm,
   strategy: Strategy,
   strokes = STROKES,
+  given: Given = {},
 ): Questionnaire {
   let s = startSession(form, QUESTIONNAIRE_ID);
-  for (const [i, role] of form.definition.roles.entries()) {
+  for (const role of form.definition.roles) {
     if (roleStates(s).find((r) => r.role.id === role.id)?.notNeeded !== false) continue;
-    const sealed = seal(filled(s, role.id, strategy), {
-      nonce: (i + 1).toString(16).padStart(2, '0').repeat(16),
-      systemNote: note(AT.local, AT.utc),
-      ...(role.signature === 'none' ? {} : { signature: { method: 'drawn', strokes } }),
-      now: AT,
-    });
-    if (!sealed.ok) throw new Error(`${role.id}: ${sealed.message} ${sealed.detail.join(' ')}`);
-    s = leaveRole(sealed.session);
+    s = completeRole(s, role.id, strategy, strokes, given);
   }
   if (!allPartsDone(s)) throw new Error('not every needed part is done');
   return s.questionnaire;

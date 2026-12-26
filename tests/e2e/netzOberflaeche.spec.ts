@@ -11,6 +11,8 @@ import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
+import { fieldKey } from '../../src/logic/masterData';
+import { presettableEntries } from '../../src/logic/masterDataCatalog';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import {
   definitionFiles,
@@ -21,7 +23,7 @@ import {
   readJson,
   registeredFrom,
 } from '../support/formFiles';
-import { completeForm, layoutForm, longLink } from '../support/layoutForms';
+import { completeForm, layoutForm, linkIntoPart, longLink } from '../support/layoutForms';
 import type { Strategy } from '../support/sampleAnswers';
 import { APP, openApp, openHosted, openTestApp, ORIGIN, press } from './app';
 import { ACCESS_NOTICE } from './guards';
@@ -112,6 +114,7 @@ const LIMITS = new Map<string, number>();
 for (const field of NEWEST.flatMap((f) => f.definition.sections.flatMap((s) => s.fields))) {
   const { maxLength } = field;
   if (maxLength === undefined) continue;
+  LIMITS.set(`master-${fieldKey(field.id)}`, maxLength);
   for (const key of [field.masterData, ...(field.masterDataCases ?? []).map((c) => c.key)])
     if (key !== undefined) LIMITS.set(`master-${key}`, maxLength);
 }
@@ -469,6 +472,27 @@ for (const screen of SCREENS) {
         .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
       for (const choice of choices) {
         await opens.selectOption(choice);
+        // Of the questions that can be added one of every kind, and the longest.
+        const form = PUBLISHED.filter((f) => isNewest(f, PUBLISHED)).find(
+          (f) => f.definition.id === choice,
+        );
+        const more = form ? presettableEntries(form.definition) : [];
+        const added = [...more]
+          .sort((a, b) => b.name.length - a.name.length)
+          .filter(
+            ({ field }, i, all) => i === all.findIndex((other) => other.field.type === field.type),
+          );
+        const search = app.getByRole('combobox', { name: /Frage hinzufügen$/ });
+        if (form) {
+          expect(added.length, choice).toBeGreaterThan(0);
+          await search.click();
+          await net.look(`Stammdaten-Link ${choice}, Fragenliste`);
+        }
+        for (const { name, key } of added) {
+          await search.fill(name);
+          await search.press('Enter');
+          await expect(app.locator(`[id="master-${key}-label"]`)).toBeFocused();
+        }
         for (const answer of await app.getByRole('radio', { name: 'Ja', exact: true }).all()) {
           await answer.click();
         }
@@ -574,6 +598,19 @@ for (const screen of SCREENS) {
       await join.click();
       await expect(app.getByText('Ihre Entscheidungen')).toBeVisible();
       await net.look('Zusammengeführt', { focus: 'held' });
+      net.none();
+    });
+
+    test('Kanzlei: fehlender Teil unter einem anderen Namen', async ({ page }) => {
+      const net = await start(page, screen, '.tr-app');
+      const { app } = await openTestApp(page, 'kanzlei-zweiter-vorname');
+      const offers = app.locator('.join-offer');
+      await expect(offers.first()).toBeVisible();
+      for (const folded of await offers.locator('summary').all()) await folded.click();
+      await net.look('Fehlender Teil');
+      await offers.first().getByRole('button', { name: 'Zusammenführen' }).first().click();
+      await expect(app.getByText('Ihre Entscheidungen')).toBeVisible();
+      await net.look('Von Hand zusammengeführt', { focus: 'held' });
       net.none();
     });
 
@@ -696,6 +733,16 @@ for (const screen of SCREENS) {
       await page.goto(`${ORIGIN}/`);
       await expect(page.getByRole('heading', { name: 'Bitte bestätigen' })).toBeVisible();
       await net.look('Zugangshinweis');
+      net.none();
+    });
+
+    test('Ein Link führt gleich in einen Teil', async ({ page }) => {
+      const net = await start(page, screen);
+      const { app } = await openHosted(page, APP, `/${linkIntoPart()}`);
+      await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
+      await net.look('So läuft es ab');
+      await press(app, 'Beginnen');
+      await net.look('Erste Frage nach „So läuft es ab“', { focus: 'held' });
       net.none();
     });
 

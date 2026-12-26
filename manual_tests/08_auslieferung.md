@@ -268,22 +268,25 @@ prüft ein automatischer Test (`tests/e2e/webApp.spec.ts`). Hier geht es um die 
 2. „Hinzufügen“ tippen und die App vom Home-Bildschirm öffnen.
    - **Danach:** Die App öffnet sich ohne Adressleiste. Der Zugangshinweis wird noch einmal
      gefragt; die App vom Home-Bildschirm hat einen eigenen Speicher.
-3. Am Android-Handy in Chrome im Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“
+3. Den Zugangshinweis bestätigen, dabei auch „Antwort für die Zukunft merken“ ankreuzen, dann
+   „Weiter“. Sonst steht der Hinweis im Flugmodus vor der Startseite.
+   - **Danach:** Die Startseite mit „Neuer Fragebogen“ erscheint.
+4. Am Android-Handy in Chrome im Menü „Zum Startbildschirm hinzufügen“ oder „App installieren“
    wählen und die App vom Startbildschirm öffnen.
    - **Danach:** Das Symbol ist rund oder abgerundet beschnitten. Das Blatt ist vollständig zu
      sehen.
-4. Am PC in Edge oder Chrome auf das Installieren-Symbol in der Adressleiste klicken.
+5. Am PC in Edge oder Chrome auf das Installieren-Symbol in der Adressleiste klicken.
    - **Danach:** Die App öffnet sich in einem eigenen Fenster.
-5. Am Handy den Flugmodus einschalten und die App vom Start- bzw. Home-Bildschirm öffnen.
+6. Am Handy den Flugmodus einschalten und die App vom Start- bzw. Home-Bildschirm öffnen.
    - **Danach:** Die App startet und zeigt „Neuer Fragebogen“.
-6. Im Flugmodus den Arbeitgeberteil der Sofortmeldung ausfüllen und abschließen.
+7. Im Flugmodus den Arbeitgeberteil der Sofortmeldung ausfüllen und abschließen.
    - **Danach:** „Arbeitgeber: abgeschlossen“.
-7. **„PDF erstellen“** tippen.
+8. **„PDF erstellen“** tippen.
    - **Danach:** Ein Fenster fragt „Mit Kennwort schützen?“.
-8. **„Ohne Kennwort“** tippen.
+9. **„Ohne Kennwort“** tippen.
    - **Danach:** Die PDF wird erstellt wie online (am Handy mit „Teilen“ und „Speichern“).
-9. Den Flugmodus ausschalten und die App neu öffnen.
-   - **Danach:** Sie startet wie gewohnt.
+10. Den Flugmodus ausschalten und die App neu öffnen.
+    - **Danach:** Sie startet wie gewohnt.
 
 **Erwartet:**
 

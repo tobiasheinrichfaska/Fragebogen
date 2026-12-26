@@ -7,6 +7,7 @@ import type { AskPassword } from './pdfActions';
 interface Pending {
   fileName: string;
   wrong: boolean;
+  link: boolean;
   resolve: (password: string | undefined) => void;
 }
 
@@ -14,13 +15,15 @@ interface Pending {
 export function usePasswordDialog(): { dialog: ReactNode; ask: AskPassword } {
   const [pending, setPending] = useState<Pending | undefined>();
   const ask = useCallback<AskPassword>(
-    (fileName, wrong) => new Promise((resolve) => setPending({ fileName, wrong, resolve })),
+    (fileName, wrong, what) =>
+      new Promise((resolve) => setPending({ fileName, wrong, link: what === 'link', resolve })),
     [],
   );
   const dialog = pending && (
     <PasswordDialog
       fileName={pending.fileName}
       wrong={pending.wrong}
+      link={pending.link}
       onDone={(password) => {
         setPending(undefined);
         pending.resolve(password);

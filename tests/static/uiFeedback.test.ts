@@ -65,6 +65,7 @@ describe('whom a link to pass on is for', () => {
           questionnaire: createQuestionnaire(QUESTIONNAIRE_ID, tableForm()),
           interim,
         },
+        title: 'Beispiel',
         recipient,
         choice: undefined,
         onRequest: noop,
@@ -73,7 +74,7 @@ describe('whom a link to pass on is for', () => {
     );
 
   it('is the next person while someone fills in, then the recipient of the form', () => {
-    expect(markup(undefined)).toContain('nur an die Person, die als Nächstes ausfüllt.');
+    expect(markup(undefined)).toContain('nur an Personen, für die sie bestimmt sind.');
     expect(markup('Lohnabrechnende Stelle')).toContain('nur an: Lohnabrechnende Stelle.');
     expect(markup('Lohnabrechnende Stelle')).not.toContain('als Nächstes');
   });
@@ -136,7 +137,8 @@ describe('error on the Stammdaten-Link screen (finding 5)', () => {
   it('leaves the input alone without one', () => {
     const shown = markup(undefined);
     expect(shown).not.toContain('aria-invalid');
-    expect(shown).not.toContain('aria-describedby');
+    // The button below names its question that way (2026-12-26).
+    expect(shown).not.toMatch(/<input[^>]*aria-describedby/);
   });
 });
 

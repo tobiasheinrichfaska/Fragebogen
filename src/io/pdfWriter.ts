@@ -28,19 +28,26 @@ import { derive, isRareCase, proposalLine, RARE_CASE } from '../logic/derivation
 import fontkit from '@cantoo/fontkit';
 import { APP_VERSION } from '../appInfo';
 import type { AppConfig } from '../logic/appConfig';
-import { buildPackage, ORIGIN_MESSAGES, packageText, type FormOrigin } from '../logic/dataPackage';
+import {
+  buildPackage,
+  DRAFT_FORM_MESSAGE,
+  ORIGIN_MESSAGES,
+  packageText,
+  type FormOrigin,
+} from '../logic/dataPackage';
 import { encodeDataLines } from '../logic/dataPages';
 import { formatGermanDate } from '../logic/dates';
-import { describeInputTypes, displayValue } from '../logic/display';
+import { describeInputTypes, printedValue } from '../logic/display';
 import { fileNameFor } from '../logic/fileNames';
 import { roleLabel } from '../logic/form';
 import { isTestVersion, registryOf, type RegisteredForm } from '../logic/formRegistry';
-import type { FieldDefinition, FieldValue, Questionnaire } from '../logic/model';
+import type { FieldDefinition, FieldValue, FormDefinition, Questionnaire } from '../logic/model';
 import { printedNotices, shadedRoleLabels } from '../logic/pdfContent';
 import { signatureLayout } from '../logic/provenance';
 import { qrPayloads } from '../logic/qrParts';
 import { latestSealed } from '../logic/questionnaire';
-import { blockerLine, completenessGaps } from '../logic/requirements';
+import { pdfHead } from '../logic/flowGuide';
+import { completenessGaps } from '../logic/requirements';
 import { decodeStrokes } from '../logic/strokes';
 import { formatLocalDateTime } from '../logic/time';
 import { findingLines, LEVEL_LABELS, verifyQuestionnaire } from '../logic/verify';
@@ -56,6 +63,8 @@ export interface PdfInput {
   questionnaire: Questionnaire;
   form: RegisteredForm;
   origin: FormOrigin;
+  /** The form is only a draft in this build. */
+  draftForm?: boolean;
   config: AppConfig;
   /** Device time of creation (shown on the Prüfblatt). */
   created: { local: string; utc: string };
@@ -71,6 +80,8 @@ export interface PdfResult {
   pages: number;
   dataLines: number;
   qrCodes: number;
+  /** A character the fonts lack was printed as U+FFFD. */
+  replaced: boolean;
 }
 
 export const A4: [number, number] = [595.28, 841.89];
@@ -83,23 +94,31 @@ const LINE = rgb(0.8, 0.82, 0.86);
 /** One QR module printed as 0.5 mm (in points) — readable by flatbed scanners and phone cameras. */
 export const QR_MODULE = (0.5 / 25.4) * 72;
 
-// Glyphs in the embedded subsets (assets/fonts/README.md); anything else prints as U+FFFD.
+// Glyphs in the embedded subsets of Noto Sans (assets/fonts/README.md); anything else prints as
+// U+FFFD. Noto Sans Mono, for check sums and data lines only, has fewer. Every letter of the Latin
+// script in names is there: „Nguyễn“ and „GROẞMANN“ were printed mutilated (audit 2026-12-26).
 const RANGES: readonly [number, number][] = [
   [0x20, 0x7e],
   [0xa0, 0xff],
-  [0x100, 0x17f],
-  [0x218, 0x21b],
+  [0x100, 0x24f],
+  [0x250, 0x2af],
+  [0x2bb, 0x2bc],
+  [0x2be, 0x2bf],
   [0x2c6, 0x2c6],
   [0x2dc, 0x2dc],
+  [0x1e00, 0x1eff],
   [0x2010, 0x2027],
   [0x2030, 0x2030],
   [0x2039, 0x203a],
   [0x20ac, 0x20ac],
   [0x2122, 0x2122],
-  [0x2190, 0x2193],
   [0x2212, 0x2212],
 ];
 const REPLACEMENT = String.fromCodePoint(0xfffd);
+/** Noto Sans has no arrows, but people use them („Hauptkasse → Kasse Filiale Nord“). */
+const WRITTEN_OUT: Readonly<Record<string, string>> = { '→': '->', '←': '<-' };
+/** Said in the PDF and in the message about it where a character was replaced (audit 2026-12-26). */
+export const REPLACED_NOTE = `Einzelne Schriftzeichen lassen sich in der PDF nicht darstellen. Dort steht stattdessen „${REPLACEMENT}“.`;
 
 /** Text as the embedded fonts can show it; the data pages keep the exact value anyway. */
 export function printable(text: string): string {
@@ -107,7 +126,9 @@ export function printable(text: string): string {
     .map((char) => {
       if (char === '\n') return char;
       const code = char.codePointAt(0) ?? 0;
-      return RANGES.some(([from, to]) => code >= from && code <= to) ? char : REPLACEMENT;
+      return RANGES.some(([from, to]) => code >= from && code <= to)
+        ? char
+        : (WRITTEN_OUT[char] ?? REPLACEMENT);
     })
     .join('');
 }
@@ -116,6 +137,8 @@ export function printable(text: string): string {
 export class Layout {
   page: PDFPage;
   y = 0;
+  /** A character the fonts lack was printed as U+FFFD. */
+  replaced = false;
   constructor(
     private readonly doc: PDFDocument,
     readonly fonts: { sans: PDFFont; bold: PDFFont; mono: PDFFont },
@@ -127,6 +150,14 @@ export class Layout {
     this.page = this.doc.addPage(A4);
     this.y = A4[1] - MARGIN - 8;
     return this.page;
+  }
+
+  /** Text as the fonts can show it (`printable`); remembers when a character was replaced. */
+  printable(text: string): string {
+    const shown = printable(text);
+    const count = (of: string) => of.split(REPLACEMENT).length;
+    if (count(shown) > count(text)) this.replaced = true;
+    return shown;
   }
 
   ensure(height: number): void {
@@ -150,7 +181,7 @@ export class Layout {
     const x = options.x ?? MARGIN;
     const width = options.width ?? A4[0] - MARGIN - x;
     const leading = size * 1.35;
-    for (const line of wrap(printable(text), font, size, width)) {
+    for (const line of wrap(this.printable(text), font, size, width)) {
       this.ensure(leading);
       this.page.drawText(line, { x, y: this.y, size, font, color: options.color ?? INK });
       this.y -= leading;
@@ -286,6 +317,10 @@ function encryptStrings(doc: PDFDocument): void {
   }
 }
 
+/** The form and its version; one that is only a draft in this build is called so (audit 2026-12-26). */
+export const formVersionText = ({ id, version }: FormDefinition, draft = false): string =>
+  `${id} ${version}${draft ? ' (Entwurf)' : ''}`;
+
 const STATUS_TEXT = {
   draft: 'Entwurf',
   sealed: 'abgeschlossen',
@@ -306,6 +341,7 @@ export async function writeQuestionnairePdf(
     mono: await doc.embedFont(fontBytes.mono, { subset: true }),
   };
   const id = questionnaire.questionnaireId;
+  const formVersion = formVersionText(definition, input.draftForm);
   const created = new Date(input.created.utc);
   doc.setTitle(`${definition.title} – Fragebogen ${id.slice(0, 8)}`);
   doc.setAuthor('Fragebogen-App');
@@ -331,19 +367,17 @@ export async function writeQuestionnairePdf(
     [
       config.kanzleiName,
       `Fragebogen-ID ${id}`,
-      `Formular ${definition.id} ${definition.version}${isTestVersion(definition.version) ? ' (Testfassung)' : ''}`,
+      `Formular ${formVersion}${!input.draftForm && isTestVersion(definition.version) ? ' (Testfassung)' : ''}`,
       describeRevised(definition),
     ]
       .filter(Boolean)
       .join(' · '),
     { size: 8.5, color: MUTED, gap: 6 },
   );
-  layout.text(
-    complete
-      ? 'Vollständig: alle erforderlichen Teile liegen vor und sind verknüpft.'
-      : `Zur Weitergabe an die nächste Station. Noch offen: ${gaps.map(blockerLine).join(' ')}`,
-    { font: fonts.bold, size: 9.5, gap: 4 },
-  );
+  // Whose turn it is, and what to do with the file: whoever opens it knows nothing else (2026-12-26).
+  const head = pdfHead(questionnaire, form, gaps, config.appAddress);
+  layout.text(head.status, { font: fonts.bold, size: 9.5, gap: 4 });
+  if (head.next !== undefined) layout.text(head.next, { size: 9.5, gap: 4 });
   layout.text(
     'Diese PDF ist das Original. Bitte die Datei selbst weitergeben – nicht ausdrucken und neu einscannen, ' +
       'nicht neu speichern. Für Ausdrucke stehen die Daten zusätzlich als QR-Codes am Ende.',
@@ -352,14 +386,14 @@ export async function writeQuestionnairePdf(
   if (config.appAddress) {
     const label = `App: ${config.appAddress}`;
     layout.ensure(14);
-    layout.page.drawText(printable(label), {
+    layout.page.drawText(layout.printable(label), {
       x: MARGIN,
       y: layout.y,
       size: 9,
       font: fonts.sans,
       color: rgb(0.12, 0.37, 0.66),
     });
-    const width = fonts.sans.widthOfTextAtSize(printable(label), 9);
+    const width = fonts.sans.widthOfTextAtSize(layout.printable(label), 9);
     addLink(doc, layout.page, config.appAddress, [
       MARGIN,
       layout.y - 2,
@@ -386,13 +420,24 @@ export async function writeQuestionnairePdf(
   // one fits, and the label is repeated with „(Fortsetzung)“ on the next page.
   const prepared = (field: FieldDefinition, value: FieldValue | undefined) => {
     const note = footnotes.get(field.id);
-    const shown = `${displayValue(field, value)}${note === undefined ? '' : `  [${note}]`}`;
-    const lines = printable(shown)
+    const printed = printedValue(field, value);
+    // Behind the last line of a list or table the mark looked like that line's own (review 2026-12-26).
+    const several = printed.includes('\n');
+    const mark = note === undefined ? '' : `  [${note}]`;
+    const lines = layout
+      .printable(several ? printed : `${printed}${mark}`)
       .split('\n')
-      .flatMap((paragraph) =>
-        wrap(paragraph, fonts.sans, 9.5, valueWidth).map((line, i) => ({ line, starts: i === 0 })),
-      );
-    const label = (text: string) => wrap(printable(text), fonts.sans, 8.5, labelWidth - 6);
+      .flatMap((paragraph) => {
+        // What does not fit in the line of a list goes on under its text, not under the dash.
+        const hanging = paragraph.startsWith('– ') ? '   ' : '';
+        const width = valueWidth - fonts.sans.widthOfTextAtSize(hanging, 9.5);
+        return wrap(paragraph, fonts.sans, 9.5, width).map((line, i) => ({
+          line: i === 0 ? line : `${hanging}${line}`,
+          starts: i === 0,
+        }));
+      });
+    const label = (text: string) =>
+      wrap(layout.printable(several ? `${text}${mark}` : text), fonts.sans, 8.5, labelWidth - 6);
     return { lines, label: label(field.label), goesOn: label(`${field.label} (Fortsetzung)`) };
   };
   /** Lines of a value that fit from the current height down to the bottom margin. */
@@ -601,10 +646,13 @@ export async function writeQuestionnairePdf(
   const verdict = verifyQuestionnaire(questionnaire, { registry: registryOf([form]) });
   const mono = { font: fonts.mono, size: 7.5 } as const;
   layout.text(`Fragebogen-ID: ${id}`, mono);
-  layout.text(`Formular: ${definition.id} ${definition.version}`, mono);
+  layout.text(`Formular: ${formVersion}`, mono);
   layout.text(`Formular-Hash: ${form.definitionHash}`, mono);
   layout.text(`SHA-256 Datenblock: ${block.sha256}`, { ...mono, gap: 4 });
-  layout.text(ORIGIN_MESSAGES[origin], { size: 8.5, gap: 4 });
+  layout.text(input.draftForm ? DRAFT_FORM_MESSAGE : ORIGIN_MESSAGES[origin], {
+    size: 8.5,
+    gap: 4,
+  });
   layout.text(
     `Prüfung beim Erstellen der PDF (${formatLocalDateTime(input.created.local)} laut Gerät): ` +
       (verdict.level === 'ok'
@@ -638,6 +686,12 @@ export async function writeQuestionnairePdf(
     layout.text(
       `Eingang ${receipt.station} (${receipt.source === 'datev' ? 'DATEV-Ablage' : 'App'}): ${formatLocalDateTime(receipt.receivedAtLocal)}, Datei ${receipt.fileName}`,
       { size: 8.5 },
+    );
+  }
+  if (layout.replaced) {
+    layout.text(
+      `Hinweis: ${REPLACED_NOTE} Die genauen Angaben stehen auf den Datenseiten; die App zeigt sie, wenn Sie die Datei dort öffnen.`,
+      { font: fonts.bold, size: 8.5 },
     );
   }
   layout.rule();
@@ -751,7 +805,7 @@ export async function writeQuestionnairePdf(
   const pages = doc.getPages();
   pages.forEach((page, i) => {
     page.drawText(
-      `Fragebogen-ID ${id.slice(0, 8)} · Daten ${block.sha256.slice(0, 8)} · Formular ${definition.id} ${definition.version}${definition.revised ? ` · Stand ${formatGermanDate(definition.revised.slice(0, 10))} ${definition.revised.slice(11, 16)}` : ''} · Seite ${i + 1} von ${pages.length}`,
+      `Fragebogen-ID ${id.slice(0, 8)} · Daten ${block.sha256.slice(0, 8)} · Formular ${formVersion}${definition.revised ? ` · Stand ${formatGermanDate(definition.revised.slice(0, 10))} ${definition.revised.slice(11, 16)}` : ''} · Seite ${i + 1} von ${pages.length}`,
       { x: MARGIN, y: 28, size: 7.5, font: fonts.sans, color: MUTED },
     );
   });
@@ -777,5 +831,6 @@ export async function writeQuestionnairePdf(
     pages: pages.length,
     dataLines: block.lines.length,
     qrCodes: payloads.length,
+    replaced: layout.replaced,
   };
 }

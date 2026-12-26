@@ -26,9 +26,10 @@
       "rolle": "person",
       "wie": "Arbeitnehmerin, gesetzlich versichert",
       "antworten": {
+        "geburtsdatum": "1955-05-17",
         "bezugRente": true,
         "rentenart": "altersvoll",
-        "renteSeit": "2050-05-17"
+        "renteSeit": "2021-03-01"
       }
     },
     "feste Stelle in Teilzeit, 2.500 €": {
@@ -103,7 +104,6 @@
         "person": {
           "wie": "Rentnerin mit Altersvollrente",
           "antworten": {
-            "geburtsdatum": "1955-05-17",
             "rvVerzicht": "nein"
           }
         },

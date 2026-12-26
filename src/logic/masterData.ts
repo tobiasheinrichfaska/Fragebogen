@@ -9,13 +9,21 @@
 // changes it (a later link without its key leaves it alone); an answer the person gave, changed or
 // cleared is never touched again. The draft marks which values are the link's (Part.preset, Tobias
 // 2026-11-14), so this holds after an interim file, too.
+//
+// A link that opens a form may preselect any other single answer of it, too (Tobias 2026-12-26:
+// „beliebige Informationen als Vorbelegung“): under `feld.<field id>`, for that form alone. Such a
+// value is no master datum: it says nothing about the firm, and no answer of a questionnaire ever
+// goes into the next link under such a key.
 import { evaluateCondition } from './conditions';
 import { fieldsOfRole, visibility, type PartData } from './form';
+import { ID } from './formDefinition';
+import { organiserOf } from './flowGuide';
 import type { RegisteredForm } from './formRegistry';
 import { isPlainObject } from './jcs';
 import type {
   FieldDefinition,
   FieldId,
+  FieldType,
   FieldValue,
   FormDefinition,
   Questionnaire,
@@ -38,6 +46,15 @@ export type MasterData = Record<string, FieldValue>;
 export const MASTER_DATA_YES = 'ja';
 export const MASTER_DATA_NO = 'nein';
 
+/** Key of a single answer in the link; no other key holds a point. */
+const FIELD_KEY = 'feld.';
+export const fieldKey = (id: FieldId): string => `${FIELD_KEY}${id}`;
+/** The field a `feld.…` key names; undefined for a master datum. */
+export const fieldOfKey = (key: string): FieldId | undefined =>
+  key.startsWith(FIELD_KEY) ? key.slice(FIELD_KEY.length) : undefined;
+/** What a key of a link looks like: an id, or `feld.` and one. */
+export const LINK_KEY = new RegExp(`^(?:feld\\.)?${ID.source.slice(1)}`);
+
 /** A key a field can carry: its fixed key, or one of its cases. */
 export interface MasterDataKey {
   key: string;
@@ -47,20 +64,77 @@ export interface MasterDataKey {
   options?: readonly string[];
 }
 
+/** Answers a link cannot carry: they are no single text. */
+const NOT_SINGLE: ReadonlySet<FieldType> = new Set(['repeatGroup', 'calendar', 'file']);
+
+/**
+ * The questions a link may preselect by their id (`fieldKey`): the single answers of the stations that
+ * prepare the questionnaire — those with master data and the one that hands it on (`organiserOf`).
+ * Never those of the person who only declares for themself: that part is their own statement, and
+ * data of a person do not belong in a bookmark. Not a question with a key of its own, and none whose
+ * answer comes from another station (`fromRole`, e.g. the employee's name at the employer).
+ */
+export function presettableFields(definition: FormDefinition): FieldDefinition[] {
+  const fields = definition.sections.flatMap((section) => section.fields);
+  const roles = new Set([
+    organiserOf(definition)?.id,
+    ...fields.filter((field) => masterDataKeysOf(field).length > 0).map((field) => field.role),
+  ]);
+  return fields.filter(
+    (field) =>
+      roles.has(field.role) &&
+      !NOT_SINGLE.has(field.type) &&
+      field.computed === undefined &&
+      field.fromRole === undefined &&
+      masterDataKeysOf(field).length === 0,
+  );
+}
+
+/** The fields whose `feld.…` value of the record this version cannot use: unknown, or none of those. */
+export function unusableFieldKeys(definition: FormDefinition, record: MasterData): FieldId[] {
+  const usable = new Set(presettableFields(definition).map((field) => field.id));
+  return Object.keys(record)
+    .flatMap((key) => fieldOfKey(key) ?? [])
+    .filter((id) => !usable.has(id))
+    .sort();
+}
+
+/**
+ * The link's data for a questionnaire of this form: the master data hold for every form, a single
+ * answer only for the one the link opens — in another form the same id may ask something else.
+ */
+export function linkDataFor(
+  link: { data?: MasterData | undefined; form?: string | undefined },
+  formId: string,
+): MasterData | undefined {
+  if (link.data === undefined || link.form === formId) return link.data;
+  return Object.fromEntries(
+    Object.entries(link.data).filter(([key]) => fieldOfKey(key) === undefined),
+  );
+}
+
+/** The fields the record has a value for, as far as the form can use it. */
+function fieldsIn(definition: FormDefinition, record: MasterData): FieldDefinition[] {
+  return [
+    ...definition.sections
+      .flatMap((section) => section.fields)
+      .filter((field) => masterDataKeysOf(field).some(({ key }) => Object.hasOwn(record, key))),
+    ...presettableFields(definition).filter((field) => Object.hasOwn(record, fieldKey(field.id))),
+  ];
+}
+
 /**
  * Labels of the roles that carry master data, in role order — whom a link prefills: the employer
  * in the Sofortmeldung, the Kanzlei in the SEPA-Mandat (2026-11-05: the texts said "Arbeitgeber").
  * With a `record` only the roles it has data for.
  */
 export function masterDataRoleLabels(definition: FormDefinition, record?: MasterData): string[] {
-  const owners = new Set(
-    definition.sections
-      .flatMap((section) => section.fields)
-      .filter((field) =>
-        masterDataKeysOf(field).some(({ key }) => !record || Object.hasOwn(record, key)),
-      )
-      .map((field) => field.role),
-  );
+  const fields = record
+    ? fieldsIn(definition, record)
+    : definition.sections
+        .flatMap((section) => section.fields)
+        .filter((field) => masterDataKeysOf(field).length > 0);
+  const owners = new Set(fields.map((field) => field.role));
   return definition.roles.filter((role) => owners.has(role.id)).map((role) => role.label);
 }
 
@@ -72,15 +146,13 @@ export function masterDataRolesText(definition: FormDefinition, record?: MasterD
     : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1] ?? ''}`;
 }
 
-/** Whether the record has a value under a key one of the role's questions carries. */
+/** Whether the record has a value for one of the role's questions. */
 export function masterDataForRole(
   definition: FormDefinition,
   role: RoleId,
   record: MasterData,
 ): boolean {
-  return fieldsOfRole(definition, role).some((field) =>
-    masterDataKeysOf(field).some(({ key }) => Object.hasOwn(record, key)),
-  );
+  return fieldsIn(definition, record).some((field) => field.role === role);
 }
 
 export function masterDataKeysOf(field: FieldDefinition): MasterDataKey[] {
@@ -166,7 +238,8 @@ export function masterDataOf(definition: FormDefinition, role: RoleId, data: Par
 /**
  * Whether the questionnaire already holds master data that differ from the record's, in any part: then
  * the record may be another firm's. The form's own preselections say nothing about the firm, nor does
- * a value of the record the field refuses.
+ * a value of the record the field refuses, nor a single answer (`fieldKey`): 30 days of holiday instead
+ * of 28 is another person, not another firm.
  */
 export function holdsOtherMasterData(
   questionnaire: Questionnaire,
@@ -191,7 +264,8 @@ export function holdsOtherMasterData(
 /**
  * The master data of a questionnaire continued: those of the link it was begun with (`kept`) with
  * what the link opened now (`visit`) adds. Undefined where the two contradict each other, or the
- * questionnaire holds other values for what `visit` adds: then they may be another firm's.
+ * questionnaire holds other values for what `visit` adds: then they may be another firm's. Of two
+ * single answers (`fieldKey`) that differ the one of the link opened now holds.
  */
 export function joinedMasterData(
   kept: MasterData,
@@ -201,7 +275,7 @@ export function joinedMasterData(
 ): MasterData | undefined {
   const added: MasterData = {};
   for (const [key, value] of Object.entries(visit)) {
-    if (!Object.hasOwn(kept, key)) added[key] = value;
+    if (!Object.hasOwn(kept, key) || fieldOfKey(key) !== undefined) added[key] = value;
     else if (!same(value, kept[key] ?? null)) return undefined;
   }
   return holdsOtherMasterData(questionnaire, form, added) ? undefined : { ...kept, ...added };
@@ -209,7 +283,9 @@ export function joinedMasterData(
 
 /**
  * The link for next time: the loaded record with this part's master data on top — keys of other
- * forms stay, the current answers win, an unanswered field keeps the remembered value.
+ * forms stay, the current answers win, an unanswered field keeps the remembered value. The single
+ * answers (`fieldKey`) stay as they stood in the link: what this questionnaire says there, e.g. one
+ * person's wage, never gets into it.
  */
 export function mergedMasterData(
   remembered: MasterData | undefined,
@@ -277,7 +353,8 @@ const same = (a: FieldValue, b: FieldValue) => JSON.stringify(a) === JSON.string
  * every answer with the `fills` it returned. Only an empty field or one holding a preselection
  * (the form's or the link's own, Part.preset) is filled — never a value a person gave or changed;
  * a link value a person emptied stays empty while the questionnaire is open. The filled value is
- * marked as the link's. Keys of other forms are ignored.
+ * marked as the link's. Keys of other forms are ignored; single answers (`fieldKey`) must be those of
+ * a link for this very form (`linkDataFor`).
  */
 export function applyMasterData(
   questionnaire: Questionnaire,
@@ -295,14 +372,22 @@ export function applyMasterData(
   const cleared: FieldId[] = [];
   const kept: FieldId[] = [];
   const skipped: MasterDataSkip[] = [];
+  const presettable = new Set(presettableFields(definition).map((field) => field.id));
   for (const field of fieldsOfRole(definition, role)) {
-    if (field.masterData === undefined && field.masterDataCases === undefined) continue;
     const part = currentPart(q, role);
+    const single: MasterDataKey | undefined = presettable.has(field.id)
+      ? { key: fieldKey(field.id), label: field.label }
+      : undefined;
+    // Any question may be named by a link: only those it did name are looked at.
+    const named = single
+      ? Object.hasOwn(stored, single.key) || presetOf(part, field.id) === 'link'
+      : masterDataKeysOf(field).length > 0;
+    if (!named) continue;
     const data = part?.data ?? {};
     if (visibility(definition, role, data).get(field.id) !== true) continue;
     const mark = presetOf(part, field.id);
     const present = data[field.id];
-    const choice = masterDataKeyFor(field, visibleValues(definition, role, data));
+    const choice = single ?? masterDataKeyFor(field, visibleValues(definition, role, data));
     const target = choice !== undefined && Object.hasOwn(stored, choice.key) ? choice : undefined;
     const fill = fills[field.id];
     // Empty is no answer: a field never answered, left empty or signed empty in an earlier version

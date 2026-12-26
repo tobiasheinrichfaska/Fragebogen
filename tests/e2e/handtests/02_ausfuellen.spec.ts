@@ -167,6 +167,8 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
+  // Since 1.3.0 the app asks first whether there is a number yet (preselected „Ja“).
+  await tap(app, 'Weiter');
   expect(await type(app, '1234 5671')).toBe(
     branch?.question ?? 'Wie lautet der Familienname der beschäftigten Person?',
   );
@@ -519,6 +521,7 @@ test('MT-15: an interim file names no person and opens again at the first open q
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
+  await tap(app, 'Weiter');
   await tap(app, 'Vorerst überspringen');
   const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
   if ((await heading(app)) === branch?.question) {

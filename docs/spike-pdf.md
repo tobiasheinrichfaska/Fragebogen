@@ -24,8 +24,8 @@ endgültige Umsetzung mit Tests folgt in Schritt 8. Hier stehen die Entscheidung
    („Fake Worker“ über `globalThis.pdfjsWorker`). Chromium verweigert dort Worker aus `blob:`-URLs:
    „Refused to cross-origin redirects of the top-level worker script“. pdf.js wartet sonst endlos.
    Derselbe Weg gilt auch für die gehostete Fassung; so gibt es nur einen Codepfad.
-3. **Schriften:** **Noto Sans** (Regular, SemiBold) und **Noto Sans Mono**, verkleinert auf etwa 23 kB
-   je Datei, siehe [`assets/fonts/README.md`](../assets/fonts/README.md). Source Sans/Code Pro sind
+3. **Schriften:** **Noto Sans** (Regular, SemiBold) und **Noto Sans Mono**, verkleinert (damals etwa
+   23 kB je Datei; heutiger Umfang und Zeichen: [`assets/fonts/README.md`](../assets/fonts/README.md)). Source Sans/Code Pro sind
    verworfen, weil sie den Reserved Font Name „Source“ tragen.
 4. **Ohne Ligaturen und Kerning** (beim Verkleinern entfernt): Jede Glyphe entspricht genau einem
    Zeichen.

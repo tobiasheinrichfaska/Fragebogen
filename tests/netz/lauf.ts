@@ -75,6 +75,7 @@ export const ACTIONS = {
   skip: 5,
   clear: 5,
   missing: 3,
+  catchUp: 3,
   summary: 5,
   edit: 9,
   settle: 4,
@@ -131,6 +132,7 @@ export type Event =
   | 'resumed'
   | 'hint while filling'
   | 'filled by the link'
+  | 'preselection stopped at'
   | 'joined';
 
 const START = Date.parse('2026-11-13T10:00:00.000Z');
@@ -150,6 +152,9 @@ export interface File {
   /** The confirmed notices of the open drafts when it was saved. */
   confirmed: ReadonlyMap<string, ReadonlySet<string>>;
   answers: ReadonlyMap<string, ReadonlySet<string>>;
+  /** The steps that had been on the screen, and the roles whose person went past some on purpose. */
+  seen?: ReadonlyMap<string, ReadonlySet<string>>;
+  jumped?: ReadonlySet<string>;
   carries?: Carried | undefined;
   /** Saved by the Kanzlei from the files of `carries`, so it holds nothing they did not have. */
   result?: boolean;
@@ -211,8 +216,15 @@ export class Walk {
   private shown: Set<string> | undefined;
   /** Per role the steps of the open draft that stood on the screen. */
   private readonly seen = new Map<string, Set<string>>();
-  /** Roles whose person went past questions on purpose: to the summary or the next missing one. */
+  /** Per role those of them the person went on from, so a button may pass over them. */
+  private readonly left = new Map<string, Set<string>>();
+  /**
+   * Roles whose person went past questions on purpose, to the summary or the next missing one: a file
+   * of the draft does not say so.
+   */
   private readonly jumped = new Set<string>();
+  /** Roles whose draft came with a file and was not opened yet: the app has to guess what was seen. */
+  private readonly fromElsewhere = new Set<string>();
   /** Roles whose draft took answers over; a file of it does not say which questions nobody has seen. */
   private readonly takenInto = new Set<string>();
   /** While changing an answer from the summary: the steps there were before, and those shown since. */
@@ -336,6 +348,9 @@ export class Walk {
         const mark = draftNow.preset?.[id];
         // The other file's answer, also one that only makes a preselection an answer.
         const taken = change.takenOver === true && is !== 'null' && mark === undefined;
+        // Another preselection than the one that stood on the screen.
+        if (was !== is)
+          for (const steps of [this.seen, this.left]) Walk.of(steps, role).delete(`question:${id}`);
         if (was === is) {
           if (taken) answers.add(id);
           if (answers.has(id) && mark !== undefined)
@@ -496,7 +511,8 @@ export class Walk {
     const read = book.reader(this.def, role, this.data());
     for (const field of book.fieldsOf(this.def, role)) {
       if (!shown.has(field.id) || this.isFixed(field)) continue;
-      const key = book.linkKey(field, read);
+      const single = book.singleKey(this.def, field);
+      const key = single === undefined ? book.linkKey(field, read) : { key: single };
       if (key === undefined || !Object.hasOwn(record, key.key)) continue;
       const value = this.data()[field.id] ?? null;
       const answered = Walk.of(this.answers, role).has(field.id);
@@ -511,6 +527,11 @@ export class Walk {
           this.fail('Stammdaten eines anderen Falls', field.id, `${what}: ${canon(value)}`);
         continue;
       }
+      // A date on the wrong side of another one is refused, and the app says so.
+      const ordered = [...this.fields.values()].some((f) =>
+        [f.notBefore, f.notAfter].some((other) => other && [f.id, other].includes(field.id)),
+      );
+      if (value === null && ordered && this.refusedFirm.has(field.label)) continue;
       if (canon(wanted) !== canon(value) || draft?.preset?.[field.id] !== 'link')
         this.fail(
           'Stammdaten fehlen',
@@ -703,9 +724,15 @@ export class Walk {
 
   /** „Weiter“ on the step at hand, answering it first where it asks. */
   private weiter(d: Dice) {
+    if (!this.answerStep(d)) return;
+    this.move(device.nextStep(this.session), 'Weiter');
+    this.arrived();
+  }
+
+  /** Answers or confirms what the step at hand asks; false where it leads no further. */
+  private answerStep(d: Dice): boolean {
     const step = this.step();
-    if (!step) return;
-    if (step.kind === 'summary') return;
+    if (!step || step.kind === 'summary') return false;
     if (step.kind === 'notice') {
       this.confirm(step.infoBlockId, true);
     } else {
@@ -718,16 +745,33 @@ export class Walk {
         this.enterAnswer(field, entry, `Seite ${step.page} von „${field.label}“`);
         this.say(`Seite ${step.page} von „${field.label}“ = ${canon(entry.raw)}`);
         // „Weiter“ stays locked while the page's required cells are empty.
-        if (book.missingIds(this.def, this.role, this.data()).includes(field.id)) return;
+        if (book.missingIds(this.def, this.role, this.data()).includes(field.id)) return false;
       } else if (!locked && (step.state === 'answered' || d.chance(25))) {
         this.keep(field, untouched(asked));
-        if (book.missingIds(this.def, this.role, this.data()).includes(field.id)) return;
+        if (book.missingIds(this.def, this.role, this.data()).includes(field.id)) return false;
       } else if (!this.fill(field, d)) {
-        return this.skip(field);
+        this.skip(field);
+        return false;
       }
     }
-    this.move(device.nextStep(this.session), 'Weiter');
-    this.arrived();
+    return true;
+  }
+
+  /** On with „Zur nächsten fehlenden Angabe“ wherever it is offered, often from an early summary. */
+  private catchUp(d: Dice) {
+    if (this.session.role === undefined) this.enterSome(d);
+    if (this.session.role === undefined) return;
+    if (d.chance(70)) {
+      if (this.session.stepKey !== 'summary') this.toSummary();
+      const first = d.one(device.stepsFor(this.session).filter((step) => step.kind === 'question'));
+      if (first?.kind !== 'question') return;
+      this.move(device.editFromSummary(this.session, first.fieldId), 'beantworten');
+    }
+    for (let left = 25; left > 0 && this.answerStep(d); left--) {
+      if (device.nextChoice(this.session).skip) this.toMissing();
+      else this.move(device.nextStep(this.session), 'Weiter');
+      if (this.session.stepKey === 'summary') return this.arrived();
+    }
   }
 
   /** „Weiter“ on a question nobody touched: the answer stays what it was. */
@@ -753,6 +797,8 @@ export class Walk {
   }
 
   private move(next: Session, what: string) {
+    // Turned back from, a preselected question is not passed yet.
+    if (what !== 'Zurück') Walk.of(this.left, this.role).add(this.session.stepKey ?? '');
     this.take(next, what);
     this.say(`→ ${next.stepKey ?? ''} (${what})`);
   }
@@ -774,8 +820,12 @@ export class Walk {
         passed.key,
         `${passed.key} fehlt in der Zusammenfassung, wurde aber nie gezeigt`,
       );
+    if (this.shown) this.nothingPassed('Weiter', device.stepsFor(this.session), this.role);
     const { change } = this;
-    const opened = open.find(
+    const unseen = device
+      .stepsFor(this.session)
+      .filter((step) => this.neverSeen(step, this.role, Walk.of(this.left, this.role)));
+    const opened = [...open, ...unseen].find(
       (step) =>
         step.kind === 'question' &&
         change !== undefined &&
@@ -950,6 +1000,8 @@ export class Walk {
       }
       case 'sign':
         return atSummary ? this.sign(d) : undefined;
+      case 'catchUp':
+        return this.catchUp(d);
       case 'settle':
       case 'edit':
         // A change begins with „Unterschrift zurücknehmen“ or a new version where all is signed.
@@ -1088,15 +1140,34 @@ export class Walk {
   private toMissing() {
     const choice = device.nextChoice(this.session);
     if (!choice.skip) return;
-    this.jumped.add(this.role);
-    this.shown = undefined;
+    if (choice.skip.key === choice.next?.key)
+      this.fail('Knopf wie „Weiter“', choice.skip.key, 'beide führen zur selben Frage');
+    const { role } = this;
     const from = this.session.stepKey;
+    const steps = device.stepsFor(this.session);
+    const seen = new Set(Walk.of(this.left, role));
+    const fromSummary = this.session.editing !== undefined;
+    this.jumped.add(role);
+    this.shown = undefined;
     this.move(device.skipToMissing(this.session), 'Zur nächsten fehlenden Angabe');
     const step = this.step();
     if (step?.key !== choice.skip.key)
       this.fail('Knopf führt woandershin', choice.skip.key, `versprochen ${choice.skip.key}`);
-    if (step?.kind === 'question' && step.state === 'answered')
+    if (step?.kind === 'question' && step.state === 'answered' && !this.neverSeen(step, role, seen))
       this.fail('fehlende Angabe nicht fehlend', step.key, `von ${from ?? ''} nach ${step.key}`);
+    if (step?.kind === 'question' && step.state === 'answered')
+      this.count('preselection stopped at');
+    // Everything between here and there, and from the summary also what lies before.
+    const at = steps.findIndex((x) => x.key === from);
+    const to = steps.findIndex((x) => x.key === step?.key);
+    const between =
+      to > at
+        ? [
+            ...steps.slice(at + 1, to),
+            ...(fromSummary && step?.kind === 'summary' ? steps.slice(0, at) : []),
+          ]
+        : [...steps.slice(at + 1), ...steps.slice(0, to)];
+    this.nothingPassed('Zur nächsten fehlenden Angabe', between, role, seen);
     if (step?.kind === 'summary') this.change = undefined;
   }
 
@@ -1220,31 +1291,56 @@ export class Walk {
     return done;
   }
 
-  /** „Weitermachen“ goes on behind no preselected question that nobody has seen. */
-  private nothingPassedOver(role: string) {
-    if (this.jumped.has(role)) return;
-    const steps = device.stepsFor(this.session);
-    const at = steps.findIndex((step) => step.key === this.session.stepKey);
-    const preset = book.draftOf(this.q, role)?.preset ?? {};
-    const passed = steps
-      .slice(0, at)
-      .find(
-        (step) =>
-          step.kind === 'question' &&
-          preset[step.fieldId] === 'initial' &&
-          !Walk.of(this.seen, role).has(step.key),
-      );
+  /** A preselected question that never stood on the screen as it is now. */
+  private neverSeen(step: InterviewStep, role: string, seen: ReadonlySet<string>): boolean {
+    if (step.kind !== 'question' || step.page !== undefined || seen.has(step.key)) return false;
+    return book.draftOf(this.q, role)?.preset?.[step.fieldId] !== undefined;
+  }
+
+  /** What a button passes over was given or stood on the screen (Tobias 2026-12-26). */
+  private nothingPassed(
+    what: string,
+    over: readonly InterviewStep[],
+    role: string,
+    seen: ReadonlySet<string> = Walk.of(this.left, role),
+  ) {
+    const passed = over.find((step) => this.neverSeen(step, role, seen));
     if (passed)
       this.fail(
         'Vorbelegung nie gezeigt',
         passed.key,
-        `${role} geht weiter auf ${this.session.stepKey ?? ''}, ${passed.key} sah noch niemand`,
+        `${role}, „${what}“ auf ${this.session.stepKey ?? ''}: ${passed.key} sah noch niemand`,
       );
+  }
+
+  /**
+   * „Weitermachen“ goes on behind no preselected question that nobody has seen. Of a draft from a file
+   * the app takes what stands before that place for seen; where the person had only gone on with
+   * „Weiter“, that must be true of the form's own preselections.
+   */
+  private nothingPassedOver(role: string) {
+    const steps = device.stepsFor(this.session);
+    const at = steps.findIndex((step) => step.key === this.session.stepKey);
+    const before = steps.slice(0, Math.max(at, 0));
+    if (!this.fromElsewhere.delete(role)) {
+      // The summary itself lists every preselected answer as one.
+      if (this.session.stepKey !== 'summary') this.nothingPassed('Weitermachen', before, role);
+      return;
+    }
+    const preset = book.draftOf(this.q, role)?.preset ?? {};
+    const own = before.filter((x) => x.kind === 'question' && preset[x.fieldId] === 'initial');
+    if (!this.jumped.has(role))
+      this.nothingPassed('Weitermachen', own, role, Walk.of(this.seen, role));
+    this.left.set(role, new Set(before.map((step) => step.key)));
+    this.jumped.delete(role);
+    this.takenInto.delete(role);
   }
 
   private fresh(role: string) {
     this.seen.set(role, new Set());
+    this.left.set(role, new Set());
     this.jumped.delete(role);
+    this.fromElsewhere.delete(role);
     this.takenInto.delete(role);
     this.answers.set(role, new Set());
     this.emptiedBefore.set(role, new Set(this.emptied.get(role)));
@@ -1299,6 +1395,11 @@ export class Walk {
         );
       Walk.of(this.answers, role).delete(id);
     }
+    // What was signed stood above the signature; whatever else is preselected now nobody has seen.
+    const kept = Object.entries(signed).filter(([id, value]) => canon(now[id]) === canon(value));
+    for (const steps of [this.seen, this.left])
+      steps.set(role, new Set(kept.map(([id]) => `question:${id}`)));
+    [this.jumped, this.takenInto, this.fromElsewhere].forEach((roles) => roles.delete(role));
     return this.continueRole(result, role, kind);
   }
 
@@ -1342,7 +1443,8 @@ export class Walk {
     const before = book.draftOf(next.questionnaire, role);
     const shown = book.visibleIds(this.def, role, this.data());
     for (const field of book.fieldsOf(this.def, role)) {
-      const { id, masterData: key } = field;
+      const { id } = field;
+      const key = field.masterData ?? book.singleKey(this.def, field);
       const value = before?.data[id] ?? null;
       if (key === undefined || Object.hasOwn(data, key) || before?.preset?.[id] !== 'link')
         continue;
@@ -1642,6 +1744,8 @@ export class Walk {
       at: this.now,
       confirmed: open(this.confirmed),
       answers: open(this.answers),
+      seen: open(this.seen),
+      jumped: new Set([...this.jumped, ...this.takenInto]),
       carries: this.carries,
     };
     this.files.push(file);
@@ -1667,7 +1771,11 @@ export class Walk {
       this.fail('Speichern und Öffnen verändert', what, `${what}: der Fragebogen ist ein anderer`);
   }
 
-  private opened(next: Session, file: Pick<File, 'confirmed' | 'answers'>, what: string) {
+  private opened(
+    next: Session,
+    file: Pick<File, 'confirmed' | 'answers' | 'seen' | 'jumped'>,
+    what: string,
+  ) {
     this.shown = undefined;
     this.change = undefined;
     this.session = next;
@@ -1680,6 +1788,14 @@ export class Walk {
         this.fail('Bestätigung verändert', role, `${what}: ${kept}`);
     }
     this.takenInto.forEach((role) => this.jumped.add(role));
+    file.seen?.forEach((steps, role) => this.seen.set(role, new Set(steps)));
+    if (file.jumped) {
+      this.jumped.clear();
+      file.jumped.forEach((role) => this.jumped.add(role));
+    }
+    for (const { id } of this.def.roles)
+      if (book.draftOf(next.questionnaire, id)) this.fromElsewhere.add(id);
+      else this.fromElsewhere.delete(id);
     this.emptied = new Map();
     this.emptiedBefore.clear();
     this.broughtIn = true;
@@ -1824,11 +1940,17 @@ export class Walk {
   /** A bookmark link as the link screen makes it, read back from the address. */
   private newLink(d: Dice): MasterData | undefined {
     const data: MasterData = {};
+    const excluding = JSON.stringify(this.def.exclusions ?? []);
     for (const field of this.fields.values()) {
       const cases = field.masterDataCases?.map((c) => ({ key: c.key, options: c.options }));
-      const keys = field.masterData === undefined ? (cases ?? []) : [{ key: field.masterData }];
+      const single = book.singleKey(this.def, field);
+      const own = field.masterData ?? single;
+      const keys = own === undefined ? (cases ?? []) : [{ key: own }];
       for (const key of keys) {
-        if (d.chance(25)) continue;
+        // Any other question seldom: a link names a few of them, not the whole form, and nobody makes
+        // one for a case the form is not made for.
+        if (d.chance(single === undefined ? 25 : excluding.includes(`"${field.id}"`) ? 100 : 88))
+          continue;
         const asked: Asked = { definition: this.def, field, data: {}, today: this.today() };
         const allowed = 'options' in key ? key.options : undefined;
         for (const entry of goodEntries(asked, d)) {

@@ -1,10 +1,10 @@
 // How long is the „Zwischenstand als Link“ of a realistically filled open draft (2026-12-02)?
-// The link holds 2,000 characters at most (TRANSFER_LINK_MAX_LENGTH). Each role of the published
+// Until 2026-12-26 a link held 2,000 characters at most, too few for the employer's part of the
+// Personalfragebogen; now every part fits (TRANSFER_LINK_MAX_LENGTH). Each role of the published
 // Personalfragebogen 1.2.0 and Sofortmeldung 1.1.0 is walked with „Weiter“ and invented answers
 // (tests/support/sampleAnswers.ts), the roles before it sealed, and the role itself left as an
-// open draft; the draft goes through `transferOffer`. Pinned is which
-// drafts fit a link and which are pointed to „Zwischenstand speichern“; the measured lengths are
-// only printed.
+// open draft; the draft goes through `transferOffer`. Pinned is that
+// each fits and stays a small part of the limit; the measured lengths are printed.
 import { join } from 'node:path';
 import { fieldsById } from '../../src/logic/form';
 import { currentPart } from '../../src/logic/questionnaire';
@@ -119,14 +119,12 @@ describe('the length of a Zwischenstand als Link', () => {
     expect(rows['arbeitgeber']?.length ?? 0).toBeGreaterThan(rows['person']?.length ?? Infinity);
   });
 
-  it('Personalfragebogen 1.2.0: the person part fits, the employer part is too long for a link', () => {
+  it('Personalfragebogen 1.2.0: both parts fit the link', () => {
     const rows = byRole(measure('personalfragebogen', '1.2.0'));
     console.info('Personalfragebogen 1.2.0', JSON.stringify(rows));
-    expect(rows['person']?.kind).toBe('link');
-    expect(rows['person']?.interim).toBe(true);
-    expect(rows['person']?.length ?? Infinity).toBeLessThanOrEqual(TRANSFER_LINK_MAX_LENGTH);
-    // Pointed to „Zwischenstand speichern“ (TRANSFER_LINK_INTERIM_TOO_LONG) instead of a link.
-    expect(rows['arbeitgeber']).toMatchObject({ kind: 'tooLong', interim: true });
-    expect(rows['arbeitgeber']?.length ?? 0).toBeGreaterThan(TRANSFER_LINK_MAX_LENGTH);
+    for (const role of ['person', 'arbeitgeber']) {
+      expect(rows[role], role).toMatchObject({ kind: 'link', interim: true });
+      expect(rows[role]?.length ?? Infinity, role).toBeLessThan(TRANSFER_LINK_MAX_LENGTH / 10);
+    }
   });
 });

@@ -61,6 +61,7 @@ import {
 import { Banner, Card, type BannerMessage } from './common';
 import { DoneScreen } from './DoneScreen';
 import { focusHeading, focusIsLost, showAboveButtons, useReplacedFocus } from './focus';
+import { FlowSteps } from './FlowGuide';
 import { InterviewScreen } from './InterviewScreen';
 import { KanzleiScreen } from './KanzleiScreen';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
@@ -83,10 +84,13 @@ import { ResumeOffer } from './ResumeOffer';
 import {
   holdsOtherMasterData,
   joinedMasterData,
+  linkDataFor,
   masterDataForRole,
   masterDataRolesText,
+  unusableFieldKeys,
+  type MasterData,
 } from '../logic/masterData';
-import { parseTransferFragment, transferOffer } from '../logic/transferLink';
+import { lockedTransferLink, transferOffer } from '../logic/transferLink';
 import type { MadePdf } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
 import { usePasswordDialog } from './usePasswordDialog';
@@ -96,6 +100,8 @@ type Screen =
   | { kind: 'start' }
   | { kind: 'roles' }
   | { kind: 'interview' }
+  /** „So läuft es ab“ before the first question, when a link leads straight into a part. */
+  | { kind: 'intro' }
   | { kind: 'sign' }
   | { kind: 'done'; role: string }
   | { kind: 'kanzlei' }
@@ -195,10 +201,7 @@ function AccessPage({ notice, onConfirmed }: { notice: string; onConfirmed: () =
  * notice (audit 2026-12-24); all else goes on.
  */
 function LinkGate({ registry }: { registry: FormRegistry }) {
-  const [locked] = useState(() => {
-    const parsed = parseTransferFragment(location.hash);
-    return parsed?.ok && parsed.kind === 'locked' ? parsed.locked : undefined;
-  });
+  const [locked] = useState(() => lockedTransferLink(location.hash));
   const [unlocked, setUnlocked] = useState<string | undefined>();
   const [skipped, setSkipped] = useState(false);
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
@@ -229,6 +232,16 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
   return <div {...strayClicks}>{shown()}</div>;
 }
 
+/**
+ * Single answers of a link that this version of the form has no such question for: named, never dropped
+ * silently (2026-12-26). Another version of the form made the link, or somebody typed it.
+ */
+function unusableText({ definition }: RegisteredForm, record: MasterData): string | undefined {
+  const ids = unusableFieldKeys(definition, record);
+  if (ids.length === 0) return undefined;
+  return `Ihr Link belegt auch Fragen vor, die sich in dieser Fassung des Formulars nicht vorbelegen lassen: ${ids.join(', ')}. Bitte prüfen Sie den Link unter „Stammdaten-Link erstellen oder ändern“.`;
+}
+
 /** The banner a fresh start shows: start point, bookmark link that opened a form, or a link error. */
 function startBanner(
   start: PreparedStart | undefined,
@@ -255,10 +268,12 @@ function startBanner(
     roles === ''
       ? ''
       : ` Die Angaben aus dem Link werden eingetragen, sobald der Teil ${roles} geöffnet wird.`;
+  const unusable = linked && unusableText(linked, remembered.data ?? {});
   return linked
     ? {
-        tone: 'info',
+        tone: unusable === undefined ? 'info' : 'warning',
         text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen.${filled}`,
+        ...(unusable === undefined ? {} : { detail: [unusable] }),
       }
     : {
         tone: 'warning',
@@ -324,7 +339,7 @@ function Workspace({
   const [screen, setScreen] = useState<Screen>(
     start
       ? { kind: START_SCREENS[start.screen] }
-      : { kind: received?.entered ? 'interview' : received || linked ? 'roles' : 'start' },
+      : { kind: received?.entered ? 'intro' : received || linked ? 'roles' : 'start' },
   );
   // Likewise the screen: only the start page opens a file (audit 2026-12-24).
   const currentScreen = useRef(screen);
@@ -490,7 +505,10 @@ function Workspace({
   /** Fills the link's master data into the role just entered; later answers fill the rest. */
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
     // The data this questionnaire is filled from already, also those kept with one continued.
-    const data = next.masterData?.record ?? (remembered.ok ? remembered.data : undefined);
+    const { definition, definitionHash } = next.form;
+    const data =
+      next.masterData?.record ??
+      (remembered.ok ? linkDataFor(remembered, definition.id) : undefined);
     if (!data) return { session: next };
     const filled = fillMasterData(next, data);
     if (!filled.ok) return { session: next };
@@ -501,7 +519,7 @@ function Workspace({
       holdsOtherMasterData(next.questionnaire, next.form, data);
     if (foreign) {
       // Said also when there is nothing to fill right now: a question opened later stays empty as well.
-      if (!masterDataForRole(next.form.definition, next.role ?? '', data)) return { session: next };
+      if (!masterDataForRole(definition, next.role ?? '', data)) return { session: next };
       return {
         session: next,
         info: {
@@ -510,18 +528,22 @@ function Workspace({
         },
       };
     }
-    if (filled.applied.length === 0 && filled.skipped.length === 0) {
-      return { session: filled.session };
-    }
+    // Said once, and by the first message for the version the link opens (startBanner).
+    const unusable =
+      next.masterData === undefined && definitionHash !== linked?.definitionHash
+        ? unusableText(next.form, data)
+        : undefined;
+    const refused = [...filled.skipped, ...(unusable === undefined ? [] : [unusable])];
+    if (filled.applied.length === 0 && refused.length === 0) return { session: filled.session };
     return {
       session: filled.session,
       info: {
-        tone: filled.skipped.length > 0 ? 'warning' : 'info',
+        tone: refused.length > 0 ? 'warning' : 'info',
         text:
           filled.applied.length > 0
             ? 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'
             : 'Stammdaten aus Ihrem Lesezeichen konnten nicht übernommen werden.',
-        detail: filled.skipped,
+        detail: refused,
       },
     };
   };
@@ -817,8 +839,8 @@ function Workspace({
     // The link it was begun with, which the reload took away; one of this visit that contradicts it
     // goes first (withLink).
     const kept = resumeMasterData(offer);
-    const visit = (remembered.ok ? remembered.data : undefined) ?? {};
     const { questionnaire, form } = opened.session;
+    const visit = (remembered.ok && linkDataFor(remembered, form.definition.id)) || {};
     const record = kept && joinedMasterData(kept.record, visit, questionnaire, form);
     const masterData = kept && record ? { masterData: { ...kept, record } } : {};
     // Still saved nowhere else: kept in the browser until a PDF or an interim file exists.
@@ -964,6 +986,26 @@ function Workspace({
             transfer={transferOf(session)}
             onLinkCopied={delivered(session)}
           />
+        )}
+        {session && screen.kind === 'intro' && (
+          <Card title="So läuft es ab">
+            {roleLabel && (
+              <p>
+                Dieser Fragebogen ist für Sie vorbereitet. Sie füllen aus als:{' '}
+                <strong>{roleLabel}</strong>.
+              </p>
+            )}
+            <FlowSteps session={session} link={transferOf(session).kind === 'link'} />
+            <div className="nav">
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setScreen({ kind: 'interview' })}
+              >
+                Beginnen
+              </button>
+            </div>
+          </Card>
         )}
         {session && screen.kind === 'interview' && (
           <InterviewScreen

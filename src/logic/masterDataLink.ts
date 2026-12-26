@@ -1,25 +1,30 @@
 // Master data carried in a bookmark link (Tobias, 2026-10-29: option C, no browser storage). The
 // app address gets a fragment such as #stammdaten=1&betriebsnummer=12345671&firma=Beispiel+GmbH;
 // with formular=sofortmeldung it opens a new questionnaire of that form at once (Tobias
-// 2026-11-03) — the form id only, never a version, so the link keeps working with new versions.
+// 2026-11-03) — the form id only, never a version, so the link keeps working with new versions. Such a
+// link may also preselect single questions of that form: feld.agUrlaubstage=30 (Tobias 2026-12-26).
 // A fragment never reaches the server, but it stays in bookmarks and the browser history, which
 // is acceptable for the employer's own data only. Parsing is strict and all-or-nothing; the
 // result is still untrusted and goes through applyMasterData (setValue) like typed input.
-import { FORM_ID, ID } from './formDefinition';
-import type { MasterData } from './masterData';
+import { FORM_ID } from './formDefinition';
+import { fieldOfKey, LINK_KEY, type MasterData } from './masterData';
 import { MASTER_DATA_FORM_KEY } from './model';
 
 const MARKER = 'stammdaten';
 export const MASTER_DATA_LINK_VERSION = '1';
-/** Longest fragment accepted or produced (links far below any browser or messenger limit). */
-export const MASTER_DATA_LINK_MAX_LENGTH = 2000;
-export const MASTER_DATA_LINK_MAX_KEYS = 32;
+/**
+ * Longest fragment accepted or produced. Links of up to 64,000 characters arrived whole in the owner's
+ * tests of 2026-12-26; a bookmark needs far less, and every one is read at the start of the app.
+ */
+export const MASTER_DATA_LINK_MAX_LENGTH = 8000;
+export const MASTER_DATA_LINK_MAX_KEYS = 200;
 
 export type MasterDataLinkIssue =
   | 'tooLong'
   | 'unknownVersion'
   | 'tooManyKeys'
   | 'invalidKey'
+  | 'formMissing'
   | 'duplicateKey'
   | 'emptyValue'
   | 'unreadableValue';
@@ -30,6 +35,8 @@ export const MASTER_DATA_LINK_MESSAGES: Readonly<Record<MasterDataLinkIssue, str
     'Dieser Stammdaten-Link stammt aus einer anderen Version der App und kann nicht gelesen werden.',
   tooManyKeys: 'Der Link enthält zu viele Angaben für Stammdaten.',
   invalidKey: 'Der Link enthält eine unbekannte oder ungültige Angabe.',
+  formMissing:
+    'Der Link belegt einzelne Fragen vor, nennt aber kein Formular. Bitte einen neuen Link erzeugen.',
   duplicateKey: 'Der Link enthält eine Angabe doppelt.',
   emptyValue: 'Der Link enthält eine leere Angabe.',
   unreadableValue: 'Der Link ist beschädigt: Eine Angabe lässt sich nicht lesen.',
@@ -60,8 +67,12 @@ export function masterDataFragment(data: MasterData, form?: string): MasterDataL
     if (typeof value !== 'string') {
       throw new RangeError(`Master datum "${key}" is not a text value`);
     }
-    if (!ID.test(key) || key === MASTER_DATA_FORM_KEY) {
+    if (!LINK_KEY.test(key) || key === MASTER_DATA_FORM_KEY) {
       return { ok: false, issue: 'invalidKey', detail: [key] };
+    }
+    // The same field id may ask something else in another form.
+    if (fieldOfKey(key) !== undefined && form === undefined) {
+      return { ok: false, issue: 'formMissing', detail: [key] };
     }
     if (value === '') return { ok: false, issue: 'emptyValue', detail: [key] };
     params.append(key, value);
@@ -122,7 +133,10 @@ export function parseMasterDataFragment(hash: string): ParsedMasterDataLink {
     return { ok: false, issue: 'tooManyKeys', detail: [String(keys.length)] };
   }
   for (const key of keys) {
-    if (!ID.test(key)) return { ok: false, issue: 'invalidKey', detail: [key] };
+    if (!LINK_KEY.test(key)) return { ok: false, issue: 'invalidKey', detail: [key] };
+    if (fieldOfKey(key) !== undefined && form === undefined) {
+      return { ok: false, issue: 'formMissing', detail: [key] };
+    }
     const values = params.getAll(key);
     if (values.length > 1) return { ok: false, issue: 'duplicateKey', detail: [key] };
     const value = values[0] ?? '';

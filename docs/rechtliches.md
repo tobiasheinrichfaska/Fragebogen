@@ -385,8 +385,9 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
 
 ## 10. Prüfungen der Eingaben (Feldgrenzen, 03.11.2026)
 
-Grundsatz (Tobias 03.11.2026): **Unmögliches wird abgelehnt, Ungewöhnliches nur angemerkt.** Längen
-begrenzt schon das Eingabefeld; die Prüfung lehnt Längeres zusätzlich ab.
+Grundsatz (Tobias 03.11.2026): **Unmögliches wird abgelehnt, Ungewöhnliches nur angemerkt.** Ein zu
+langer Text bleibt im Eingabefeld stehen und wird sofort gemeldet; die Prüfung lehnt ihn ab.
+Abgeschnitten wird nichts.
 
 - **Längen** nach den Datenbausteinen der DEÜV (DSME, Datenbausteine DBNA, DBGB, DBAN, gültig ab
   01.01.2026): Familien-, Vor- und Geburtsname 30, Titel 20, Geburts- und Wohnort 34, Straße 33,
@@ -823,6 +824,12 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
     Wochenstunden (§ 8 Abs. 1a SGB IV) → Prüfhinweis `minijobAnspruchUeberGrenze`; Ausnahmen in § 22 MiLoG.
     Dasselbe gilt für das regelmäßige Entgelt im Übergangsbereich (TK, Firmenkunden, häufige Fragen zu Midijobs; das
     Rundschreiben selbst wurde dazu nicht gelesen) → Prüfhinweis `entgeltAnspruchUeberUebergangsbereich`.
+  - Verdienst unter dem Mindestlohn (§ 1 MiLoG) außerhalb dieser beiden Grenzen → seit 1.5.0 Prüfhinweis
+    `mindestlohnUnterschritten` mit dem Mindestlohn des Jahres, in dem die Beschäftigung beginnt; nicht bei Ausbildung,
+    vorgeschriebenem Praktikum, Orientierungs- oder studienbegleitendem Praktikum bis drei Monate und
+    Freiwilligendienst (§ 22 MiLoG).
+  - Befreiung im Minijob, der sich nur ändert: Sie gilt bis zum Ende dieser Beschäftigung weiter, ein neuer Antrag ist
+    nicht nötig (§ 6 Abs. 1b SGB VI; B 2.2.4.1) → Hilfetexte und Prüfhinweis `befreiungGiltWeiter` in 1.5.0.
   - Statuskennzeichen: nur Ehegatte, Lebenspartner, Abkömmling und geschäftsführender GmbH-Gesellschafter (§ 28a Abs. 3
     S. 2 Nr. 1 Buchst. d, e SGB IV) → andere Verwandte sind „Nein“.
   - Unvollständige Geburtsdaten von Ausländern und Staatenlosen: fehlende Angaben mit Nullen melden, ohne Monat auch

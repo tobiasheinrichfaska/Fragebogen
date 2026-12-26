@@ -37,6 +37,19 @@ it('cites the Drittschuldnererklärung and the Pfändungsschutz correctly', () =
   expect(fieldOf('agPfaendungNeu')?.purpose).not.toContain('850i');
 });
 
+// Audit 2026-12-26: „nach sechs Monaten“ stood for both. The six months of § 173 Abs. 1 Nr. 1 SGB IX concern
+// the Integrationsamt only; without the Schwerbehindertenvertretung a dismissal is void from the first day
+// on (§ 178 Abs. 2 Satz 3 SGB IX; BAG 29.01.2026, 2 AZR 128/25).
+it('names the Schwerbehindertenvertretung before every dismissal, the Integrationsamt after six months', () => {
+  const text = form.definition.infoBlocks.find((b) => b.id === 'hinweisBesondererSchutz')?.text;
+  expect(text).toContain(
+    'ist diese vorher zu beteiligen, auch in den ersten sechs Monaten; sonst ist die Kündigung unwirksam (§ 178 Abs. 2 SGB IX)',
+  );
+  expect(text).toContain(
+    'Nach sechs Monaten Beschäftigung braucht die Kündigung außerdem vorher die Zustimmung des Integrationsamts (§§ 168, 173 SGB IX)',
+  );
+});
+
 it('bounds the end date to 2000 until 2036', () => {
   expect(fieldOf('agEndeArbeitsverhaeltnis')).toMatchObject({
     minDate: '2000-01-01',

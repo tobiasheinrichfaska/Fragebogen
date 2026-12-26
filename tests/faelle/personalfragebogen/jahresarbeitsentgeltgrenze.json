@@ -88,13 +88,13 @@
         "agBav": "keine"
       }
     },
-    "Erhöhung auf 7.000 €": {
+    "Erhöhung auf 7.100 €": {
       "rolle": "arbeitgeber",
       "antworten": {
         "agAnlass": "aenderung",
         "agBeschaeftigungsbeginn": "2026-07-01",
         "agEntgeltArt": "monatsentgelt",
-        "agMonatsentgelt": "7000.00",
+        "agMonatsentgelt": "7100.00",
         "agUeberJaeg": true,
         "agBeschaeftigungsart": "svpflichtig",
         "agBefristet": false,
@@ -114,13 +114,13 @@
         "befund": "2026-12-24",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agFirmenzahler": "nichtFreiwillig"
           }
@@ -167,13 +167,13 @@
         "befund": "2026-12-24",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €"
+          "wie": "Erhöhung auf 7.100 €"
         }
       },
       "erwartet": {
@@ -220,7 +220,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Firmenzahler). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
       "fassungen": {
         "ab": "1.3.0"
       },
@@ -229,7 +229,7 @@
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agFirmenzahler": "firmenzahler"
           }
@@ -256,7 +256,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (Zahlungsweg unbekannt). Wird die Grenze erst durch eine Änderung überschritten, bleibt die Person bis zum Jahresende krankenversicherungspflichtig (KV 1, prüfen); bei einer Neueinstellung oder schon freiwilliger Versicherung nicht.",
       "fassungen": {
         "ab": "1.3.0"
       },
@@ -265,7 +265,7 @@
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agAnlass": "neueinstellung"
           }
@@ -1109,13 +1109,13 @@
         "befund": "2026-12-24",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle ab 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Überschreitet erst eine Änderung die Jahresarbeitsentgeltgrenze, nennt ein Hinweis das Ende des Kalenderjahres; bei schon freiwillig Versicherten und bei einer Neueinstellung nicht.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agAnlass": "neueinstellung"
           },
@@ -1128,18 +1128,18 @@
     },
     {
       "id": "PF-JG-21",
-      "titel": "Änderung auf 7.000 € im Monat",
+      "titel": "Änderung auf 7.100 € im Monat",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 4.2"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Nach einer Änderung endet die KV-Pflicht erst mit dem Jahr, außer nach einer Werkstudententätigkeit; Vorschlag und Hinweis nennen das.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze. Nach einer Änderung endet die KV-Pflicht erst mit dem Jahr, außer nach einer Werkstudententätigkeit; Vorschlag und Hinweis nennen das.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "ohne": ["agFirmenzahler"]
         }
       },
@@ -1207,12 +1207,12 @@
     },
     {
       "id": "PF-JG-23",
-      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, hier Änderung auf 7.000 €",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 7.500 €, hier Änderung auf 7.100 €",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 7.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin",
@@ -1230,7 +1230,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agUeberJaeg": false
           },
@@ -1367,12 +1367,12 @@
     },
     {
       "id": "PF-JG-27",
-      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 1.500 €, hier Änderung auf 7.000 €",
+      "titel": "Mehrere Beschäftigungen: andere Beschäftigung mit 1.500 €, hier Änderung auf 7.100 €",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4 SGB V; Grundsätzliche Hinweise des GKV-Spitzenverbandes vom 04.12.2026, Nr. 6.1"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 1.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.000 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: versicherungspflichtige Beschäftigung mit 1.500 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle geändert zum 01.07.2026, 7.100 € im Monat, 18 Wochenstunden. Überschreitet schon die andere Beschäftigung allein die Grenze, ist die Person sofort frei (KV 9); erst zusammen oder nur durch die Änderung hier bleibt es bis zum Jahresende bei KV 1.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin",
@@ -1390,7 +1390,7 @@
           }
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agUeberJaeg": false
           },
@@ -1408,18 +1408,18 @@
     },
     {
       "id": "PF-JG-28",
-      "titel": "Gehaltserhöhung auf 7.000 €, seit 2020 im Betrieb",
+      "titel": "Gehaltserhöhung auf 7.100 €, seit 2020 im Betrieb",
       "herkunft": {
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 4 SGB V"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.03.2026, hier tätig seit 01.01.2020, 7.000 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Eine Gehaltserhöhung über die Jahresarbeitsentgeltgrenze beendet die KV-Pflicht erst mit dem Jahr (KV 1, prüfen).",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Versicherungspflichtig vorgesehene Stelle geändert zum 01.03.2026, hier tätig seit 01.01.2020, 7.100 € im Monat, 18 Wochenstunden. Laut Arbeitgeber über der Jahresarbeitsentgeltgrenze (nicht freiwillig versichert). Eine Gehaltserhöhung über die Jahresarbeitsentgeltgrenze beendet die KV-Pflicht erst mit dem Jahr (KV 1, prüfen).",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin"
         },
         "arbeitgeber": {
-          "wie": "Erhöhung auf 7.000 €",
+          "wie": "Erhöhung auf 7.100 €",
           "antworten": {
             "agBeschaeftigungsbeginn": "2026-03-01",
             "agErsteintritt": "2020-01-01",

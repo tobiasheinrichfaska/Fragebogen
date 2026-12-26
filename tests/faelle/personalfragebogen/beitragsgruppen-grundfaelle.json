@@ -548,6 +548,7 @@
         "person": {
           "wie": "gesetzlich Versicherte",
           "antworten": {
+            "geburtsdatum": "2008-05-17",
             "status": "schueler",
             "schulart": "allgemein"
           }
@@ -769,12 +770,12 @@
     },
     {
       "id": "PF-BGR-23",
-      "titel": "1.500 € und 300 € in einer weiteren Stelle",
+      "titel": "1.200 € und 700 € in einer weiteren Stelle",
       "herkunft": {
         "befund": "2026-10-30",
         "grundlage": "§ 20 Abs. 2 SGB IV"
       },
-      "sachverhalt": "Zusammen 1.800 €: im Übergangsbereich, „prüfen“.",
+      "sachverhalt": "Zusammen 1.900 €: im Übergangsbereich, „prüfen“.",
       "antworten": {
         "person": {
           "wie": "gesetzlich Versicherte",
@@ -786,7 +787,7 @@
                 "jobArbeitgeber": "Muster GmbH",
                 "jobArt": "svpflichtig",
                 "jobSeit": "2025-01-01",
-                "jobEntgeltMonat": "300.00",
+                "jobEntgeltMonat": "700.00",
                 "jobStundenWoche": "10.00",
                 "jobRvBefreit": "nein"
               }
@@ -796,7 +797,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle, 7.000 €",
           "antworten": {
-            "agMonatsentgelt": "1500.00"
+            "agMonatsentgelt": "1200.00"
           }
         }
       },

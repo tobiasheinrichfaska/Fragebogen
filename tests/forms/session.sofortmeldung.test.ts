@@ -337,7 +337,8 @@ describe('catching up from the summary (test report 2026-11-06, MT-13)', () => {
       versicherungsnummer: '65 170590 M 520',
       anschriftZusatz: 'Hinterhaus',
     });
-    s = goTo(s, 'summary');
+    // Seen on the way, the preselected questions are passed over (2026-12-26).
+    while (s.stepKey !== 'summary') s = nextStep(s);
     expect(summaryOf(s)).toMatchObject({
       missingRequired: ['strasse'],
       missingNotices: ['mitfuehrungspflicht'],

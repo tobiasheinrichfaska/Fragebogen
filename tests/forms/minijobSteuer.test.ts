@@ -248,6 +248,8 @@ describe('a later change at the employer becomes a check hint', () => {
     const hint = checkHints(q, form.definition).find((h) => h.id === 'fromRole:steuerart');
     expect(hint?.message).toContain('Arbeitgeber gibt „nach den Lohnsteuermerkmalen (ELStAM)“ an');
     expect(hint?.message).toContain('„pauschal 2 % (Minijob)“');
+    // The person's questions on the tax data depend on it, so the hint says so (audit 2026-12-26).
+    expect(hint?.message).toContain('Davon hängen Fragen an „Beschäftigte Person“ ab;');
   });
 
   it('stays silent for "Weiß ich nicht." and for the same answer', () => {

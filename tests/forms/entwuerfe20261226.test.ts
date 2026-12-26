@@ -1,4 +1,4 @@
-// The drafts Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0 (audit 2026-12-26) against
+// Personalfragebogen 1.5.0, Sofortmeldung 1.3.0 and SEPA-Mandat 1.4.0 (audit 2026-12-26) against
 // the versions before them: what changed and nothing else, texts, and the Betriebsnummer from one form to the
 // next. The answers and their hints are cases in tests/faelle/.
 import { fieldsById } from '../../src/logic/form';
@@ -31,7 +31,13 @@ const changed = <T extends { id: string }>(before: readonly T[], now: readonly T
 it.each<[keyof typeof pairs, string[], string[]]>([
   [
     'personalfragebogen',
-    ['agBavVertraege'],
+    [
+      'agBavVertraege',
+      'agRvBefreiungEingang',
+      'pkvBestand2002',
+      'rvBefreiungWunsch',
+      'vorbeschaeftigungen',
+    ],
     [
       'weitereBezuegeImMinijob',
       'weitereBezuegeImMinijobStudentenjob',
@@ -40,6 +46,14 @@ it.each<[keyof typeof pairs, string[], string[]]>([
       'stundenJeArbeitstagUeber24',
       'vwlAnteilUeberSparrate',
       'bavZuschussUeberBeitrag',
+      'befreiungGiltWeiter',
+      'befreiungGiltWeiterBefristet',
+      'befreiungsantragFehlt',
+      'befreiungsantragFehltBefristet',
+      'schonBefreitOhneMinijob',
+      'einmalzahlungAusserhalb',
+      'einmalzahlungAusserhalbBerufsmaessig',
+      'mindestlohnUnterschritten',
     ],
   ],
   ['sofortmeldung', ['agBetriebsnummerVorhanden', 'agBetriebsnummer'], ['betriebsnummerFehlt']],
@@ -58,8 +72,40 @@ it.each<[keyof typeof pairs, string[], string[]]>([
     revised: '',
     checkHints: [],
     sections: d.sections.map((section) => ({ ...section, fields: [] })),
+    // Of the proposals only reasons may differ, of the common cases only what the next test names.
+    derivations: d.derivations?.map((derivation) => ({
+      ...derivation,
+      rules: derivation.rules?.map((rule) => ({ ...rule, reason: '' })),
+    })),
+    commonCases: undefined,
   });
   expect(rest(now)).toEqual(rest(before));
+});
+
+it('changes the reasons of the proposals and the common cases only where the audit found them wrong', () => {
+  const [before, now] = pairs.personalfragebogen.map((version) =>
+    definitionOf('personalfragebogen', version),
+  ) as [FormDefinition, FormDefinition];
+  const reasons = (d: FormDefinition) =>
+    (d.derivations ?? []).flatMap(({ id, rules = [] }) =>
+      rules.map(({ reason }, i) => ({ id: `${id} ${i}`, reason })),
+    );
+  const old = new Map(reasons(before).map(({ id, reason }) => [id, reason]));
+  const texts = reasons(now).filter(({ id, reason }) => old.get(id) !== reason);
+  // An exemption that goes on when a Minijob only changes, and the source for adding up a further Minijob.
+  const rv = texts.filter(({ id }) => id.startsWith('bgrRv '));
+  expect(rv).toHaveLength(6);
+  expect(rv.every(({ reason }) => reason.includes('gilt die Befreiung weiter'))).toBe(true);
+  const kv = texts.filter(({ id }) => id.startsWith('bgrKv '));
+  expect(kv).toHaveLength(2);
+  expect(
+    kv.map(({ id, reason }) => reason.replace('B 2.2.2.2', 'B 2.2.2.8') === old.get(id)),
+  ).toEqual([true, true]);
+  expect(texts).toHaveLength(8);
+  expect(changed(before.commonCases?.cases ?? [], now.commonCases?.cases ?? [])).toEqual([
+    'festeStelleVollzeitNachArbeitslosengeld',
+  ]);
+  expect(now.commonCases?.except).toEqual(before.commonCases?.except);
 });
 
 it('the SEPA-Mandat no longer suggests that an account outside SEPA works', () => {
@@ -67,6 +113,26 @@ it('the SEPA-Mandat no longer suggests that an account outside SEPA works', () =
     fieldsById(definitionOf('sepa-mandat', version)).get('bic')?.help ?? '';
   expect(help('1.3.0')).not.toContain('nur von einem Konto im SEPA-Raum');
   expect(help('1.4.0')).toContain('Abgebucht werden kann nur von einem Konto im SEPA-Raum.');
+});
+
+// „Arbeitgeber“ is required in every row, also in one for a time without a job.
+it('says what to enter as the employer of a time without a job', () => {
+  const help = fieldsById(definitionOf('personalfragebogen', '1.5.0')).get(
+    'vorbeschaeftigungen',
+  )?.help;
+  expect(help).toContain(
+    'hatten keine Beschäftigung, tragen Sie auch diese Zeit ein, als Arbeitgeber dann die Agentur für Arbeit oder das Jobcenter.',
+  );
+});
+
+it('says which answer to choose when a Minijob with an exemption only changes', () => {
+  const help = (id: string) =>
+    fieldsById(definitionOf('personalfragebogen', '1.5.0')).get(id)?.help ?? '';
+  expect(help('rvBefreiungWunsch')).toContain('in genau diesem Minijob schon befreit');
+  expect(help('rvBefreiungWunsch')).toContain('wählen Sie „Ja“: Die Befreiung gilt weiter');
+  expect(help('agRvBefreiungEingang')).toContain(
+    'Tragen Sie dann den Tag ein, an dem er damals eingegangen ist.',
+  );
 });
 
 it('names Abs. 2 for the full reduced-earning-capacity pension of the statutory insurance', () => {

@@ -1,0 +1,30 @@
+{
+  "id": "kanzlei-zweiter-vorname",
+  "title": "Kanzlei – Person und Arbeitgeber mit verschieden geschriebenem Vornamen, dazu ein fremder Eingang",
+  "inbox": [
+    {
+      "name": "Sofortmeldung_Person.pdf",
+      "from": "sofortmeldung-person-unterschrieben"
+    },
+    {
+      "name": "Sofortmeldung_Arbeitgeber.pdf",
+      "from": "sofortmeldung-arbeitgeber-abgeschlossen",
+      "change": {
+        "arbeitgeber": {
+          "agVorname": "Erika Maria"
+        }
+      }
+    },
+    {
+      "name": "Sofortmeldung_andere_Firma.pdf",
+      "from": "sofortmeldung-arbeitgeber-abgeschlossen",
+      "change": {
+        "arbeitgeber": {
+          "agFamilienname": "Nowak",
+          "agVorname": "Marek"
+        }
+      }
+    }
+  ],
+  "open": "kanzlei"
+}

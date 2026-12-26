@@ -22,6 +22,7 @@ import {
   expandText,
   parseTransferFragment,
   transferFragment,
+  transferFragmentsIn,
   transferOffer,
   transferPackageText,
   transferPlaintext,
@@ -70,7 +71,7 @@ describe('transferFragment / parseTransferFragment', () => {
   it('refuses a questionnaire too large for a link', () => {
     // Text that hardly compresses, as many different answers would.
     let seed = 1;
-    const noise = Array.from({ length: 6000 }, () => {
+    const noise = Array.from({ length: 120_000 }, () => {
       seed = (seed * 16807) % 2147483647;
       return String.fromCharCode(97 + (seed % 26));
     }).join('');
@@ -78,6 +79,20 @@ describe('transferFragment / parseTransferFragment', () => {
     const made = transferFragment(big);
     expect(made).toMatchObject({ ok: false, issue: 'tooLong' });
     expect(!made.ok && made.length).toBeGreaterThan(TRANSFER_LINK_MAX_LENGTH);
+  });
+
+  // The Kanzlei pastes what it got: the link alone or the whole message (Tobias 2026-12-26).
+  it('is found in a message, with others and whatever stands around it', () => {
+    const one = fragmentOf(personSigned());
+    const locked = '#weitergabe=4&pruef=0123456789abcdef&daten=AA_B-C';
+    expect(transferFragmentsIn(`https://fragebogen.example.org/${one}`)).toEqual([one]);
+    expect(
+      transferFragmentsIn(
+        `Guten Tag,\r\nhier der Fragebogen: <https://a.example/${one}>.\n\nhttps://b.example/x/${locked}, Viele Grüße`,
+      ),
+    ).toEqual([one, locked]);
+    expect(transferFragmentsIn('https://a.example/#stammdaten=1&firma=X')).toEqual([]);
+    expect(transferFragmentsIn('')).toEqual([]);
   });
 
   it('is no transfer link without its marker, also not a master-data link', () => {
@@ -113,7 +128,7 @@ describe('transferFragment / parseTransferFragment', () => {
 
   it('reads no link longer than the app ever writes (audit 2026-11-14)', () => {
     // Hex digests do not compress much, so this one link is well over the limit.
-    const extra = Array.from({ length: 200 }, (_, i) => sha256Hex(strToU8(String(i)))).join('');
+    const extra = Array.from({ length: 2000 }, (_, i) => sha256Hex(strToU8(String(i)))).join('');
     const text = canonicalize({ ...personSigned(), extra });
     const long = new URLSearchParams([
       ['weitergabe', '1'],
@@ -173,6 +188,24 @@ describe('compact links, version 3 (2026-11-24)', () => {
     hashes[first] = '0123456789abcdef';
     expect(compactText(copy)).toContain('0123456789abcdef');
     expect(expandText(compactText(copy))).toBe(canonicalize(copy));
+  });
+
+  // Review 2026-12-26: 22 KB of link grew to a package of 6 MB, and the tab stood still for seconds.
+  it('refuses a link whose rebuilt hashes would exceed the size of a package', () => {
+    const signed = personSigned();
+    const [role = '', versions = []] = Object.entries(signed.parts)[0] ?? [];
+    const many = JSON.parse(compactText(signed)) as Questionnaire;
+    const part = many.parts[role]?.[0];
+    if (!part || versions.length === 0) throw new Error('no part');
+    const data = Object.fromEntries(Array.from({ length: 600 }, (_, i) => [`feld${i}`, null]));
+    const copies = (count: number) =>
+      JSON.stringify({
+        ...many,
+        parts: { [role]: Array.from({ length: count }, () => ({ ...part, data })) },
+      });
+    expect(copies(150).length).toBeLessThan(2_000_000);
+    expect(expandText(copies(150))).toBeUndefined();
+    expect(expandText(copies(20))).toContain('"fieldHashes":{"feld0"');
   });
 
   it('refuses a changed answer: the rebuilt hashes no longer fit the content hash', () => {
@@ -268,7 +301,7 @@ describe('a link protected by a password (Tobias 2026-11-06)', () => {
   });
 
   it('is refused when it would be too long, like an open link', () => {
-    const made = lockedTransferFragment({ ...locked, ciphertext: bytes(2000, 3) });
+    const made = lockedTransferFragment({ ...locked, ciphertext: bytes(60_000, 3) });
     expect(made).toMatchObject({ ok: false, issue: 'tooLong' });
   });
 

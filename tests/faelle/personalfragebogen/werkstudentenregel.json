@@ -499,6 +499,7 @@
         "arbeitgeber": {
           "wie": "Werkstudententätigkeit, 1.200 €",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": false
           }
@@ -1308,7 +1309,7 @@
         "befund": "2026-12-24",
         "grundlage": "§ 27 Abs. 2 SGB III"
       },
-      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 25 Wochenstunden in der Vorlesungszeit. Im Rahmen eines Minijobs besteht keine Pflicht zur Arbeitslosenversicherung, auch wenn die Werkstudentenregel nicht gilt.",
+      "sachverhalt": "Studentin in Vollzeit, geboren am 17.05.2003, gesetzlich krankenversichert. Werkstudententätigkeit ab 01.03.2026, 500 € im Monat, 25 Wochenstunden in der Vorlesungszeit. Im Rahmen eines Minijobs besteht keine Pflicht zur Arbeitslosenversicherung, auch wenn die Werkstudentenregel nicht gilt. Nach den Stunden stünden ihr mehr als 603 € zu; das nennt ein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Studentin"
@@ -1316,6 +1317,7 @@
         "arbeitgeber": {
           "wie": "Werkstudententätigkeit, 1.200 €",
           "antworten": {
+            "agWochenstunden": "25.00",
             "agMonatsentgelt": "500.00",
             "agVorlesungszeitStunden": "25.00",
             "agRandzeiten": false
@@ -1323,6 +1325,9 @@
         }
       },
       "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        },
         "vorschlaege": {
           "personengruppe": {
             "wert": "109",
@@ -1767,6 +1772,7 @@
         "arbeitgeber": {
           "wie": "Freiwilliges Praktikum",
           "antworten": {
+            "agWochenstunden": "30.00",
             "agPraktikumArt": "orientierung",
             "agVorlesungszeitStunden": "30.00",
             "agRandzeiten": false
