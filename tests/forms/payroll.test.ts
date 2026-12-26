@@ -1,4 +1,4 @@
-// The monthly report as a table (draft 0.2.0, Tobias 2026-12-26), through the form and the session:
+// The monthly report as a table (Tobias 2026-12-26), through the form and the session:
 // wage types from the bookmark link, last month's report, late values for the month before, what is
 // missing and what the Kanzlei is told. Fictitious data.
 import { displayValue } from '../../src/logic/display';
@@ -26,16 +26,22 @@ import {
 import {
   answer,
   askedSteps,
+  currentStep,
   defer,
   enterRole,
   fillMasterData,
+  leaveRole,
+  neverShown,
+  nextStep,
   startSession,
   stepsFor,
+  takeOver,
+  type Session,
 } from '../../src/logic/session';
 import { formVersion } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
-const form = formVersion('lohnmeldung', '0.2.0');
+const form = formVersion('lohnmeldung', '1.0.0');
 const ROLE = 'arbeitgeber';
 const HEAD = {
   abrechnungsmonat: '11.2026',
@@ -289,6 +295,61 @@ it('reads as text for the summary of the signature', () => {
       'Kalender: 03.11.: Stundenlohn 6,00 Std.; 04.11.: Stundenlohn 4,00 Std.\n' +
       '3. Erika: Gehalt (2000): 900,00 €; scheidet aus',
   );
+});
+
+// Review 2026-12-26: with every question of the head answered last month, „Weiter“ led from the late
+// values to the summary, and nobody was asked for this month's hours, holidays and sickness.
+describe('after reading in last month’s report', () => {
+  const complete = { ...HEAD, abgabetag: '20', ansprechpartnerTelefon: '0911 12345' };
+  const people = { columns: COLUMNS, rows: [TABLE.rows[0]] };
+  const november = ok(
+    sealPart(filled({ ...complete, lohntabelle: people }), form, ROLE, {
+      nonce: 'ab'.repeat(16),
+      systemNote: note('2026-11-30T10:00:00.000+01:00', '2026-11-30T09:00:00.000Z'),
+      acknowledged: form.definition.infoBlocks.map(({ id }) => id),
+      signature: { method: 'drawn', strokes: STROKES },
+    }),
+  );
+  const entered = (session: Session): Session => {
+    const result = enterRole(session, ROLE);
+    if (!result.ok) throw new Error(result.message);
+    return result.session;
+  };
+  const begun = (): Session => {
+    const session = startSession(form, '3f2b8c1e-0000-4000-8000-000000000002');
+    const taken = takeOver(session, { questionnaire: november, form, altered: false });
+    if (!taken.ok) throw new Error(taken.message);
+    return taken.session;
+  };
+  const walk = (session: Session): string[] => {
+    const shown: string[] = [];
+    let at = session;
+    while (shown.at(-1) !== 'summary' && shown.length < 20) {
+      shown.push(currentStep(at)?.key ?? 'summary');
+      at = nextStep(at);
+    }
+    return shown;
+  };
+
+  it('begins at the month and comes to the table', () => {
+    const shown = walk(entered(begun()));
+    expect(shown[0]).toBe('question:abrechnungsmonat');
+    expect(shown).toContain('question:lohntabelle');
+    expect(shown).toContain('question:fragVormonat');
+  });
+
+  it('comes to the table after a reload, too, and not again once it was confirmed', () => {
+    const reloaded = begun();
+    delete reloaded.unseen;
+    expect(walk(entered(reloaded))).toContain('question:lohntabelle');
+    let at = entered(begun());
+    while (currentStep(at)?.key !== 'question:besonderheiten') at = nextStep(at);
+    expect(currentStep(entered(leaveRole(at)))?.key).toBe('question:besonderheiten');
+  });
+
+  it('the wage types still go into a template', () => {
+    expect(neverShown(entered(begun()), ROLE)).not.toContain('lohntabelle');
+  });
 });
 
 it('refuses a file with too many people or too long a text', () => {

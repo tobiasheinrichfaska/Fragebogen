@@ -5,12 +5,12 @@ import { germanNumber } from './germanNumbers';
 import { firstNamed, shortLabel } from './issues';
 import type { FieldDefinition, FieldId, FieldValue } from './model';
 import {
-  calendarSum,
+  ABSENCE_IDS,
   cellOf,
   cellText,
   columnTitle,
+  daysWithoutHours,
   hasValue,
-  isHourly,
   isLostKind,
   isSalaried,
   personName,
@@ -78,19 +78,9 @@ function hoursWithoutRate({ columns }: PayrollTable, row: PayrollRow): string[] 
 
 /** Holidays or sickness of somebody paid by the hour without the hours lost. */
 function absenceWithoutHours({ columns }: PayrollTable, row: PayrollRow): string[] {
-  if (!isHourly(columns, row)) return [];
-  return columns.flatMap((column) => {
-    if (!isLostKind(column.kind)) return [];
-    const absence = column.kind === 'urlaubslohn' ? 'urlaub' : 'krank';
-    const days = cellOf(row, absence).value;
-    if (days === null || Number(days) === 0) return [];
-    // In the calendar each day has its own hours: a sum of some of them leaves out the others.
-    const open = row.days.some(
-      ({ what, hours }) =>
-        hours === null && (absence === 'krank' ? what === 'krank' : what.endsWith('rlaub')),
-    );
-    const known = cellOf(row, column).value !== null;
-    if (known && !(open && calendarSum(row, column) !== null)) return [];
+  return ABSENCE_IDS.flatMap((absence) => {
+    const days = daysWithoutHours(columns, row, absence);
+    if (days === null) return [];
     const count = `${cellText(absence, days)} ${days === '1.0' ? 'Tag' : 'Tage'}`;
     return [`${absence === 'krank' ? 'Krankheit' : 'Urlaub'} ${count}`];
   });

@@ -233,6 +233,13 @@ function withLostColumns(columns: readonly DraftColumn[]): DraftColumn[] {
 export const canRemoveColumn = (columns: readonly DraftColumn[], column: DraftColumn): boolean =>
   !isLostKind(column.kind) || !columns.some(({ kind }) => kind === 'stunden');
 
+/**
+ * Whether last month's report has a salary or rate in a column: it stays then, empty if need be, because
+ * the payroll office has to learn that they are gone. The next report no longer has them.
+ */
+export const holdsLastMonth = ({ rows }: PayrollDraft, columnId: string): boolean =>
+  rows.some(({ before }) => before[columnId] !== undefined);
+
 /** Without a column and everything typed in it, calendar entries included. */
 export function removeColumn(draft: PayrollDraft, columnId: string): PayrollDraft {
   const without = (cells: Readonly<Record<string, string>>) =>

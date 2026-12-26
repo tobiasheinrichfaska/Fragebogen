@@ -537,7 +537,7 @@ describe('Dienstwagen — standard only', () => {
 
 // Audit 2026-12-26: the monthly report asked for garnishments, which cannot wait for it (§ 840 ZPO).
 it('sends a garnishment to the payroll office at once, not with the monthly report', () => {
-  const { sections, limits } = formVersion('lohnmeldung', '0.2.0').definition;
+  const { sections, limits } = formVersion('lohnmeldung', '1.0.0').definition;
   const help = sections.flatMap((s) => s.fields).find((f) => f.id === 'besonderheiten')?.help ?? '';
   expect(help.slice(help.indexOf('Hierher gehören'), help.indexOf('Bitte keine'))).not.toContain(
     'Pfändung',

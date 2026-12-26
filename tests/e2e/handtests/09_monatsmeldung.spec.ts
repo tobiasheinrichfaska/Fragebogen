@@ -321,9 +321,11 @@ test("MT-95: last month's report fills the next one", async ({ page }, testInfo)
   await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
   await app.locator('.take-over input[type=file]').setInputFiles(november.path);
   await expect(app).toContainText(
-    /Arbeitgeber: \d+ Angaben übernommen, 2 Hinweise schon bestätigt\./,
+    /Arbeitgeber: \d+ Angaben übernommen, 3 Hinweise schon bestätigt\./,
   );
   await press(app, 'Weitermachen');
+  // Last month's answers do not hide this month's questions.
+  await expect.poll(() => heading(app)).toBe('Abrechnungsmonat');
   await app.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
   await expect(summary(app)).toContainText('Dezember 2026');
   await summary(app)

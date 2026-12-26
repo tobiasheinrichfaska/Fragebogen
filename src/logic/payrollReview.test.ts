@@ -9,6 +9,7 @@ import {
   columnInUse,
   draftCells,
   draftOf,
+  holdsLastMonth,
   lateValuesOnly,
   tapsOnly,
   unreadableEntry,
@@ -17,7 +18,9 @@ import {
 } from './payrollDraft';
 import { payrollText } from './payrollGrid';
 import { payrollHints } from './payrollHints';
+import { payrollSums, sumNotes } from './payrollSums';
 import {
+  awaitsMonth,
   columnsFromText,
   joinColumns,
   nextMonthPayroll,
@@ -42,7 +45,7 @@ const LOST: PayrollColumn[] = [
   { id: 'krankheitslohn', kind: 'krankheitslohn', number: null, label: 'Krankheitslohn' },
 ];
 const COLUMNS = [SALARY, HOURS, ...LOST];
-const stored = (rows: unknown[], columns: unknown[] = COLUMNS): FieldValue => {
+const stored = (rows: unknown[], columns: readonly unknown[] = COLUMNS): FieldValue => {
   const result = normalizeFieldValue(field, { columns, rows });
   if (!result.ok) throw new Error(result.issue);
   return result.value;
@@ -105,9 +108,11 @@ describe('late values', () => {
   });
 
   it('show last month’s rate beside a corrected one', () => {
+    const second = nextMonth([MAX]);
+    const { columns, rows } = draftOf(supplementOf(second, { columns: [], rows: [] }));
     const kept = lateValuesOnly(
-      { ...late, rows: late.rows.map((row) => ({ ...row, rates: { c2: '16' } })) },
-      report,
+      { columns, rows: rows.map((row) => ({ ...row, rates: { c2: '16' } })) },
+      second,
     );
     expect(kept.rows[0]?.before).toEqual({ c2: '15.00' });
   });
@@ -261,5 +266,107 @@ describe('a person with a salary', () => {
       'type',
       'none',
     ]);
+  });
+});
+
+// The review before the monthly report went into the public app (2026-12-26).
+describe('before going live', () => {
+  it.each([
+    ['Zuschlag 12,50 %', '12,50 €'],
+    ['Zuschlag 12.5 %', '12,50 €'],
+    ['Zuschlag 1,25 %', '1,25 €'],
+    ['Zuschlag 33,33 %', '33,33 €'],
+    ['Zuschlag 25,00 %', '25,00 €'],
+    ['Nachtzuschlag, 25%', '25,00 €'],
+    ['Zuschlag 1,255 %', ''],
+    ['Zuschlag 1.025 %', ''],
+    ['Zuschlag 25 v. H.', ''],
+  ])('%s of 100 € is %s', (label, amount) => {
+    const extra = { id: 'c3', kind: 'zuschlag', number: null, label };
+    const row = { ...MAX, cells: { c2: '10', c3: '10' }, rates: { c2: '10' } };
+    const sums = payrollSums(readPayroll(stored([row], [...COLUMNS, extra])));
+    expect(sums.lines.find(({ key }) => key === 'c3')?.amount).toBe(amount);
+    expect(sums.open).toEqual(amount === '' ? [`${label} 10,00 Std.`] : []);
+  });
+
+  it('a salary of 0 is none: hours lost still count with the hourly rate', () => {
+    const row = { ...MAX, cells: { c1: '0', c2: '100', krank: '1', krankheitslohn: '8' } };
+    expect(payrollSums(readPayroll(stored([row]))).gross).toBe('1.620,00 €');
+    const { columns, rows } = draftOf(readPayroll(stored([{ ...row, cells: { c1: '0' } }])));
+    const [max] = rows as [DraftRow];
+    expect(tapsOnly(columns, max)).toBe(false);
+    for (const cell of draftCells(columns)) expect(cellWay(columns, max, cell)).toBe('type');
+    // Typed like on screen, a real salary is one.
+    expect(tapsOnly(columns, { ...max, cells: { c1: '1.500,00' } })).toBe(true);
+    expect(tapsOnly(columns, { ...max, cells: { c1: '0,00' } })).toBe(false);
+  });
+
+  it('an own rate for sickness that is gone is named as a change', () => {
+    const [max] = nextMonth([{ ...MAX, rates: { c2: '15', krankheitslohn: '13,50' } }]).rows;
+    const row = { ...max, rates: { c2: '15' }, cells: { c2: '10', krankheitslohn: '8' } };
+    expect(payrollText(stored([row]))).toContain(
+      '15,00 € je Std. (wie Stundenlohn, bisher 13,50 €)',
+    );
+  });
+
+  it('days lost without hours are named as not counted, only those', () => {
+    const days = ['2026-12-01:krank:8', '2026-12-02:krank', '2026-12-03:krank', '2026-12-04:c2:8'];
+    const value = stored([{ ...MAX, cells: { urlaub: '2' }, days }]);
+    const sums = payrollSums(readPayroll(value));
+    expect(sums.gross).toBe('240,00 €');
+    expect(sumNotes(sums)[1]).toBe(
+      'Ohne Betrag und deshalb nicht enthalten: Urlaub 2 Tage ohne Stunden; Krank 2 Tage ohne Stunden.',
+    );
+    const hint = payrollHints(field, value, '2026-12').find(({ id }) =>
+      id.startsWith('payrollLostHours'),
+    );
+    expect(hint?.detail).toEqual(['Max: Urlaub 2 Tage, Krankheit 2 Tage.']);
+    // With a salary it goes on: nothing is missing.
+    const salaried = stored([{ ...TOBIAS, days: ['2026-12-02:krank'] }]);
+    expect(payrollSums(readPayroll(salaried)).open).toEqual([]);
+  });
+
+  it('late values offer no hourly rate to somebody with a salary', () => {
+    const both = { ...TOBIAS, rates: { c2: '20' } };
+    for (const report of [readPayroll(stored([both])), nextMonth([both])]) {
+      const [late] = supplementOf(report, { columns: [], rows: [] }).rows;
+      expect(late?.rates).toEqual({});
+      const sick = stored([{ ...late, cells: { krank: '2' } }]);
+      expect(payrollHints(field, sick, '2026-11')).toEqual([]);
+    }
+    // The salary is new this month: last month hours were paid.
+    const [max] = nextMonth([MAX]).rows;
+    const now = readPayroll(stored([{ ...max, cells: { c1: '3000' }, rates: {} }]));
+    expect(supplementOf(now, { columns: [], rows: [] }).rows[0]?.rates).toEqual({ c2: '15.00' });
+  });
+
+  it('late values say „unverändert“ only of a rate from last month', () => {
+    const lateText = (report: ReturnType<typeof readPayroll>) => {
+      const { columns, rows } = supplementOf(report, { columns: [], rows: [] });
+      return payrollText(stored([{ ...rows[0], cells: { c2: '2' } }], columns), true);
+    };
+    expect(lateText(readPayroll(stored([MAX])))).toContain('15,00 € je Std.');
+    expect(lateText(readPayroll(stored([MAX])))).not.toContain('unverändert');
+    expect(lateText(nextMonth([MAX]))).toContain('15,00 € je Std. (unverändert)');
+  });
+
+  it('a column with last month’s salary stays, so the Kanzlei learns that it is gone', () => {
+    const draft = draftOf(nextMonth([TOBIAS]));
+    expect(holdsLastMonth(draft, 'c1')).toBe(true);
+    expect(holdsLastMonth(draft, 'c2')).toBe(false);
+    const emptied = stored([{ ...nextMonth([TOBIAS]).rows[0], cells: { c2: '1' } }]);
+    expect(holdsLastMonth(draftOf(readPayroll(nextMonthPayroll(emptied))), 'c1')).toBe(false);
+  });
+
+  it('a table with last month’s people alone still waits for this month', () => {
+    const next = nextMonth([MAX, { ...TOBIAS, rowId: 'r2' }]);
+    const waits = (rows: unknown[]) => awaitsMonth(stored(rows));
+    const [max, tobias] = next.rows;
+    expect(waits([max, tobias])).toBe(true);
+    expect(waits([max, { ...tobias, cells: { c1: '1600' } }])).toBe(false);
+    expect(waits([{ ...max, cells: { c2: '8' } }, tobias])).toBe(false);
+    expect(waits([max, { ...tobias, days: ['2026-12-02:krank'] }])).toBe(false);
+    expect(awaitsMonth(null)).toBe(false);
+    expect(awaitsMonth(stored([TOBIAS]))).toBe(false);
   });
 });

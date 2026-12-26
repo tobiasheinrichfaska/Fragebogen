@@ -1,7 +1,7 @@
 # Plan: Monatsmeldung als Tabelle
 
-Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Gebaut als Entwurf 0.2.0 für den
-Testbereich; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
+Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Erprobt als Entwurf 0.2.0 im
+Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
 `form-drafts/lohnmeldung/0.1.0.json`; Kopf, Unterschrift und „Besonderheiten“ bleiben.
 
 ## Entschieden
@@ -56,4 +56,4 @@ Testbereich; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, 
    Karten am Handy, Kalender als eigene Seite je Person.
 4. Übernahme aus dem Vormonat und Spalten aus dem Stammdaten-Link.
 5. PDF, Kanzlei-Ansicht, Prüfhinweise (Stunden ohne Satz, Person ohne Wert, mehr als 24 Std. am Tag).
-6. Entwurf 0.2.0 im Testbereich, Tests und Fangnetze, danach Importdatei.
+6. Entwurf 0.2.0 im Testbereich, Tests und Fangnetze, Fassung 1.0.0; danach Importdatei.

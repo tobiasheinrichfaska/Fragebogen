@@ -1,6 +1,6 @@
 {
   "id": "lohnmeldung",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "revised": "2026-12-26T19:16",
   "title": "Monatsmeldung: Lohn- und Gehaltsdaten",
   "signaturePolicy": "electronic",
@@ -198,6 +198,14 @@
       "title": "Arbeitszeit aufzeichnen",
       "text": "Für Minijobs (nicht im Privathaushalt) und in den Branchen nach § 2a SchwarzArbG müssen Beginn, Ende und Dauer der täglichen Arbeitszeit spätestens bis zum siebten Tag nach dem Arbeitstag aufgezeichnet und zwei Jahre aufbewahrt werden (§ 17 MiLoG). Arbeitszeit über acht Stunden je Werktag ist immer aufzuzeichnen (§ 16 Abs. 2 ArbZG); nach der Rechtsprechung des Bundesarbeitsgerichts ist die gesamte Arbeitszeit aller Beschäftigten zu erfassen (Beschluss vom 13.09.2022 – 1 ABR 22/21). Diese Meldung ersetzt die Aufzeichnungen nicht.",
       "asOf": "2026-11-13",
+      "acknowledgement": "read"
+    },
+    {
+      "id": "datenschutz",
+      "role": "arbeitgeber",
+      "title": "Datenschutz",
+      "text": "Die Meldung enthält Angaben über Ihre Beschäftigten, auch Krankheitstage. Verantwortlich dafür ist der Arbeitgeber; er gibt sie an die lohnabrechnende Stelle, damit Lohnsteuer und Sozialversicherungsbeiträge richtig abgerechnet werden (Art. 6 Abs. 1 Buchst. b und c, für Krankheitstage Art. 9 Abs. 2 Buchst. b DSGVO). Tragen Sie bitte nur ein, was für die Abrechnung nötig ist, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.\n\nIhre eigenen Kontaktdaten dienen den Rückfragen zu dieser Meldung. Dafür haben Sie die Rechte nach Art. 15 bis 18 und 77 DSGVO und, soweit die Verarbeitung auf einem Vertrag mit Ihnen beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO).\n\nDiese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "asOf": "2026-12-26",
       "acknowledgement": "read"
     }
   ],

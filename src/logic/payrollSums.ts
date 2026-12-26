@@ -8,6 +8,7 @@ import {
   cellOf,
   cellText,
   columnTitle,
+  daysWithoutHours,
   holdsHours,
   isLostKind,
   isSalaried,
@@ -63,13 +64,15 @@ function hourlyRate(columns: readonly PayrollColumn[], row: PayrollRow): bigint 
   return rates.size === 1 ? [...rates][0] : undefined;
 }
 
-/** The share a surcharge names itself, in tenths of a percent: "Nachtzuschlag 25 %" → 250. */
+/**
+ * The share a surcharge names itself, in hundredths of a percent: "Nachtzuschlag 12,5 %" → 1250. The
+ * whole number or none: a part of it would give a wrong amount without a word.
+ */
 function surcharge(label: string): bigint | undefined {
-  const found = [...label.matchAll(/(\d{1,3})(?:,(\d))?\s?%/g)];
-  const [, whole = '', tenth = '0'] = found[0] ?? [];
-  const share = found.length === 1 ? BigInt(whole + tenth) : 0n;
+  const found = [...label.matchAll(/([\d.,]+)\s*%/g)];
+  const share = found.length === 1 ? hundredths(found[0]?.[1]?.replace(',', '.')) : undefined;
   // More than the wage itself is no surcharge on top of it ("Überstunden 125 %").
-  return share > 0n && share <= 1000n ? share : undefined;
+  return share !== undefined && share > 0n && share <= 10_000n ? share : undefined;
 }
 
 /** What a cell comes to in cents; undefined where the report gives no amount. */
@@ -95,7 +98,7 @@ function centsOf(
   const share = surcharge(column.label);
   return rate === undefined || share === undefined
     ? undefined
-    : rounded(value * rate * share, 100_000n);
+    : rounded(value * rate * share, 1_000_000n);
 }
 
 export function payrollSums({ columns, rows }: PayrollTable): PayrollSums {
@@ -107,7 +110,11 @@ export function payrollSums({ columns, rows }: PayrollTable): PayrollSums {
     let quantity: bigint | undefined;
     let amount: bigint | undefined;
     let without = 0n;
+    let unpaid = 0n;
     for (const row of rows) {
+      if (typeof target === 'string') {
+        unpaid += hundredths(daysWithoutHours(columns, row, target)) ?? 0n;
+      }
       const value = hundredths(cellOf(row, target).value);
       if (value === undefined) continue;
       quantity = (quantity ?? 0n) + value;
@@ -135,6 +142,7 @@ export function payrollSums({ columns, rows }: PayrollTable): PayrollSums {
       amount: amount === undefined ? '' : money(fixed(amount)),
     });
     if (typeof target !== 'string' && without > 0n) open.push(`${title} ${counted(without)}`);
+    if (unpaid > 0n) open.push(`${title} ${counted(unpaid)} ohne Stunden`);
   };
   columns.filter(({ kind }) => !isLostKind(kind)).forEach(add);
   for (const id of ABSENCE_IDS) {

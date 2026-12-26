@@ -278,8 +278,12 @@ export const hasValue = (row: PayrollRow): boolean =>
   Object.keys(row.cells).length > 0 || row.days.length > 0;
 
 /** Whether the person has a fixed salary: then days of absence are enough, their hours change no pay. */
-export function isSalaried(columns: readonly PayrollColumn[], row: PayrollRow): boolean {
-  return columns.some(({ id, kind }) => kind === 'gehalt' && row.cells[id] !== undefined);
+export function isSalaried(
+  columns: readonly PayrollColumn[],
+  { cells }: Pick<PayrollRow, 'cells'>,
+): boolean {
+  // A salary of 0 is none; read while it is typed, too ("1.500,00").
+  return columns.some(({ id, kind }) => kind === 'gehalt' && /[1-9]/.test(cells[id] ?? ''));
 }
 
 /** Whether the person is paid by the hour: hours or a rate, and no salary. */
@@ -292,6 +296,30 @@ export function isHourly(columns: readonly PayrollColumn[], row: PayrollRow): bo
         (row.rates[column.id] !== undefined || cellOf(row, column).value !== null),
     )
   );
+}
+
+/**
+ * Days of holiday or sickness of somebody paid by the hour whose hours lost are not known, so they
+ * have no amount: "2.0"; null without any. In the calendar each entry has its own hours, typed ones
+ * stand for all days.
+ */
+export function daysWithoutHours(
+  columns: readonly PayrollColumn[],
+  row: PayrollRow,
+  absence: AbsenceId,
+): string | null {
+  if (!isHourly(columns, row)) return null;
+  const kind = absence === 'krank' ? 'krankheitslohn' : 'urlaubslohn';
+  const column = columns.find((one) => one.kind === kind);
+  const lost = column && cellOf(row, column);
+  if (lost?.linked === true) {
+    return absentDays(
+      row.days.filter(({ hours }) => hours === null),
+      absence,
+    );
+  }
+  const { value } = cellOf(row, absence);
+  return (lost?.value ?? null) !== null || value === null || Number(value) === 0 ? null : value;
 }
 
 /** The wage the hours lost are paid with: wage type 1000, else the first one paid by the hour. */
@@ -489,6 +517,21 @@ export function nextMonthPayroll(value: FieldValue): FieldValue {
   return columns.length === 0 && next.length === 0 ? null : storedPayroll({ columns, rows: next });
 }
 
+/**
+ * Whether the table holds only what came from last month's report: people with their salaries and rates,
+ * nothing about this month. It is an answer, but nobody has been asked for this month yet.
+ */
+export function awaitsMonth(value: FieldValue | undefined): boolean {
+  const { rows } = readPayroll(value ?? null);
+  return (
+    rows.length > 0 &&
+    rows.every(
+      ({ cells, before, days }) =>
+        days.length === 0 && Object.entries(cells).every(([id, cell]) => before[id] === cell),
+    )
+  );
+}
+
 const samePerson = (a: PayrollRow, b: PayrollRow): boolean =>
   a.number !== null && b.number !== null
     ? a.number === b.number
@@ -497,7 +540,8 @@ const samePerson = (a: PayrollRow, b: PayrollRow): boolean =>
 /**
  * The table of late values for the month before (`supplements`) with the people and columns of the
  * report: what it holds already stays, whoever or whatever it lacks is added empty. The rates are
- * those of last month where they changed since. People are found by number or name, never by the id of
+ * those of last month where they changed since; somebody with a salary then gets none, because hours
+ * lost beside it are not paid on top. People are found by number or name, never by the id of
  * their row: a removed row's id is given again.
  */
 export function supplementOf(report: PayrollTable, own: PayrollTable): PayrollTable {
@@ -513,22 +557,25 @@ export function supplementOf(report: PayrollTable, own: PayrollTable): PayrollTa
       known.splice(at, 1);
       continue;
     }
-    const former = { ...person.rates, ...pick(person.before, ratedColumns(report)) };
-    const rates = Object.fromEntries(
-      Object.entries(former).flatMap(([id, rate]) => {
-        const column = same.get(id);
-        return column ? [[column.id, rate]] : [];
-      }),
-    );
+    const lastMonth = pick(person.before, ratedColumns(report));
+    const inOwn = (from: Readonly<Record<string, string>>) =>
+      Object.fromEntries(
+        Object.entries(from).flatMap(([id, rate]) => {
+          const column = same.get(id);
+          return column ? [[column.id, rate]] : [];
+        }),
+      );
+    const former = Object.keys(person.before).length > 0 ? person.before : person.cells;
+    const salaried = isSalaried(report.columns, { cells: former });
     rows.push({
       rowId: `r${++last}`,
       number: person.number,
       name: person.name,
       leaves: false,
       cells: {},
-      rates,
-      // A rate corrected afterwards shows what it was.
-      before: rates,
+      rates: salaried ? {} : inOwn({ ...person.rates, ...lastMonth }),
+      // A rate corrected afterwards shows what it was; one of this month alone is no former one.
+      before: salaried ? {} : inOwn(lastMonth),
       days: [],
     });
   }
