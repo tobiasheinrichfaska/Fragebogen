@@ -1,6 +1,6 @@
 # Plan: Testabdeckung des Personalfragebogens
 
-Stand: 26.12.2026, gemessen am Personalfragebogen 1.5.0. Fragen von Tobias: wie viele Konstellationen es gibt, wie viele die
+Stand: 26.12.2026, gemessen am Personalfragebogen 1.5.0, vor dem Fangnetz unten. Fragen von Tobias: wie viele Konstellationen es gibt, wie viele die
 Tests abdecken, und ob eine Testlandschaft „getrennt nach zB RV, KV etc“ einen geringeren Umfang hätte.
 
 ## Entschieden (Tobias, 26.12.2026)
@@ -45,16 +45,18 @@ Ein ausgefüllter Fragebogen liefert alle Schlüssel zugleich. Getrennte Testrei
 Durchläufe) als eine gemeinsame (rund 260). Getrennt wird besser die **Auswertung**: je Zweig ein eigenes Soll und eine Meldung,
 die den Zweig nennt.
 
-## Zu bauen
+## Gebaut (26.12.2026)
 
-1. Fangnetz `tests/netz/`: rund 260 erzeugte Fragebögen, in denen jedes Paar von Antworten der häufigen Fälle einmal vorkommt,
-   nach festem Startwert. Soll je Zweig aus den Rechnern, die es schon gibt (`svRechner.ts`, `svAusbildungRechner.ts`); wo sie
-   eine Antwort nicht kennen, gilt: Eine Antwort, die in keiner Regel des Zweigs steht, darf dessen Schlüssel nicht ändern.
-   Dazu immer DEÜV Anlage 16 und „PV folgt KV“.
-2. Beispielfälle in `tests/faelle/personalfragebogen/` für die genannten Regeln des Tätigkeitsschlüssels.
-3. Ein Wächter: Kommt in häufigen Fällen eine Antwort oder Regel dazu, die kein Test kennt, wird er rot.
-4. Was das Netz findet, wird zuerst ein Fall in `tests/faelle/`, dann behoben.
+1. Fangnetz `tests/netz/haeufigePaare.test.ts`: rund 300 Fragebögen, in denen jedes Paar von Antworten der zwölf häufigen Fälle
+   einmal vorkommt (rund 5.800 Paare, in etwa 10 Sekunden). Das Soll je Zweig steht in `tests/netz/haeufigeFaelle.ts`, aus dem Gesetz geschrieben. Ein Fehler
+   nennt den Zweig und die Antworten, die alle falschen Bögen gemeinsam haben. „Prüfen“ darf nur erscheinen, wo eine Antwort etwas
+   offen lässt; dazu DEÜV Anlage 16 und die Kennzeichnung seltener Fälle. Ergebnis: kein falscher Schlüssel.
+2. Acht Beispielfälle zum Tätigkeitsschlüssel (`tests/faelle/personalfragebogen/taetigkeitsschluessel.json`).
+3. Ein Wächter: Kommt ein häufiger Fall oder eine Antwort dazu, die das Netz nicht kennt, wird es rot.
 
-Danach prüfen, welche der bisherigen Läufe dasselbe noch einmal tun. Weggelassen wird nur, was doppelt ist.
-Die Skripte der Messung und die Liste der fehlenden Paare liegen im privaten Repository unter
+Entgelt und Zeiten liegen in diesem Netz weit weg von allen Grenzen; an den Grenzen prüfen `svRegulaer` und `svAusbildung`. Was
+das Netz künftig findet, wird zuerst ein Fall in `tests/faelle/`, dann behoben.
+
+Offen: prüfen, welche der bisherigen Läufe dasselbe noch einmal tun. Weggelassen wird nur, was doppelt ist.
+Die Skripte der Messung und die Liste der damals fehlenden Paare liegen im privaten Repository unter
 `recherche/audit-2026-12/testabdeckung/`.
