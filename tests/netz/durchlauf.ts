@@ -75,6 +75,7 @@ import {
   markSaved,
   nextStep,
   noticeFromSummary,
+  passingWarnings,
   previousStep,
   quickAnswer,
   reopen,
@@ -486,6 +487,7 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
       const editing = answer(editFromSummary(at, id), id, 'x');
       if (editing.ok) nextStep(editing.session);
     });
+    watch.run('Weiter an einer Vorbelegung', () => passingWarnings(at, id));
   }
   // These do not look at the answer: one of an ordinary question and the last one say it all.
   for (const id of new Set([asked[0], asked.at(-1)])) {
