@@ -14,8 +14,14 @@ import {
   answer,
   enterRole,
   fillMasterData,
+  editFromSummary,
+  goTo,
   leaveRole,
+  neverShown,
+  nextStep,
+  previousStep,
   startSession,
+  stepsFor,
   type Session,
 } from '../../src/logic/session';
 import { formVersion } from '../support/formFiles';
@@ -84,7 +90,78 @@ it('opens a new questionnaire with exactly these answers, which stay preselectio
   expect(now?.data.agFamilienname ?? null).toBeNull();
 });
 
-it('leaves out mere preselections of the form and what is hidden by now', () => {
+/** Every question „Weiter“ shows from the start of the part to the summary, passing each as it stands. */
+function walked(session: Session): string[] {
+  const shown: string[] = [];
+  let s = session;
+  for (let i = 0; i < 300 && s.stepKey !== 'summary'; i++) {
+    if (s.stepKey?.startsWith('question:')) shown.push(s.stepKey.slice('question:'.length));
+    s = nextStep(s);
+  }
+  expect(s.stepKey).toBe('summary');
+  return shown;
+}
+
+/** A new questionnaire begun with the template made of `source`, at its first step. */
+function begunWith(source: Session): { opened: Session; data: MasterData } {
+  const unseen = (role: string) => neverShown(source, role);
+  const { data } = templateOf(source.questionnaire, form.definition, form.definition, {}, unseen);
+  const entered = enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber');
+  if (!entered.ok) throw new Error(entered.message);
+  const opened = fillMasterData(entered.session, data);
+  if (!opened.ok) throw new Error('not filled');
+  return { opened: opened.session, data };
+}
+
+// Tobias 2026-12-26: „liefert keinen Link, bei dem meine eingegebenen Antworten bereits vorbelegt und da
+// sind und damit nicht mehr gefragt werden“: every question came again, for confirmation.
+it('does not ask again what the template answers, a „Nein“ like the preselection included', () => {
+  const source = filled(AUSHILFE);
+  // Walked through with „Weiter“: every preselection has been on the screen.
+  let seen = goTo(source, stepsFor(source)[0]?.key ?? '');
+  for (let i = 0; i < 300 && seen.stepKey !== 'summary'; i++) seen = nextStep(seen);
+  const { opened, data } = begunWith(seen);
+  expect(data[fieldKey('agHeimarbeit')]).toBe('nein');
+  expect(data.privathaushalt).toBe('nein');
+  const asked = walked(opened);
+  for (const key of Object.keys(data)) {
+    const id = key.startsWith('feld.') ? key.slice('feld.'.length) : undefined;
+    if (id !== undefined) expect(asked).not.toContain(id);
+  }
+  for (const id of ['agFirma', 'agPrivathaushalt', 'agBesteuerung', 'agHeimarbeit'])
+    expect(asked).not.toContain(id);
+  // What is about the person comes, and what nobody has answered.
+  expect(asked[0]).toBe('agFamilienname');
+  expect(asked).toEqual(
+    expect.arrayContaining(['agVorname', 'agAnlass', 'agBeschaeftigungsbeginn', 'agKostenstelle']),
+  );
+  // Nothing is lost: the summary can change it, and „Zurück“ from there does not lead into it.
+  const change = editFromSummary(goTo(opened, 'summary'), 'agFirma');
+  expect(change.stepKey).toBe('question:agFirma');
+  expect(nextStep(change).stepKey).toBe('summary');
+  const back = previousStep(goTo(opened, 'summary')).stepKey?.slice('question:'.length);
+  expect(back).toBe(asked.at(-1));
+});
+
+it('holds no preselection nobody has looked at: that question still comes', () => {
+  const { opened, data } = begunWith(filled(AUSHILFE));
+  expect(data).not.toHaveProperty(fieldKey('agHeimarbeit'));
+  expect(data).not.toHaveProperty('privathaushalt');
+  const asked = walked(opened);
+  // One page for several questions stays whole while one of them is still to be asked.
+  expect(asked).toEqual(expect.arrayContaining(['agPrivathaushalt', 'agHeimarbeit']));
+  expect(asked).not.toContain('agStundenlohn');
+});
+
+it('asks again once the answer that opened a question is changed and the link has none for it', () => {
+  const { opened } = begunWith(filled(AUSHILFE));
+  const change = editFromSummary(goTo(opened, 'summary'), 'agEntgeltArt');
+  const changed = answer(change, 'agEntgeltArt', 'monatsentgelt');
+  if (!changed.ok) throw new Error(changed.message);
+  expect(nextStep(changed.session).stepKey).toBe('question:agMonatsentgelt');
+});
+
+it('leaves out what is hidden by now and what is about the person, though preselected', () => {
   const s = [['agBeschaeftigungsart', 'svpflichtig']].reduce((before, [id = '', raw]) => {
     const result = answer(before, id, raw);
     if (!result.ok) throw new Error(result.message);

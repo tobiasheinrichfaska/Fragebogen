@@ -101,8 +101,24 @@ test('„Vorlage erstellen“ makes a link that opens a new questionnaire with t
   const other = await device.newPage();
   const second = await openHosted(other, APP, link);
   await press(second.app, 'Ich bin: Arbeitgeber');
-  await press(second.app, 'Zur Zusammenfassung');
+  // Tobias 2026-12-26: „bereits vorbelegt und da sind und damit nicht mehr gefragt werden“.
+  await expect(second.app).toContainText('stehen schon da und werden nicht mehr gefragt');
+  const asked: string[] = [];
+  for (let i = 0; i < 60 && (await heading(second.app)) !== 'Zusammenfassung'; i++) {
+    const before = await heading(second.app);
+    asked.push(before);
+    const skip = second.app.getByRole('button', { name: 'Vorerst überspringen' });
+    await ((await skip.isVisible()) ? skip : next(second.app)).click();
+    await expect.poll(() => heading(second.app)).not.toBe(before);
+  }
   await expect.poll(() => heading(second.app)).toBe('Zusammenfassung');
+  expect(asked[0]).toBe('Wie lautet der Familienname der beschäftigten Person?');
+  const answered = (id: string) => PERSONAL.find((field) => field.id === id)?.question;
+  for (const id of ['agFirma', 'agStundenlohn', 'agBeschaeftigungsart', 'agHeimarbeit']) {
+    expect(asked).not.toContain(answered(id));
+  }
+  expect(asked).not.toContain(JOINT);
+  expect(asked).toContain(answered('agBeschaeftigungsbeginn'));
   await expect(second.app).toContainText('Beispiel Bau GmbH');
   await expect(second.app).toContainText('15,50');
   await expect(second.app).toContainText('vorbelegt aus Ihrem Stammdaten-Link');

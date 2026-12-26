@@ -50,6 +50,7 @@ import {
   fillMasterData,
   leaveRole,
   markSaved,
+  neverShown,
   reopen,
   roleToFillNext,
   startNewVersion,
@@ -546,7 +547,7 @@ function Workspace({
         tone: refused.length > 0 ? 'warning' : 'info',
         text:
           filled.applied.length > 0
-            ? 'Stammdaten aus Ihrem Lesezeichen übernommen. Bitte prüfen.'
+            ? 'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt. In der Zusammenfassung sehen Sie alle und können sie ändern.'
             : 'Stammdaten aus Ihrem Lesezeichen konnten nicht übernommen werden.',
         detail: refused,
       },
@@ -816,7 +817,13 @@ function Workspace({
     session && newest && offersTemplate(session.questionnaire, newest, session.role)
       ? (back: 'interview' | 'roles') => {
           const { questionnaire, form, masterData } = session;
-          const made = templateOf(questionnaire, form.definition, newest, masterData?.record);
+          const made = templateOf(
+            questionnaire,
+            form.definition,
+            newest,
+            masterData?.record,
+            (role) => neverShown(session, role),
+          );
           setBanner(undefined);
           setScreen({ kind: 'vorlage', back, template: made });
         }
