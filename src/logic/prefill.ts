@@ -27,7 +27,6 @@ import type {
   RoleId,
 } from './model';
 import { ROW_ID_KEY } from './normalize';
-import { nextMonthPayroll } from './payrollTable';
 import {
   adoptFromOtherRoles,
   adoptionNotes,
@@ -99,12 +98,6 @@ function tableValue(
     return columns.some((column) => cells[column.id] !== null) ? [cells] : [];
   });
   return rows.length === 0 ? null : rows;
-}
-
-/** An answer of the other file as this field takes it. */
-function takenOver(origin: FieldDefinition, field: FieldDefinition, value: FieldValue): FieldValue {
-  if (field.type === 'repeatGroup') return tableValue(origin, field, value);
-  return field.type === 'payrollTable' ? nextMonthPayroll(value) : carried(field, value);
 }
 
 /**
@@ -204,7 +197,8 @@ export function prefillFrom(
         if (adoption.adopted.includes(field.id)) report.applied.push(field.id);
         continue;
       }
-      const taken = takenOver(origin, field, value);
+      const taken =
+        field.type === 'repeatGroup' ? tableValue(origin, field, value) : carried(field, value);
       if (taken === null) continue;
       let result = setValue(q, targetForm, role.id, field.id, taken);
       // Rows taken over answer the yes/no question that opens their table: continuing absences

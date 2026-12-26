@@ -18,8 +18,6 @@ import type {
 } from './model';
 import { MAX_ROWS } from './model';
 import { listOptionFor, optionsOf, REFERENCE_LISTS, suggestionsOf } from './options';
-import { normalizePayroll, type PayrollResult } from './payrollInput';
-import { readPayroll } from './payrollTable';
 import {
   checkBetriebsnummer,
   checkGlaeubigerId,
@@ -169,17 +167,11 @@ const NUMBER_FORMS: readonly RegExp[] = [
   /^(\d+)\.(\d{1,2})$/,
 ];
 
-/** What a number is checked by: a field's, or those of a cell of the payroll table. */
-type NumberRules = Pick<
-  FieldDefinition,
-  'decimals' | 'signed' | 'unit' | 'min' | 'max' | 'step' | 'warnAbove'
->;
-
 /**
  * Number (hours, days, km …) → `"-12.50"`-style string with exactly `decimals` places (0 = integer).
  * German input `1.234,5`; a minus only where the field is `signed`. Never a JSON number.
  */
-export function normalizeNumber(raw: string, field: NumberRules): Checked<string> {
+export function normalizeNumber(raw: string, field: FieldDefinition): Checked<string> {
   const decimals = field.decimals ?? 0;
   let text = raw.replace(/\s/g, '');
   if (field.unit !== undefined && text.endsWith(field.unit.replace(/\s/g, ''))) {
@@ -203,7 +195,7 @@ export function normalizeNumber(raw: string, field: NumberRules): Checked<string
 }
 
 /** The bounds of a number field: refused outside min/max or off the step, a hint above warnAbove. */
-function withinBounds(value: string, field: NumberRules): Checked<string> {
+function withinBounds(value: string, field: FieldDefinition): Checked<string> {
   const amount = Number(value);
   if (field.min !== undefined && amount < field.min) return reject('number.belowMin');
   if (field.max !== undefined && amount > field.max) return reject('number.aboveMax');
@@ -464,10 +456,6 @@ const FIELD_NORMALIZERS: Readonly<Record<FieldType, FieldNormalizer>> = {
   },
   file: () => reject('type.unsupported'),
   calendar: (raw, field) => normalizeCalendar(raw, field.options ?? []),
-  payrollTable: (raw, field) => {
-    const table = normalizePayrollTable(field, raw);
-    return table.ok ? accept(table.value, table.warnings) : reject(table.issue);
-  },
 };
 
 /** Row ids of a table: "r1", "r2", … — a new row takes the next free number, ids never shift. */
@@ -528,16 +516,6 @@ export function normalizeRows(field: FieldDefinition, raw: unknown): RowsResult 
   return { ok: true, value: rows.length === 0 ? null : rows, warnings };
 }
 
-/** The payroll table; a refusal names the input it is about (`PAYROLL_KEYS`). */
-export function normalizePayrollTable(field: FieldDefinition, raw: unknown): PayrollResult {
-  return normalizePayroll(raw, maxRowsOf(field), {
-    text: normalizeText,
-    cell: (typed, cell) =>
-      cell.type === 'money' ? normalizeMoney(typed) : normalizeNumber(typed, cell),
-    rowId: ROW_ID,
-  });
-}
-
 /** Whether a column is asked in this row: its row condition (earlier cells) holds, if it has one. */
 export function columnShown(
   column: FieldDefinition,
@@ -554,11 +532,6 @@ export function missingCells(
   field: FieldDefinition,
   value: FieldValue | undefined,
 ): { rowId: string; column: string }[] {
-  if (field.type === 'payrollTable') {
-    // Without a name nobody knows whose values these are.
-    const { rows } = readPayroll(value);
-    return rows.flatMap(({ rowId, name }) => (name === null ? [{ rowId, column: 'name' }] : []));
-  }
   if (field.type !== 'repeatGroup' || !Array.isArray(value)) return [];
   const required = (field.columns ?? []).filter((column) => column.required);
   return value.flatMap((row) => {

@@ -69,10 +69,6 @@ export type IssueCode =
   | 'calendar.format'
   | 'calendar.duplicate'
   | 'calendar.tooMany'
-  | 'payroll.wageLabel'
-  | 'payroll.tooManyColumns'
-  | 'payroll.entryHours'
-  | 'payroll.tooManyEntries'
   | 'signature.nameMismatch';
 
 export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
@@ -161,10 +157,6 @@ export const ISSUE_MESSAGES: Readonly<Record<IssueCode, string>> = {
   'calendar.duplicate': 'Ein Kalendertag ist doppelt eingetragen.',
   'calendar.tooMany':
     'Es sind mehr Tage markiert, als ein Monat hat. Bitte die Tage außerhalb dieses Monats entfernen.',
-  'payroll.wageLabel': 'Bitte die Lohnart benennen, zum Beispiel „Stundenlohn“.',
-  'payroll.tooManyColumns': 'Mehr als 20 Lohnarten fasst die Tabelle nicht.',
-  'payroll.entryHours': 'Bitte die Stunden eintragen oder den Eintrag entfernen.',
-  'payroll.tooManyEntries': 'Mehr als 200 Kalendereinträge je Person sind nicht möglich.',
   'signature.nameMismatch': 'Der getippte Name weicht vom angegebenen Namen ab. Bitte prüfen.',
 };
 

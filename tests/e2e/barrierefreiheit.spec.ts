@@ -8,7 +8,6 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import { APP, expectQuiet, heading, openApp, openTestApp, press, protect, sign } from './app';
-import { openTables, tableField } from './tables';
 import { ACCESS_NOTICE, rememberAccess, webAppFile } from './guards';
 import { linkIntoPart } from '../support/layoutForms';
 
@@ -79,16 +78,12 @@ async function toSignature(app: Locator): Promise<void> {
   await press(app, 'Weiter zum Abschluss');
 }
 
-/** The signed Monatsmeldung opened again, back at the payroll table. */
-async function toPayroll(app: Locator): Promise<void> {
+/** The signed Monatsmeldung opened again, back at the table of the people. */
+async function toPeople(app: Locator): Promise<void> {
   await press(app, 'Unterschrift zurücknehmen');
-  for (let i = 0; i < 20 && (await heading(app)) !== PAYROLL; i++) await press(app, 'Zurück');
+  for (let i = 0; i < 20 && (await heading(app)) !== PEOPLE; i++) await press(app, 'Zurück');
 }
-const PAYROLL = 'Was soll für diesen Monat abgerechnet werden?';
-const calendarOf = (person: number) => async (app: Locator) => {
-  await toPayroll(app);
-  await app.locator(`[id="payroll-r${person}/kalender"]`).click();
-};
+const PEOPLE = 'Wer war im Abrechnungsmonat beschäftigt?';
 
 const SCREENS: readonly Screen[] = [
   {
@@ -127,25 +122,19 @@ const SCREENS: readonly Screen[] = [
     shows: (app) => app.locator('.question').getByRole('radiogroup'),
   },
   {
-    name: 'Lohntabelle mit Lohnarten',
+    name: 'Tabelle',
+    startpunkt: 'monatsmeldung-november-unterschrieben',
+    go: toPeople,
+    shows: (app) => app.locator('fieldset.table-row').first(),
+  },
+  {
+    name: 'Kalender',
     startpunkt: 'monatsmeldung-november-unterschrieben',
     go: async (app) => {
-      await toPayroll(app);
-      await app.getByText('Lohnarten (Spalten) ändern oder ergänzen').click();
+      await toPeople(app);
+      await press(app, 'Weiter');
     },
-    shows: (app) => app.locator('.payroll-columns').first(),
-  },
-  {
-    name: 'Kalender mit Stunden',
-    startpunkt: 'monatsmeldung-november-unterschrieben',
-    go: calendarOf(1),
-    shows: (app) => app.locator('.payroll-days'),
-  },
-  {
-    name: 'Kalender zum Antippen',
-    startpunkt: 'monatsmeldung-november-unterschrieben',
-    go: calendarOf(2),
-    shows: (app) => app.locator('.calendar table'),
+    shows: (app) => app.locator('.calendar table').first(),
   },
   {
     name: 'Unterschrift',
@@ -242,19 +231,6 @@ for (const { name, startpunkt, go, shows } of SCREENS) {
     await expectQuiet(page, found);
   });
 }
-
-test('Tabelle und Kalender', async ({ page }) => {
-  const { found, app } = await openTables(page, { open: ['monatWerte', 'fragVormonat'] });
-  await press(app, 'Weitermachen');
-  await expect.poll(() => heading(app)).toBe(tableField('monatWerte').question);
-  await press(app, 'Zurück');
-  await expect(app.locator('.calendar table').first()).toBeVisible();
-  await expectAccessible(page, '.tr-app', 'Kalender');
-  await press(app, 'Zurück');
-  await expect(app.locator('fieldset.table-row').first()).toBeVisible();
-  await expectAccessible(page, '.tr-app', 'Tabelle');
-  await expectQuiet(page, found);
-});
 
 // The screens only the hosted app has: the public build at an https address, served by Playwright.
 const ORIGIN = 'https://fragebogen.test';

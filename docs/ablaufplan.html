@@ -69,7 +69,7 @@ wird aber nicht mit unterschrieben.</p>
 <li><a href="#steuerfreigabe-1.3.0">Zustimmung zur elektronischen Übermittlung der Steuererklärungen 1.3.0</a> <span class="muted">– Veröffentlicht</span></li>
 <li><a href="#austritt-0.1.0">Austritt: Angaben zum Ende der Beschäftigung 0.1.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
 <li><a href="#eigenbeleg-0.1.0">Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit 0.1.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
-<li><a href="#lohnmeldung-0.2.0">Monatsmeldung: Lohn- und Gehaltsdaten 0.2.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
+<li><a href="#lohnmeldung-0.1.0">Monatsmeldung: Lohn- und Gehaltsdaten 0.1.0</a> <span class="muted">– Entwurf zur fachlichen Freigabe</span></li>
 </ol>
 <h2 id="dienstwagen-1.3.0">Dienstwagen: Überlassung <span class="muted">1.3.0</span></h2>
 <p class="meta">Veröffentlicht · Definition <code>84a5de4d4368a014115bf4ed29ed1c7ca2f6578fb22c059e8bca15ac4581b189</code></p>
@@ -1132,19 +1132,19 @@ wird aber nicht mit unterschrieben.</p>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>
-<h2 id="lohnmeldung-0.2.0">Monatsmeldung: Lohn- und Gehaltsdaten <span class="muted">0.2.0</span></h2>
-<p class="meta">Entwurf zur fachlichen Freigabe · Definition <code>ff765aa10dc41d8def1f9c35d942cf4f90aea2ee98c111a297ada90c94721751</code></p>
+<h2 id="lohnmeldung-0.1.0">Monatsmeldung: Lohn- und Gehaltsdaten <span class="muted">0.1.0</span></h2>
+<p class="meta">Entwurf zur fachlichen Freigabe · Definition <code>fddc8bab694f5af15d87c5ade2eb6a081d2ed0d212cb049dafa13343337f1a58</code></p>
 <p><strong>Diese Fassung gilt für „Abrechnungsmonat“ ab 01.01.2026.</strong></p>
 <div class="limits"><h3>Was dieser Fragebogen nicht abdeckt</h3><ul>
 <li>Die Meldung ersetzt keine Arbeitszeitaufzeichnung (z. B. § 17 MiLoG); sie fasst nur zusammen, was abgerechnet werden soll.</li>
 <li>Ein- und Austritte und Änderungen nennt sie nur als Besonderheiten, Pfändungen gehen sofort und gesondert an die lohnabrechnende Stelle; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.</li>
-<li>Zu Urlaub und Krankheit meldet sie die Tage, bei Stundenlohn auch die ausgefallenen Stunden; Durchschnitte und Entgeltfortzahlung berechnet die Lohnabrechnung.</li>
-<li>Die Lohntabelle fasst höchstens 100 Personen und 20 Lohnarten; weitere Werte kommen gesondert.</li>
+<li>Bei Urlaub und Krankheit meldet sie die Tage, bei Stundenlohn auch die ausgefallenen Stunden; Durchschnitte und Lohnfortzahlung berechnet die Lohnabrechnung.</li>
+<li>Sie fasst höchstens 100 Beschäftigte und je Tabelle der Monatswerte höchstens 100 Zeilen; weitere Werte kommen gesondert.</li>
 </ul></div>
 <div class="order"><h3>Reihenfolge der Stationen</h3><ul>
 <li>Die Reihenfolge der Stationen ist frei: auf einem Gerät nacheinander („Wer füllt jetzt aus?“) oder über die PDF von Station zu Station.</li>
 </ul></div>
-<section class="station" id="lohnmeldung-0.2.0-arbeitgeber">
+<section class="station" id="lohnmeldung-0.1.0-arbeitgeber">
 <h3>Station: Arbeitgeber</h3>
 <p class="meta">Wird gebraucht: immer · unterschreibt</p>
 <p>Zuerst die Hinweise: „Bis wann die Meldung gebraucht wird“, „Arbeitszeit aufzeichnen“.</p>
@@ -1158,19 +1158,24 @@ wird aber nicht mit unterschrieben.</p>
 <li class="step level-0"><span class="num">6</span> <span class="q">Wer gibt die Meldung ab und ist Ansprechperson für Rückfragen?</span><div class="meta">Meldende Person · Text · Pflicht</div></li>
 <li class="step level-0 decision"><span class="num">7</span> <span class="q">Telefon</span><div class="meta">Telefon · Text · Pflicht, wenn „E-Mail“ leer ist</div><div class="when">Pflicht hängt ab von Nr. 8.</div><div class="why">Warum: Für Rückfragen genügt ein Weg: Ohne E-Mail ist das Telefon Pflicht.</div><div class="opens">Weiche: davon hängen Nr. 8 ab.</div></li>
 <li class="step level-0 decision"><span class="num">8</span> <span class="q">E-Mail</span><div class="meta">E-Mail · Text · Pflicht, wenn „Telefon“ leer ist</div><div class="when">Pflicht hängt ab von Nr. 7.</div><div class="why">Warum: Für Rückfragen genügt ein Weg: Ohne Telefon ist die E-Mail Pflicht.</div><div class="opens">Weiche: davon hängen Nr. 7 ab.</div></li>
+<li class="step level-0"><span class="num">9</span> <span class="q">Lohnarten Ihres Betriebs</span><div class="meta">Lohnarten Ihres Betriebs · Text · optional</div></li>
 </ol>
-<h4>Lohntabelle</h4>
+<h4>Mitarbeitende</h4>
 <ol class="flow">
-<li class="step level-0"><span class="num">9</span> <span class="q">Was soll für diesen Monat abgerechnet werden?</span><div class="meta">Lohntabelle · Lohntabelle · Pflicht</div></li>
+<li class="step level-0"><span class="num">10</span> <span class="q">Wer war im Abrechnungsmonat beschäftigt?</span><div class="meta">Mitarbeitende · Tabelle mit den Spalten Familienname, Vorname · Personalnummer · Art der Vergütung · Stundenlohn bzw. Monatsentgelt (brutto) · Im Vormonat · Neue Vergütung gilt ab · scheidet in diesem Monat aus · Urlaub und Krankheit · Ausgefallene Stunden Urlaub (nur wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist) · Ausgefallene Stunden Krankheit (nur wenn bei „Art der Vergütung“ „Stundenlohn“ gewählt ist) · Pflicht</div></li>
+</ol>
+<h4>Werte des Abrechnungsmonats</h4>
+<ol class="flow">
+<li class="step level-0"><span class="num">11</span> <span class="q">Welche Werte sollen für den Abrechnungsmonat abgerechnet werden?</span><div class="meta">Werte für den Abrechnungsmonat · Tabelle mit den Spalten Person · Lohnart · Wert · Bemerkung · optional</div></li>
 </ol>
 <h4>Nachträge für den Vormonat</h4>
 <ol class="flow">
-<li class="step level-0 decision"><span class="num">10</span> <span class="q">Gibt es Werte, die noch für den Vormonat abgerechnet werden sollen, zum Beispiel vergessene Stunden oder Zuschläge?</span><div class="meta">Nachträge für den Vormonat · Ja/Nein · Pflicht</div><div class="opens">Weiche: davon hängen Nr. 11 ab.</div></li>
-<li class="step level-1"><span class="num">11</span> <span class="q">Was soll noch für den Vormonat abgerechnet werden?</span><div class="meta">Nachträge für den Vormonat · Lohntabelle · Pflicht</div><div class="when">Gefragt erst wenn „Nachträge für den Vormonat“ mit „Ja“ beantwortet ist (hängt ab von Nr. 10).</div><div class="why">Warum: Nur wenn es Nachträge für den Vormonat gibt, kommt diese Seite.</div></li>
+<li class="step level-0 decision"><span class="num">12</span> <span class="q">Gibt es Werte, die noch für den Vormonat abgerechnet werden sollen, zum Beispiel Zuschläge?</span><div class="meta">Nachträge für den Vormonat · Ja/Nein · Pflicht</div><div class="opens">Weiche: davon hängen Nr. 13 ab.</div></li>
+<li class="step level-1"><span class="num">13</span> <span class="q">Welche Werte sollen noch für den Vormonat abgerechnet werden?</span><div class="meta">Werte für den Vormonat · Tabelle mit den Spalten Person · Lohnart · Wert · Bemerkung · Pflicht</div><div class="when">Gefragt erst wenn „Nachträge für den Vormonat“ mit „Ja“ beantwortet ist (hängt ab von Nr. 12).</div><div class="why">Warum: Nur wenn es Nachträge für den Vormonat gibt, kommt diese Seite.</div></li>
 </ol>
 <h4>Besonderheiten</h4>
 <ol class="flow">
-<li class="step level-0"><span class="num">12</span> <span class="q">Gibt es Besonderheiten in diesem Monat?</span><div class="meta">Besonderheiten · Text · optional</div></li>
+<li class="step level-0"><span class="num">14</span> <span class="q">Gibt es Besonderheiten in diesem Monat?</span><div class="meta">Besonderheiten · Text · optional</div></li>
 </ol>
 <p class="muted">Danach: Zusammenfassung mit „ändern“, dann Abschluss.</p>
 </section>

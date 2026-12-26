@@ -117,7 +117,6 @@ const TOP_LEVEL: Partial<Record<FieldType, string>> = {
   number: 'pZahl',
   month: 'pMonat',
   repeatGroup: 'pTabelle',
-  payrollTable: 'pLohn',
 };
 const COLUMNS: Partial<Record<FieldType, string>> = {
   date: 'cDatum',
@@ -165,7 +164,6 @@ function skeleton(): FormDefinition {
         inTable('cKalender', 'calendar', { options: marks(), monthFrom: 'pMonat' }),
       ],
     }),
-    field('pLohn', 'person', 'payrollTable', { monthFrom: 'pMonat' }),
     field('pKopie', 'person', 'text', {
       fromRole: { role: 'arbeitgeber', field: 'agText', changeable: true },
     }),
@@ -308,25 +306,6 @@ function rows(file: Crafted, made: FieldValue[]): void {
   if (person) person.pTabelle = [...(person.pTabelle as FieldValue[]), ...made];
 }
 
-const person = (i: number, more: object = {}) => ({
-  rowId: `r${i + 1}`,
-  number: String(i),
-  name: `P${i}`,
-  leaves: false,
-  cells: { c1: '1.00' },
-  rates: { c1: '1.00' },
-  before: { c1: '2.00' },
-  days: [],
-  ...more,
-});
-/** The payroll table with one column for hours, unless `made` names its own. */
-function payroll(file: Crafted, made: { columns?: object[]; rows: object[] }): void {
-  const columns = [{ id: 'c1', kind: 'stunden', number: null, label: 'Stundenlohn' }];
-  if (file.data.person) {
-    file.data.person.pLohn = { columns, ...made } as unknown as FieldValue;
-  }
-}
-
 const table = (file: Crafted): FieldDefinition => anchor(file, 'pTabelle');
 const newColumns = (
   file: Crafted,
@@ -387,35 +366,6 @@ export const AXES: readonly Axis[] = [
   data('eine lange Antwort', (file, bytes) => bothTexts(file, text(bytes / 5, 'x'))),
   data('ein langer Text mit Leerzeichen', (file, bytes) =>
     bothTexts(file, text(bytes / 4, 'x y ')),
-  ),
-  data('viele Personen in der Lohntabelle', (file, bytes) =>
-    payroll(file, { rows: many(bytes, (i) => person(i)) }),
-  ),
-  data('viele Spalten in der Lohntabelle', (file, bytes) => {
-    const columns = many(bytes, (i) => ({
-      id: `c${i + 1}`,
-      kind: 'stunden',
-      number: null,
-      label: `L${i}`,
-    }));
-    payroll(file, { columns, rows: [person(0), person(1)] });
-  }),
-  data('viele Einträge im Kalender einer Person', (file, bytes) =>
-    payroll(file, {
-      rows: [
-        person(0, {
-          days: many(bytes, (i) => `2026-11-${String(1 + (i % 30)).padStart(2, '0')}:c1:1.00`),
-        }),
-      ],
-    }),
-  ),
-  data('langer Name in der Lohntabelle', (file, bytes) =>
-    payroll(file, { rows: [person(0, { name: text(bytes, 'Muster ') }), person(1)] }),
-  ),
-  data('viele Beträge ohne Spalte bei einer Person', (file, bytes) =>
-    payroll(file, {
-      rows: [person(0, { cells: Object.fromEntries(many(bytes, (i) => [`k${i}`, '1.00'])) })],
-    }),
   ),
   data('viele leere Zeilen im Text', (file, bytes) =>
     bothTexts(file, `x${text(bytes / 8, '\n')}x`),

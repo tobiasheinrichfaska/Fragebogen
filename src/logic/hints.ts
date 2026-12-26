@@ -45,7 +45,6 @@ import {
 } from './data/rechengroessen';
 import { PLZ_FORMATE } from './data/plzFormate';
 import { SEPA_LAENDER } from './data/sepaLaender';
-import { payrollHints, payrollMonth, type PayrollHint } from './payrollHints';
 import { monthAfter, regelaltersgrenze } from './regelaltersgrenze';
 
 export interface HintResult {
@@ -4973,7 +4972,6 @@ export function checkHints(questionnaire: Questionnaire, definition: FormDefinit
       ...written('fromRoleMore', fromRoleHints(questionnaire, definition, valueOf)),
       ...written('prefilledLaterMore', prefilledLaterHints(questionnaire, definition)),
       ...written('paperMore', paperHints(questionnaire, definition, results)),
-      ...payrollTableHints(definition, valueOf),
     ].map(({ id, message, detail }) => ({ id, message, detail })),
   ];
 }
@@ -5014,24 +5012,7 @@ export function fillingHints(
       (hint) => hint.role === role && hint.earlier,
     ),
   );
-  return [
-    ...defined,
-    ...earlier,
-    ...calendarHints(definition, role, values.valueOf),
-    ...payrollTableHints(definition, values.valueOf, role),
-  ];
-}
-
-/** What looks wrong in the payroll tables, of one role or of all. */
-function payrollTableHints(
-  definition: FormDefinition,
-  valueOf: (id: FieldId) => FieldValue,
-  role?: RoleId,
-): PayrollHint[] {
-  return definition.sections
-    .flatMap((section) => section.fields)
-    .filter((field) => field.type === 'payrollTable' && (role ?? field.role) === field.role)
-    .flatMap((field) => payrollHints(field, valueOf(field.id), payrollMonth(field, valueOf)));
+  return [...defined, ...earlier, ...calendarHints(definition, role, values.valueOf)];
 }
 
 /**

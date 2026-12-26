@@ -36,11 +36,6 @@ const TOGETHER: readonly (readonly string[])[] = [
   ['eine volle Tabelle', 'viele Spalten mit amtlicher Liste'],
   ['eine volle Tabelle', 'lange Hilfen an Spalten'],
   ['eine Tabellenzeile mit vielen fremden Zellen', 'Vorschläge aus früheren Antworten'],
-  // People × wage types × days of the payroll table.
-  ['viele Personen in der Lohntabelle', 'viele Fassungen'],
-  ['viele Spalten in der Lohntabelle', 'viele Einträge im Kalender einer Person'],
-  ['langer Name in der Lohntabelle', 'viele Fassungen'],
-  ['viele Beträge ohne Spalte bei einer Person'],
   // Options × answers, conditions and labels that name them.
   ['viele angekreuzte Antworten', 'Bedingung über viele Antworten', 'viele Antwortmöglichkeiten'],
   ['viele unbekannte Mehrfachantworten', 'Antworten mit eigener Bedingung', 'Stammdaten je Fall'],

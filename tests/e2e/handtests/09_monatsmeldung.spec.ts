@@ -10,7 +10,6 @@ import {
   openTestApp,
   press,
 } from '../app';
-import { openTables } from '../tables';
 
 const FORM = 'Monatsmeldung: Lohn- und Gehaltsdaten';
 const FIELDS = formFields('lohnmeldung', true);
@@ -34,13 +33,27 @@ async function colour(day: Locator): Promise<number[]> {
   return (rgb.match(/\d+/g) ?? []).slice(0, 3).map(Number);
 }
 
-test('first draft: a calendar per person, hours only with an hourly wage, suggested wage types', async ({
+test('MT-94: a calendar per person, hours only with an hourly wage, suggested wage types', async ({
   page,
 }) => {
-  const { found, app } = await openTables(page, {
-    open: ['mitarbeitende', 'monatWerte', 'fragVormonat'],
-  });
-  await press(app, 'Weitermachen');
+  await page.clock.setFixedTime(new Date('2026-11-08T10:00:00+01:00'));
+  const { found, app } = await openTestApp(page);
+  await press(app, FORM);
+  if ((await heading(app)) === 'Wer füllt jetzt aus?') await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(
+    app,
+    FIELDS,
+    {
+      abrechnungsmonat: '11.2026',
+      agFirma: 'Beispiel Bau GmbH',
+      agBetriebsnummer: '12345671',
+      mandantennummer: '99999',
+      ansprechpartner: 'Jürgen Beispiel',
+      ansprechpartnerEmail: 'lohn@example.org',
+      lohnarten: '1000 Stundenlohn\n2000 Nachtzuschlag 25 %',
+    },
+    'mitarbeitende',
+  );
   await expect.poll(() => heading(app)).toBe('Wer war im Abrechnungsmonat beschäftigt?');
 
   await press(app, 'Mitarbeiter/in hinzufügen');
@@ -140,8 +153,8 @@ test('first draft: a calendar per person, hours only with an hourly wage, sugges
   await expect(person).toHaveValue('Musterfrau, Erika');
   await cell(values, 'Wert').locator('input').fill('100');
 
-  await app.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
-  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
+  await next(app);
+  await answerUntil(app, FIELDS, { fragVormonat: 'Nein' });
   const summary = app
     .locator('.card')
     .filter({ has: page.locator('h2', { hasText: 'Zusammenfassung' }) });
@@ -155,10 +168,27 @@ test('first draft: a calendar per person, hours only with an hourly wage, sugges
   await expectQuiet(page, found);
 });
 
-test('first draft: a table takes as many rows as its form allows', async ({ page }) => {
+test('a table takes as many rows as its form allows: 100 people in the Monatsmeldung', async ({
+  page,
+}) => {
   // The draft lets its tables take 100 rows (Tobias 2026-11-15); the button used to stop at 30.
-  const { found, app } = await openTables(page, { open: ['mitarbeitende', 'fragVormonat'] });
-  await press(app, 'Weitermachen');
+  const { found, app } = await openTestApp(page);
+  await press(app, FORM);
+  if ((await heading(app)) === 'Wer füllt jetzt aus?') await press(app, 'Ich bin: Arbeitgeber');
+  await answerUntil(
+    app,
+    FIELDS,
+    {
+      abrechnungsmonat: '11.2026',
+      agFirma: 'Beispiel Bau GmbH',
+      agBetriebsnummer: '12345671',
+      mandantennummer: '99999',
+      ansprechpartner: 'Jürgen Beispiel',
+      ansprechpartnerEmail: 'lohn@example.org',
+      lohnarten: '1000 Stundenlohn',
+    },
+    'mitarbeitende',
+  );
   await press(app, 'Mitarbeiter/in hinzufügen');
   for (let n = 2; n <= 100; n++) {
     // Fails within seconds, not after the test's three minutes, when the button stops early.
@@ -174,103 +204,6 @@ test('first draft: a table takes as many rows as its form allows', async ({ page
   await expectQuiet(page, found);
 });
 
-// --- The payroll table of the draft 0.2.0 (Tobias 2026-12-26) ---------------------------------------------
-
-const QUESTION = 'Was soll für diesen Monat abgerechnet werden?';
-const HEAD = {
-  abrechnungsmonat: '11.2026',
-  agFirma: 'Beispiel Bau GmbH',
-  agBetriebsnummer: '12345671',
-  mandantennummer: '99999',
-  ansprechpartner: 'Jürgen Beispiel',
-  ansprechpartnerEmail: 'lohn@example.org',
-};
-/** A box of the payroll table: person 1 … and what it is for. */
-const at = (app: Locator, person: number, what: string) =>
-  app.locator(`[id="payroll-r${person}/${what}"]`);
-
-async function toTable(app: Locator): Promise<void> {
-  await press(app, FORM);
-  if ((await heading(app)) === 'Wer füllt jetzt aus?') await press(app, 'Ich bin: Arbeitgeber');
-  await answerUntil(app, FIELDS, HEAD, 'lohntabelle');
-  await expect.poll(() => heading(app)).toBe(QUESTION);
-}
-const summary = (app: Locator) =>
-  app.locator('.card').filter({ has: app.page().locator('h2', { hasText: 'Zusammenfassung' }) });
-
-test('MT-94: one row per person, one column per wage type, typed like in a spreadsheet', async ({
-  page,
-}) => {
-  const { found, app } = await openTestApp(page);
-  await toTable(app);
-  // The table starts with one empty row.
-  await at(app, 1, 'number').focus();
-  await page.keyboard.type('34');
-  await page.keyboard.press('Tab');
-  await page.keyboard.type('Tobias');
-  await page.keyboard.press('Tab');
-  await page.keyboard.type('1500');
-  await press(app, 'Person hinzufügen');
-  await expect(at(app, 2, 'number')).toBeFocused();
-  await at(app, 2, 'name').fill('Max');
-  await at(app, 2, 'wert/c1').focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(at(app, 1, 'wert/c1')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(at(app, 2, 'wert/c1')).toBeFocused();
-  await at(app, 2, 'wert/c2').fill('10');
-  await at(app, 2, 'satz/c2').fill('15');
-  await next(app);
-  await answerUntil(app, FIELDS, { fragVormonat: 'Nein' });
-  const table = summary(app).getByRole('table');
-  await expect(table.getByRole('row').nth(1)).toContainText('34');
-  await expect(table.getByRole('row').nth(1)).toContainText('1.500,00 €');
-  await expect(table.getByRole('row').nth(2)).toContainText('10,00');
-  await expect(table.getByRole('row').nth(2)).toContainText('15,00 €');
-  await expectQuiet(page, found);
-});
-
-test('a wrong amount is refused at its box, and the text stays', async ({ page }) => {
-  const { found, app } = await openTestApp(page);
-  await toTable(app);
-  await at(app, 1, 'name').fill('Tobias');
-  await at(app, 1, 'wert/c1').fill('viel');
-  await app.locator('.nav .primary').click();
-  await expect(at(app, 1, 'wert/c1')).toBeFocused();
-  await expect(at(app, 1, 'wert/c1')).toHaveAttribute('aria-invalid', 'true');
-  await expect(at(app, 1, 'wert/c1')).toHaveValue('viel');
-  await expect(app.locator('.field-error')).toBeInViewport({ ratio: 1 });
-  await expectQuiet(page, found);
-});
-
-test('the calendar gives the sums; going back to typing asks and keeps them', async ({ page }) => {
-  const { found, app } = await openTestApp(page);
-  await toTable(app);
-  await at(app, 1, 'name').fill('Max');
-  await at(app, 1, 'satz/c2').fill('15');
-  await at(app, 1, 'kalender').click();
-  await expect.poll(() => heading(app)).toBe('Kalender: Max, November 2026');
-  const day = (date: string) => app.locator(`[data-day="${date}"]`);
-  await day('2026-11-02').getByRole('textbox').fill('8');
-  await day('2026-11-03').getByRole('textbox').fill('4');
-  await day('2026-11-03').getByRole('button', { name: 'weiterer Eintrag' }).click();
-  await day('2026-11-03').getByRole('combobox').nth(1).selectOption({ label: 'krank' });
-  await day('2026-11-03').getByRole('textbox').nth(1).fill('4');
-  await press(app, 'Fertig');
-  await expect.poll(() => heading(app)).toBe(QUESTION);
-  await expect(at(app, 1, 'wert/c2')).toContainText('12,00');
-  await expect(at(app, 1, 'wert/krank')).toContainText('1');
-  await expect(at(app, 1, 'wert/krankheitslohn')).toContainText('4,00');
-  // The sum is no box: „bearbeiten“ opens the calendar again.
-  await expect(at(app, 1, 'wert/c2')).toHaveRole('button');
-  await at(app, 1, 'wert/c2').click();
-  await press(app, 'Ohne Kalender');
-  await page.getByRole('button', { name: 'Kalender entfernen' }).click();
-  await expect.poll(() => heading(app)).toBe(QUESTION);
-  await expect(at(app, 1, 'wert/c2')).toHaveValue('12,00');
-  await expectQuiet(page, found);
-});
-
 test("MT-95: last month's report fills the next one", async ({ page }, testInfo) => {
   test.slow();
   await page.clock.setFixedTime(new Date('2026-11-08T10:00:00+01:00'));
@@ -278,9 +211,15 @@ test("MT-95: last month's report fills the next one", async ({ page }, testInfo)
   const stand = app
     .locator('section.card')
     .filter({ has: page.locator('h2', { hasText: 'Stand' }) });
-  const file = testInfo.outputPath('november.pdf');
-  const november = await download(page, stand, 'PDF erstellen', file);
+  const november = await download(
+    page,
+    stand,
+    'PDF erstellen',
+    testInfo.outputPath('november.pdf'),
+  );
+  expect(november.name).toMatch(/\.pdf$/);
   await press(app, 'Fragebogen schließen');
+
   await press(app, FORM);
   await expect.poll(() => heading(app)).toBe('Wer füllt jetzt aus?');
   await app.locator('.take-over input[type=file]').setInputFiles(november.path);
@@ -288,42 +227,52 @@ test("MT-95: last month's report fills the next one", async ({ page }, testInfo)
     /Arbeitgeber: \d+ Angaben übernommen, 2 Hinweise schon bestätigt\./,
   );
   await press(app, 'Weitermachen');
-  await app.getByRole('button', { name: /^Zur Zusammenfassung/ }).click();
-  await expect(summary(app)).toContainText('Dezember 2026');
-  await summary(app)
-    .locator('.summary-row')
-    .filter({ has: page.locator('dt', { hasText: 'Lohntabelle' }) })
-    .getByRole('button', { name: 'ändern' })
-    .click();
-  // Max has left; the salary and the rate are there, hours and calendar are empty.
-  await expect(app.locator('.payroll-table tbody tr')).toHaveCount(2);
-  await expect(at(app, 1, 'name')).toHaveValue('Erika Musterfrau');
-  await expect(at(app, 1, 'satz/c2')).toHaveValue('14,50');
-  await expect(at(app, 1, 'wert/c2')).toHaveValue('');
-  await expect(at(app, 2, 'wert/c1')).toHaveValue('1.500,00');
-  await at(app, 2, 'wert/c1').fill('1600');
-  await press(app, 'Zurück zur Zusammenfassung');
-  await expect(summary(app)).toContainText('(bisher 1.500,00 €)');
-  await expectQuiet(page, found);
-});
 
-test('wage types from the link are the columns; the employer adds one', async ({ page }) => {
-  const { found, app } = await openTestApp(page);
-  await press(app, 'Stammdaten-Link');
-  await app.locator('#master-opens').selectOption('lohnmeldung');
-  const columns = app.locator('.payroll-columns');
-  await columns.getByRole('combobox').selectOption({ label: 'Stunden mit Stundensatz' });
-  await columns.getByRole('button', { name: 'Hinzufügen' }).click();
-  await columns
-    .getByLabel(/Nummer/)
-    .first()
-    .fill('1000');
-  await columns
-    .getByLabel(/Bezeichnung/)
-    .first()
-    .fill('Stundenlohn');
-  await expect(app.locator('.master-link code, .link-output, textarea, code').last()).toContainText(
-    'lohnarten=',
-  );
+  // Notices confirmed last month are not asked again.
+  await expect.poll(() => heading(app)).not.toMatch(/^(Hinweis|Bis wann|Arbeitszeit)/);
+  for (let i = 0; i < 20 && (await heading(app)) !== 'Abrechnungsmonat'; i++) {
+    await press(app, 'Zurück');
+  }
+  expect(await heading(app)).toBe('Abrechnungsmonat');
+  await expect(app.locator('.question input').first()).toHaveValue('12.2026');
+
+  const filled: Record<string, string> = {
+    'Firma des Arbeitgebers': 'Beispiel Bau GmbH',
+    Mandantennummer: '99999',
+    'Wer gibt die Meldung ab und ist Ansprechperson für Rückfragen?': 'Jürgen Beispiel',
+    'Lohnarten Ihres Betriebs': '1000 Stundenlohn\n2000 Nachtzuschlag 25 %',
+  };
+  const seen = new Set<string>();
+  while ((await heading(app)) !== 'Wer war im Abrechnungsmonat beschäftigt?') {
+    const current = await heading(app);
+    const expected = filled[current];
+    if (expected !== undefined) {
+      await expect(app.locator('.question input, .question textarea').first()).toHaveValue(
+        expected,
+      );
+      seen.add(current);
+    }
+    await next(app);
+  }
+  expect([...seen].sort()).toEqual(Object.keys(filled).sort());
+
+  await expect(app.locator('fieldset.table-row')).toHaveCount(1);
+  const erika = row(app, 0);
+  await expect(erika.locator('legend')).toHaveText('Mitarbeiter/in 1: Musterfrau, Erika');
+  await expect(erika.locator('p.table-cell')).toHaveText('Im Vormonat: 14,50 €');
+  await cell(erika, 'Stundenlohn bzw. Monatsentgelt').locator('input').fill('15,00');
+  await cell(erika, 'Neue Vergütung gilt ab').locator('input').first().fill('01.12.2026');
+
+  await next(app);
+  expect(await heading(app)).toBe('Urlaub und Krankheit in diesem Monat');
+  await expect(erika.locator('.calendar-summary')).toHaveText('Keine Tage markiert.');
+  await expect(erika.locator('.calendar button[aria-pressed=true]')).toHaveCount(0);
+
+  await next(app);
+  await answerUntil(app, FIELDS, {});
+  const summary = app
+    .locator('.card')
+    .filter({ has: page.locator('h2', { hasText: 'Zusammenfassung' }) });
+  await expect(summary).toContainText('Im Vormonat: 14,50 € (geändert)');
   await expectQuiet(page, found);
 });

@@ -20,19 +20,11 @@ import {
   startPart,
 } from '../../src/logic/questionnaire';
 import { completenessGaps, transmissionBlockers } from '../../src/logic/requirements';
-import {
-  FIXTURE_FORMS_DIR,
-  FORMS_DIR,
-  formVersion,
-  readJson,
-  registeredFrom,
-} from '../support/formFiles';
+import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
-// The first draft, replaced by the payroll table of 0.2.0 (payroll.test.ts): its calendars, pages and
-// suggestions stay in the engine, because a file carries its form.
-const firstDraft = (id: string): RegisteredForm =>
-  registeredFrom(readJson(join(FIXTURE_FORMS_DIR, id, '0.1.0.json')));
+const draft = (id: string): RegisteredForm =>
+  registeredFrom(readJson(join(DRAFTS_DIR, id, '0.1.0.json')));
 
 const at = (minute: number) => ({
   local: `2026-10-30T11:${String(minute).padStart(2, '0')}:00.000+01:00`,
@@ -73,8 +65,8 @@ function seal(
 
 // Tobias 2026-11-01: base = last month's report; a block per person with a calendar; Lohnart rows;
 // hours only for an hourly wage; a notice confirmed once stays confirmed while its text is the same.
-describe('first Lohnmeldung draft — taken over from last month', () => {
-  const form = firstDraft('lohnmeldung');
+describe('Lohnmeldung draft — taken over from last month', () => {
+  const form = draft('lohnmeldung');
   const october = (source: RegisteredForm = form) =>
     seal(
       fill(createQuestionnaire(QUESTIONNAIRE_ID, source), source, 'arbeitgeber', {
@@ -170,9 +162,7 @@ describe('first Lohnmeldung draft — taken over from last month', () => {
   });
 
   it('asks again for a notice whose text changed', () => {
-    const changed = structuredClone(
-      readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')),
-    ) as {
+    const changed = structuredClone(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json'))) as {
       version: string;
       infoBlocks: { id: string; text: string }[];
     };
@@ -299,9 +289,7 @@ describe('first Lohnmeldung draft — taken over from last month', () => {
 
 describe('table row rule (carryRowsIf) — definition rules', () => {
   const raw = () =>
-    structuredClone(
-      readJson(join(FIXTURE_FORMS_DIR, 'lohnmeldung', '0.1.0.json')),
-    ) as FormDefinition;
+    structuredClone(readJson(join(DRAFTS_DIR, 'lohnmeldung', '0.1.0.json'))) as FormDefinition;
   const table = (d: FormDefinition, id: string) => {
     const field = d.sections.flatMap((s) => s.fields).find((f) => f.id === id);
     if (!field) throw new Error(`no field ${id}`);
@@ -537,7 +525,7 @@ describe('Dienstwagen — standard only', () => {
 
 // Audit 2026-12-26: the monthly report asked for garnishments, which cannot wait for it (§ 840 ZPO).
 it('sends a garnishment to the payroll office at once, not with the monthly report', () => {
-  const { sections, limits } = formVersion('lohnmeldung', '0.2.0').definition;
+  const { sections, limits } = draft('lohnmeldung').definition;
   const help = sections.flatMap((s) => s.fields).find((f) => f.id === 'besonderheiten')?.help ?? '';
   expect(help.slice(help.indexOf('Hierher gehören'), help.indexOf('Bitte keine'))).not.toContain(
     'Pfändung',

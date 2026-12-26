@@ -47,7 +47,6 @@ import type {
   SystemNote,
 } from './model';
 import { CANON_VERSION, normalizeFieldValue, normalizeText } from './normalize';
-import { isUnanswered } from './payrollTable';
 import {
   FORMAT,
   FORMAT_VERSION,
@@ -575,7 +574,7 @@ export function deferQuestion(
   if (visibility(form.definition, role, draft.data).get(fieldId) !== true) {
     return refuse('fieldNotAvailable', [fieldId]);
   }
-  if (!isUnanswered(draft.data[fieldId])) return refuse('alreadyAnswered', [fieldId]);
+  if ((draft.data[fieldId] ?? null) !== null) return refuse('alreadyAnswered', [fieldId]);
   const marked = new Set([...(draft.deferred ?? []), fieldId]);
   const versions = [...versionsOf(questionnaire, role)];
   versions[versions.length - 1] = withDeferred(

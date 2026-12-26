@@ -20,7 +20,6 @@ import {
   type PartData,
 } from './form';
 import { isPlainObject } from './jcs';
-import { isUnanswered } from './payrollTable';
 import type {
   FieldDefinition,
   FieldId,
@@ -160,7 +159,7 @@ function questionState(
   deferred: ReadonlySet<FieldId>,
   id: FieldId,
 ): QuestionState {
-  if (!isUnanswered(draft.data[id])) return 'answered';
+  if ((draft.data[id] ?? null) !== null) return 'answered';
   return deferred.has(id) ? 'deferred' : 'open';
 }
 
@@ -409,7 +408,7 @@ export function interviewSummary(
         field.role === role &&
         !fixed.has(field.id) &&
         states.get(field.id)?.visible === false &&
-        !isUnanswered(draft.data[field.id]),
+        (draft.data[field.id] ?? null) !== null,
     )
     .map((field) => ({ fieldId: field.id, reason: describeFieldRulesIn(lookup, field).input }));
   const outside = outsideValidity(definition, role, draft.data);

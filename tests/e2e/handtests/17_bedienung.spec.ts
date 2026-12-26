@@ -24,7 +24,6 @@ import {
   TEST_APP,
   toOverview,
 } from '../app';
-import { openTable, openTables, reviseTables, tableField } from '../tables';
 
 const SOFORT = 'Personalfragebogen: Angaben für die Sofortmeldung';
 const SUMMARY_LINK = 'Zur Zusammenfassung – alle Angaben ansehen und ändern';
@@ -277,8 +276,15 @@ test('„Vorerst überspringen“ works on an answer just deleted', async ({ pag
 });
 
 test('„Vorerst überspringen“ works on a table whose rows were just removed', async ({ page }) => {
-  const { found, app } = await reviseTables(page);
-  const question = await openTable(app, 'monatWerte');
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  const table = formFields('lohnmeldung', true).find((field) => field.id === 'monatWerte');
+  await app
+    .locator('.summary-row')
+    .filter({ has: page.locator('dt', { hasText: table?.label ?? '' }) })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await expect.poll(() => heading(app)).toBe(table?.question);
   const rows = app.locator('fieldset.table-row');
   while ((await rows.count()) > 0) {
     await rows
@@ -287,14 +293,26 @@ test('„Vorerst überspringen“ works on a table whose rows were just removed'
       .click();
   }
   await press(app, 'Vorerst überspringen');
-  await expect.poll(() => heading(app)).not.toBe(question);
+  await expect.poll(() => heading(app)).not.toBe(table?.question);
   await expectQuiet(page, found);
 });
 
 test('a required table whose only row is empty is refused like one without rows', async ({
   page,
 }) => {
-  const { found, app } = await reviseTables(page);
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  const fields = formFields('lohnmeldung', true);
+  const openTable = async (id: string) => {
+    const table = fields.find((field) => field.id === id);
+    await app
+      .locator('.summary-row')
+      .filter({ has: page.locator('dt', { hasText: table?.label ?? '' }) })
+      .getByRole('button', { name: /^(ändern|beantworten)$/ })
+      .click();
+    await expect.poll(() => heading(app)).toBe(table?.question);
+    return table?.question;
+  };
   const rows = app.locator('fieldset.table-row');
   const onlyAnEmptyRow = async () => {
     while ((await rows.count()) > 0) {
@@ -306,12 +324,12 @@ test('a required table whose only row is empty is refused like one without rows'
     await app.getByRole('button', { name: /hinzufügen$/ }).click();
   };
   // A voluntary table takes its empty row as none.
-  const values = await openTable(app, 'monatWerte');
+  const values = await openTable('monatWerte');
   await onlyAnEmptyRow();
   await app.locator('.nav .primary').click();
   await expect.poll(() => heading(app)).not.toBe(values);
 
-  const people = await openTable(app, 'mitarbeitende');
+  const people = await openTable('mitarbeitende');
   await onlyAnEmptyRow();
   const error = app.locator('.table-cell .field-error');
   await app.locator('.nav .primary').click();
@@ -699,8 +717,15 @@ test('the message about a refused signature goes once the signature changes', as
 });
 
 test('a refused table leads to the cell that is wrong', async ({ page }) => {
-  const { found, app } = await reviseTables(page);
-  await openTable(app, 'monatWerte');
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  const table = formFields('lohnmeldung', true).find((field) => field.id === 'monatWerte');
+  await app
+    .locator('.summary-row')
+    .filter({ has: page.locator('dt', { hasText: table?.label ?? '' }) })
+    .getByRole('button', { name: 'ändern' })
+    .click();
+  await expect.poll(() => heading(app)).toBe(table?.question);
   const rows = app.locator('fieldset.table-row');
   await expect(rows).not.toHaveCount(0);
   for (let i = 0; i < 4; i++) await press(app, 'Weitere Zeile');
@@ -939,7 +964,9 @@ test('the focus is not lost with the page that asks the password of a link', asy
 });
 
 test('the focus is not lost when a link is read in or days are removed', async ({ page }) => {
-  const { found, app } = await reviseTables(page);
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
   await app
     .locator('.summary-row')
     .filter({ hasText: /^Abrechnungsmonat/ })
@@ -1662,7 +1689,9 @@ async function addValue(app: Locator): Promise<void> {
 test('table rows nobody took over yet count as unsaved, an untouched table does not', async ({
   page,
 }, testInfo) => {
-  const { found, app } = await reviseTables(page);
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
   await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
   await changeValues(app);
   expect(await asksBeforeClosing(page)).toBe(false);
@@ -1856,7 +1885,9 @@ const savedMessage = (app: Locator) =>
 test('„Zwischenstand gespeichert“ goes once a table differs from the file', async ({
   page,
 }, testInfo) => {
-  const { found, app } = await reviseTables(page);
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
   await download(page, app, 'Zwischenstand speichern', testInfo.outputPath('stand.json'));
   await changeValues(app);
   // Only looking keeps it.
@@ -1889,7 +1920,9 @@ const LONG_ENOUGH = 600;
 test('a double click on „entfernen“ takes one row and leaves the next one as it is', async ({
   page,
 }) => {
-  const { found, app } = await reviseTables(page);
+  const { found, app } = await openTestApp(page, 'monatsmeldung-november-unterschrieben');
+  await press(app, 'Neue Fassung beginnen');
+  await expect.poll(() => heading(app)).toBe('Zusammenfassung');
   await app
     .locator('.summary-row')
     .filter({ hasText: 'Musterfrau' })
@@ -1914,13 +1947,16 @@ test('a double click on „entfernen“ takes one row and leaves the next one as
 test('a double click on an entry of the search list never removes the row below the list', async ({
   page,
 }) => {
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Monatsmeldung');
+  await press(app, 'Ich bin: Arbeitgeber');
   const wageTypes = Array.from({ length: 9 }, (_, i) => `${3000 + i * 100} Lohnart ${i + 1}`);
-  const { found, app } = await openTables(page, {
-    open: ['monatWerte', 'fragVormonat'],
-    change: { lohnarten: wageTypes.join('\n') },
-  });
-  await press(app, 'Weitermachen');
-  await expect.poll(() => heading(app)).toBe(tableField('monatWerte').question);
+  await answerUntil(
+    app,
+    formFields('lohnmeldung', true),
+    { lohnarten: wageTypes.join('\n') },
+    'monatWerte',
+  );
   await app.getByRole('button', { name: /hinzufügen$/ }).click();
   const row = app.locator('.table-row').first();
   await row.locator('input').first().fill('Musterfrau, Erika');
@@ -2308,9 +2344,11 @@ test.describe('on the narrowest phone', () => {
   });
 
   test('a long name of a table row leaves the row in its card', async ({ page }) => {
-    const { found, app } = await openTables(page, { open: ['mitarbeitende', 'fragVormonat'] });
-    await press(app, 'Weitermachen');
-    await expect.poll(() => heading(app)).toBe(tableField('mitarbeitende').question);
+    const { found, app } = await openTestApp(page, 'sofortmeldung-vollstaendig');
+    await press(app, 'Fragebogen schließen');
+    await press(app, 'Monatsmeldung');
+    await press(app, 'Ich bin: Arbeitgeber');
+    await answerUntil(app, formFields('lohnmeldung', true), {}, 'mitarbeitende');
     await app.getByRole('button', { name: /hinzufügen$/ }).click();
     const row = app.locator('.table-row').first();
     const name = 'Beispielhausenbergerstettenfeldermann';

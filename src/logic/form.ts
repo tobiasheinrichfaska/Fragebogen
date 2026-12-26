@@ -4,7 +4,6 @@
 import { describeCondition, evaluateCondition, forEachLeaf } from './conditions';
 import { canonicalHash } from './hash';
 import { missingCells } from './normalize';
-import { isUnanswered } from './payrollTable';
 import type {
   FieldDefinition,
   FieldId,
@@ -172,7 +171,7 @@ export function fieldStates(
         {
           visible: isVisible,
           required,
-          missing: (required && isUnanswered(valueOf(field.id))) || incomplete,
+          missing: (required && valueOf(field.id) === null) || incomplete,
         },
       ];
     }),

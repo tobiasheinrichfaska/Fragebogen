@@ -13,7 +13,6 @@ import {
   vorruhestand,
   werkstudent,
 } from './svRegeln';
-import type { FieldValue } from '../../src/logic/model';
 import type { Answers, Cast } from './nichtsGehtUnter';
 
 /** What the rules of the social insurance do not ask about: names, address, account, tax. */
@@ -370,21 +369,12 @@ export const LOHNMELDUNG = (month: string, day: string): Cast => ({
     agBetriebsnummer: '12345671',
     mandantennummer: '10001',
     ansprechpartner: 'Max Muster',
-    lohntabelle: {
-      columns: [{ id: 'c1', kind: 'gehalt', number: null, label: 'Gehalt' }],
-      rows: [
-        {
-          rowId: 'r1',
-          number: null,
-          name: 'Erika Musterfrau',
-          leaves: false,
-          cells: { c1: '2500.00' },
-          rates: {},
-          before: {},
-          days: [day],
-        },
-      ],
-    } as unknown as FieldValue,
+    mitarbeitende: row({
+      maName: 'Musterfrau, Erika',
+      maVerguetungsart: 'monatsentgelt',
+      maVerguetung: '2500.00',
+      maFehltage: [day],
+    }),
     fragVormonat: false,
   },
 });

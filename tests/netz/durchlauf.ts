@@ -51,10 +51,7 @@ import {
 import { canonicalize } from '../../src/logic/jcs';
 import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
-import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
-import * as payroll from '../../src/logic/payrollDraft';
-import { normalizeFieldValue } from '../../src/logic/normalize';
-import { cellField, isDayMark, readPayroll, supplementOf } from '../../src/logic/payrollTable';
+import type { Questionnaire } from '../../src/logic/model';
 import { printedNotices, shadedRoleLabels } from '../../src/logic/pdfContent';
 import { signatureLayout } from '../../src/logic/provenance';
 import { assembleQrPayloads, printOutOf, qrPayloads } from '../../src/logic/qrParts';
@@ -545,10 +542,6 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
       cycleDay(entries, '2026-11-03', calendar.options ?? []).map(entryText);
     }
   });
-  const payrolls = [...fields.values()].filter((f) => f.type === 'payrollTable' && f.role === role);
-  for (const table of payrolls.slice(0, 5)) {
-    payrollWork(watch, table, answers[table.id] ?? null);
-  }
   const summary = watch.run('Zusammenfassung', () => summaryOf(at));
   const confirmed = watch.run('Hinweise bestätigen', () =>
     (summary?.missingNotices ?? []).slice(0, 3).reduce((s, id) => {
@@ -775,48 +768,4 @@ export function everything(watch: Watch, built: Built, file: Crafted): void {
   }
   const open = opened(watch, built.form, built.draft);
   if (open) interview(watch, open, file);
-}
-
-/** What the payroll table and its calendar page do with the first and the fullest person of a file. */
-function payrollWork(watch: Watch, field: FieldDefinition, value: FieldValue): void {
-  const table = watch.run('Lohntabelle lesen', () => readPayroll(value));
-  if (!table) return;
-  const draft = watch.run('Lohntabelle bearbeiten', () => {
-    const own = payroll.addRow(payroll.draftOf(table));
-    const { columns, id } = payroll.addColumn(own.columns, 'betrag');
-    const wider = { ...own, columns };
-    wider.rows.forEach((row) => payroll.hasTypedValue(row));
-    payroll.columnInUse(wider, id);
-    payroll.rawOf(payroll.withValuesOnly(payroll.removeColumn(wider, id)));
-    payroll.draftCells(columns).forEach(({ target }) => cellField(target));
-    supplementOf(table, readPayroll(null));
-    return wider;
-  });
-  if (!draft) return;
-  const { columns, rows } = draft;
-  const fullest = [...rows].sort((a, b) => b.days.length - a.days.length)[0];
-  for (const row of new Set([rows[0], fullest])) {
-    if (!row) continue;
-    watch.run('Kalender einer Person', () => {
-      payroll.entryKinds(columns).forEach(({ id }) => isDayMark(id));
-      payroll.tapsOnly(columns, row);
-      payroll.calendarTotals(columns, row);
-      payroll.typedBesideCalendar(columns, row);
-      payroll.entriesOutsideMonth(row, '2026-11');
-      payroll.calendarToTable(columns, payroll.tapDay(row, '2026-11-30'));
-      payroll.firstHours(columns);
-      // The page shows every day of the month.
-      for (let day = 1; day <= 30; day++) {
-        const date = `2026-11-${String(day).padStart(2, '0')}`;
-        payroll.dayName(date);
-        const entries = payroll.entriesOf(columns, row, date);
-        payroll.entryKeys(columns, row.rowId, entries);
-        if (day === 1) payroll.withDay(columns, row, date, entries);
-      }
-    });
-    watch.run('Lohntabelle prüfen', () => {
-      normalizeFieldValue(field, payroll.rawOf(payroll.changeRow(draft, row.rowId, (r) => r)));
-    });
-    watch.run('Person entfernen', () => payroll.removeRow(draft, row.rowId));
-  }
 }

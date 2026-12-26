@@ -12,7 +12,6 @@ import {
 } from './model';
 import { formatGermanDate, isIsoDate } from './dates';
 import { optionLabelsOf, REFERENCE_SETS } from './options';
-import { isUnanswered } from './payrollTable';
 
 export type LeafCondition = Extract<Condition, { field: FieldId }>;
 export const CONDITION_OPERATORS = [
@@ -170,7 +169,7 @@ const OPERATORS: Readonly<Record<ConditionOperator, OperatorSpec>> = {
   answered: {
     targets: FIELD_TYPES,
     checkOperand: (operand) => (typeof operand === 'boolean' ? undefined : 'expected a boolean'),
-    evaluate: (value, operand) => !isUnanswered(value) === operand,
+    evaluate: (value, operand) => (value !== null) === operand,
     describe: (label, operand) => (operand ? `„${label}“ ausgefüllt ist` : `„${label}“ leer ist`),
   },
 };
