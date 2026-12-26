@@ -1176,7 +1176,7 @@ Key design decisions (details in `docs/plan.md`):
   - Pay below the minimum wage is a hint only (`mindestlohnUnterschritten`): with the minimum wage of the year this job or
     its change starts in (a rise during the job is not named), without known hours only from a stated hourly wage, and not
     where 13:3 weeks, 4.33 weeks or monthly hours rounded to full hours reach it. In a job of less than a month people
-    state the pay of the whole job, so only its whole weeks count, and under a week nothing is said. Minors without a vocational qualification
+    state the pay of the whole job, so only its whole weeks count, and under a week nothing is said; of a job of exactly one month its days from Monday to Friday. Minors without a vocational qualification
     and former long-term unemployed are named in the text, not recognised. At the Kanzlei it gives way to the hints on the
     claim from the agreed hours. 1.4.0 says nothing.
   - In a Minijob that only changes, an exemption from the RV goes on: help texts, reasons and `befreiungGiltWeiter…` say so;
@@ -1926,7 +1926,7 @@ Key design decisions (details in `docs/plan.md`):
   characters its proposals may say …) are refused with a message; a real form that comes near needs a higher limit in the app
   first. Within the limits every step of the app takes less than about two seconds (measured without a
   browser; layout and painting come on top); making the PDF of such a file may take longer.
-- **Bundle ≈ 6.7 MB** as one file (2026-12-26, with the picture decoders of pdf.js and larger fonts; 3.8 MB when its parts were measured on 2026-11-14: pdf.js ≈ 1.5 MB, pdf-lib + fontkit ≈ 0.6 MB,
+- **Bundle ≈ 7.8 MB** as one file (2026-12-26, almost half of it the published form versions, 3.6 MB; 3.8 MB when its parts were measured on 2026-11-14: pdf.js ≈ 1.5 MB, pdf-lib + fontkit ≈ 0.6 MB,
   React ≈ 0.2 MB, fonts, QR libraries). Start in Chromium from `file://`: about 0.4 s, 1.8 s at a
   fourfold slowed CPU; without pdf.js it would be about 0.1 s less, so it is not split off.
 - **PDF text (2026-12-26):** letters outside the Latin script and most symbols print as U+FFFD; the message, the check

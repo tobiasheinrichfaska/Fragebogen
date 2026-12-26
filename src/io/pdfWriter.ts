@@ -420,14 +420,24 @@ export async function writeQuestionnairePdf(
   // one fits, and the label is repeated with „(Fortsetzung)“ on the next page.
   const prepared = (field: FieldDefinition, value: FieldValue | undefined) => {
     const note = footnotes.get(field.id);
-    const shown = `${printedValue(field, value)}${note === undefined ? '' : `  [${note}]`}`;
+    const printed = printedValue(field, value);
+    // Behind the last line of a list or table the mark looked like that line's own (review 2026-12-26).
+    const several = printed.includes('\n');
+    const mark = note === undefined ? '' : `  [${note}]`;
     const lines = layout
-      .printable(shown)
+      .printable(several ? printed : `${printed}${mark}`)
       .split('\n')
-      .flatMap((paragraph) =>
-        wrap(paragraph, fonts.sans, 9.5, valueWidth).map((line, i) => ({ line, starts: i === 0 })),
-      );
-    const label = (text: string) => wrap(layout.printable(text), fonts.sans, 8.5, labelWidth - 6);
+      .flatMap((paragraph) => {
+        // What does not fit in the line of a list goes on under its text, not under the dash.
+        const hanging = paragraph.startsWith('– ') ? '   ' : '';
+        const width = valueWidth - fonts.sans.widthOfTextAtSize(hanging, 9.5);
+        return wrap(paragraph, fonts.sans, 9.5, width).map((line, i) => ({
+          line: i === 0 ? line : `${hanging}${line}`,
+          starts: i === 0,
+        }));
+      });
+    const label = (text: string) =>
+      wrap(layout.printable(several ? `${text}${mark}` : text), fonts.sans, 8.5, labelWidth - 6);
     return { lines, label: label(field.label), goesOn: label(`${field.label} (Fortsetzung)`) };
   };
   /** Lines of a value that fit from the current height down to the bottom margin. */

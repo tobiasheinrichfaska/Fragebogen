@@ -2870,6 +2870,13 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
   };
 }
 
+/** The days from Monday to Friday between two days, both included. */
+function mondayToFriday(from: IsoDate, until: IsoDate): number {
+  const days = dayNumber(until) - dayNumber(from) + 1;
+  const rest = Array.from({ length: days % 7 }, (_, i) => (weekday(from) + i) % 7 < 5);
+  return Math.floor(days / 7) * 5 + rest.filter(Boolean).length;
+}
+
 /**
  * The pay is below the minimum wage of the year this job (or its change) starts in (§ 1 MiLoG; audit
  * 2026-12-26: 1,39 € for 13,90 € went unnoticed): a stated hourly wage by itself, otherwise the monthly pay
@@ -2877,7 +2884,8 @@ function rechtsanspruchUeber(bound: 'minijob' | 'uebergangsbereich'): HintTest {
  * full hours — all pass. An internship for orientation or next to studies is exempt up to three months
  * (§ 22 Abs. 1 Satz 2 Nr. 2, 3 MiLoG); the other exceptions are not known: for hints only. In a job of less
  * than a month people state the pay of the whole job (example 4a of the Geringfügigkeits-Richtlinien 2026:
- * 800 € for 20 days): only its whole weeks count then, and under a week nothing is said. Without a table
+ * 800 € for 20 days): only its whole weeks count then, and under a week nothing is said; in a job of exactly
+ * one month its days from Monday to Friday, 20 in February (review 2026-12-26). Without a table
  * column, so that the employer sees the hint while filling in. Arguments: hourly wage, fixed and expected pay,
  * start, kind and end of an internship, end of an Aushilfe and of a fixed term, then the working-time model
  * with its hours as in `rechtsanspruchUeber`.
@@ -2897,7 +2905,7 @@ const unterMindestlohn: HintTest = {
   ],
   describe: ([wage = '', fixed = '', expected = '', on = '', kind = '', until = '', ...rest]) => {
     const [helper = '', fixedTerm = '', modell = ''] = rest;
-    return `„${wage}“ oder, ohne ihn, „${fixed}“ bzw. „${expected}“ für die Wochenstunden laut „${modell}“ unter dem gesetzlichen Mindestlohn des Jahres von „${on}“ liegt (nicht bei einem Praktikum zur Orientierung oder neben dem Studium laut „${kind}“ von höchstens drei Monaten bis „${until}“; endet die Beschäftigung laut „${until}“, „${helper}“ oder „${fixedTerm}“ vor Ablauf eines Monats, zählen nur ihre ganzen Wochen)`;
+    return `„${wage}“ oder, ohne ihn, „${fixed}“ bzw. „${expected}“ für die Wochenstunden laut „${modell}“ unter dem gesetzlichen Mindestlohn des Jahres von „${on}“ liegt (nicht bei einem Praktikum zur Orientierung oder neben dem Studium laut „${kind}“ von höchstens drei Monaten bis „${until}“; endet die Beschäftigung laut „${until}“, „${helper}“ oder „${fixedTerm}“ vor Ablauf eines Monats, zählen nur ihre ganzen Wochen, nach genau einem Monat dessen Tage von Montag bis Freitag)`;
   },
   run: ([wage, fixed, expected, on, kind, until, helper, fixedTerm, modell, ...times]) => {
     const start = isoOrUndefined(on);
@@ -2918,15 +2926,19 @@ const unterMindestlohn: HintTest = {
     const own = exactWeeklyHours(modell, times.slice(0, 11), times.slice(11));
     if (gross === undefined || !own) return undefined;
     const monthly = own * WOCHEN_JE_MONAT;
-    const fewest = Math.min(own * 4.33, Math.round(monthly));
     const [end] = [until, helper, fixedTerm]
       .map(isoOrUndefined)
       .filter((day) => day !== undefined && day >= start)
       .sort();
-    if (end !== undefined && end < endOfMonths(start, 1)) {
-      const worked = own * Math.floor((dayNumber(end) - dayNumber(start) + 1) / 7);
+    const month = endOfMonths(start, 1);
+    if (end !== undefined && end <= month) {
+      const weeks =
+        end < month
+          ? Math.floor((dayNumber(end) - dayNumber(start) + 1) / 7)
+          : mondayToFriday(start, end) / 5;
+      const worked = own * weeks;
       return {
-        holds: gross < Math.floor(Math.min(worked, fewest) * minimum + 1e-6),
+        holds: gross < Math.floor(worked * minimum + 1e-6),
         detail:
           worked === 0
             ? []
@@ -2935,6 +2947,7 @@ const unterMindestlohn: HintTest = {
               ],
       };
     }
+    const fewest = Math.min(own * 4.33, Math.round(monthly));
     return {
       // Whole cents, and no cent lost to the binary fraction.
       holds: gross < Math.floor(fewest * minimum + 1e-6),

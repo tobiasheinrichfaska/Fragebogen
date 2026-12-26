@@ -166,7 +166,10 @@ export function flowGuide(session: Session, complete: boolean, link: boolean): F
         },
         {
           who: 'Zum Schluss',
-          what: `Fertigen Fragebogen (${finished}) selbst schicken an: ${recipient}.`,
+          what:
+            complete && deviceOf(session, organiser) === 'unknown'
+              ? `Der fertige Fragebogen geht an: ${recipient}, dort zu den Unterlagen.`
+              : `Fertigen Fragebogen (${finished}) selbst schicken an: ${recipient}.`,
           state: complete ? 'now' : 'later',
         },
       ],
@@ -198,13 +201,14 @@ export function flowGuide(session: Session, complete: boolean, link: boolean): F
     steps.push({ who: 'Noch offen', what: 'Punkte unter „Stand“ klären.', state: 'now' });
   }
   const receives = organiserReceives(definition);
-  const device = receives && organiser && complete ? deviceOf(session, organiser) : undefined;
+  const device = complete ? deviceOf(session, organiser) : undefined;
+  const named = device === undefined ? !receives : device === 'organiser' || !receives;
   steps.push({
-    who: organiser && (!receives || device === 'organiser') ? organiser.label : 'Zum Schluss',
+    who: organiser && named && device !== 'unknown' ? organiser.label : 'Zum Schluss',
     what:
-      device === 'organiser'
+      device === 'organiser' && receives
         ? 'Fertige PDF zu den Unterlagen nehmen.'
-        : device === 'unknown'
+        : device === 'unknown' || (device === 'other' && receives)
           ? `Der fertige Fragebogen geht an: ${recipient}, dort zu den Unterlagen.`
           : `Fertigen Fragebogen (${finished}) ${receives ? 'zurückschicken' : 'schicken'} an: ${recipient}.`,
     state: complete ? 'now' : 'later',
@@ -228,7 +232,7 @@ export interface WhatNow {
   /**
    * Who gets the questionnaire next, for the text that goes with it; undefined: nobody yet. `button`:
    * what leads on there, where it is not „Ich bin: …“ (a part begun already, a signature given again);
-   * `perhapsHere`: this may be the recipient's own device, the app cannot tell.
+   * `perhapsHere`: this may be that station's own device, the app cannot tell.
    */
   to?: {
     label: string;
@@ -249,15 +253,21 @@ const WAITING: ReadonlySet<BlockerCode> = new Set<BlockerCode>([
 ]);
 
 /**
- * Whose device this is, as far as the app can tell from where the parts came: the organiser's, or that
- * of somebody who filled in another part; unknown when every part came from a file or link.
+ * Whose device this is, as far as the app can tell from where the parts came: the organiser's, or one where
+ * another part was filled in — mostly that person's own, but the organiser may have opened its file and let
+ * them sign there; unknown when every part came from a file or link. Only the first is sure, so the texts for
+ * the others name both (review 2026-12-26).
  */
-function deviceOf(session: Session, organiser: RoleDefinition): 'organiser' | 'other' | 'unknown' {
+function deviceOf(
+  session: Session,
+  organiser: RoleDefinition | undefined,
+): 'organiser' | 'other' | 'unknown' {
   const here = session.form.definition.roles.flatMap((role) => {
     const hash = latestSealed(session.questionnaire, role.id)?.seal?.contentHash;
     return hash !== undefined && session.arrivals[hash]?.source === 'same-device' ? [role.id] : [];
   });
-  return here.length === 0 ? 'unknown' : here.includes(organiser.id) ? 'organiser' : 'other';
+  if (here.length === 0) return 'unknown';
+  return organiser && here.includes(organiser.id) ? 'organiser' : 'other';
 }
 
 /** What the person at this device does next (done screen, overview). `link`: a link is offered. */
@@ -315,42 +325,42 @@ export function whatNow(
   const either = link ? 'die PDF oder den Link unten' : 'die PDF';
   const recipient = definition.recipient.label;
   const organiser = organiserOf(definition);
-  const device = organiser && deviceOf(session, organiser);
-  const receives = organiserReceives(definition);
-  if (receives && device === 'unknown') {
+  const device = deviceOf(session, organiser);
+  const single = definition.roles.length === 1;
+  const maybe = (label: string, then: string) =>
+    `Ist das schon ein Gerät von: ${label}? Dann ${then}`;
+  if (organiserReceives(definition)) {
+    const file = 'erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.';
+    const back = `Schicken Sie selbst ${either} zurück an: ${recipient}.`;
+    return device === 'organiser'
+      ? { title, lines: ['Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'] }
+      : {
+          title,
+          lines:
+            device === 'other'
+              ? [back, maybe(recipient, file)]
+              : [maybe(recipient, file), `Sonst: ${back}`],
+          to: { label: recipient, as: 'recipient', perhapsHere: true },
+        };
+  }
+  if (organiser && !single && device === 'other') {
     return {
       title,
       lines: [
-        `Hat ${recipient} den Fragebogen vor sich: Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.`,
-        `Sonst: Schicken Sie selbst ${either} zurück an: ${recipient}.`,
+        `Schicken Sie selbst ${either} zurück an: ${organiser.label}. Von dort geht der Fragebogen an: ${recipient}.`,
+        maybe(organiser.label, `gleich weiter an: ${recipient}.`),
       ],
-      to: { label: recipient, as: 'recipient', perhapsHere: true },
+      to: { label: organiser.label, as: 'forward', perhapsHere: true },
     };
   }
-  if (organiser && device === 'other') {
-    return receives
-      ? {
-          title,
-          lines: [`Schicken Sie selbst ${either} zurück an: ${recipient}.`],
-          to: { label: recipient, as: 'recipient' },
-        }
-      : {
-          title,
-          lines: [
-            `Schicken Sie selbst ${either} zurück an: ${organiser.label}. Von dort geht der Fragebogen an: ${recipient}.`,
-          ],
-          to: { label: organiser.label, as: 'forward' },
-        };
-  }
-  if (organiser && definition.roles.length > 1 && receives) {
-    return { title, lines: ['Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.'] };
-  }
+  const unsure = device === 'unknown';
   return {
     title,
     lines: [
-      `${organiser && definition.roles.length > 1 ? `${organiser.label}: ` : ''}Schicken Sie selbst ${either} an: ${recipient}. Die App verschickt nichts.`,
+      `${organiser && !single ? `${organiser.label}: ` : ''}Schicken Sie selbst ${either} an: ${recipient}. Die App verschickt nichts.`,
+      ...(unsure ? [maybe(recipient, 'ist nichts mehr zu schicken.')] : []),
     ],
-    to: { label: recipient, as: 'recipient' },
+    to: { label: recipient, as: 'recipient', ...(unsure ? { perhapsHere: true } : {}) },
   };
 }
 
@@ -366,6 +376,7 @@ export function messageFor(
   link: boolean,
 ): string {
   const recipient = definition.recipient.label;
+  const organiser = organiserOf(definition);
   const app = appAddress ?? 'die Fragebogen-App';
   const back = link ? 'PDF oder den Link' : 'PDF';
   const password = locked ? ['Das Kennwort bekommen Sie getrennt von mir.', ''] : [];
@@ -380,8 +391,9 @@ export function messageFor(
             : `1. Speichern Sie die Datei aus dieser Nachricht, öffnen Sie ${app}, und wählen Sie dort „Datei öffnen …“.`,
           `2. Fragt die App, wer jetzt ausfüllt, wählen Sie ${to.button ? `bei „${to.label}“ den Knopf ${to.button}` : `„Ich bin: ${to.label}“`}. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.`,
           `3. Zum Schluss sagt die App, wie es weitergeht. ${
-            organiserOf(definition)?.label !== to.label
-              ? `Schicken Sie mir dann die ${back} zurück.`
+            organiser?.label !== to.label
+              ? // Not „mir“: the first account holder may have sent it, and it goes to the Kanzlei.
+                `Schicken Sie dann die ${back} an: ${organiserReceives(definition) ? recipient : (organiser?.label ?? recipient)}.`
               : organiserReceives(definition)
                 ? 'Erstellen Sie dann die PDF, und nehmen Sie sie zu Ihren Unterlagen.'
                 : `Schicken Sie dann die ${back} an: ${recipient}.`

@@ -301,7 +301,7 @@ steht er vorn. `because` ist mit `showIf` Pflicht und nur mit ihm erlaubt.
   einer Beschäftigung, die bei jedem Entgelt kurzfristig ist);
   `unterMindestlohn` (Stundenlohn, Monatsentgelt, erwarteter Verdienst, Beginn, Art und Ende des Praktikums, Ende der Aushilfe und der Befristung, Arbeitszeitmodell und dieselben
   13 Stundenfelder: der Stundenlohn oder, ohne ihn, das Monatsentgelt für die Wochenstunden liegt unter dem Mindestlohn des Jahres, in dem
-  die Beschäftigung beginnt; ein Praktikum zur Orientierung oder neben dem Studium bis drei Monate zählt nicht, bei weniger als einem Monat zählen nur die ganzen Wochen, ohne Stunden kein
+  die Beschäftigung beginnt; ein Praktikum zur Orientierung oder neben dem Studium bis drei Monate zählt nicht, bei weniger als einem Monat zählen nur die ganzen Wochen, bei genau einem seine Tage von Montag bis Freitag, ohne Stunden kein
   Ergebnis; ohne Tabellenspalten, also auch mit `showWhileFilling` möglich); `monatserster` (Datum: es ist der Erste eines Monats);
   `kurzfristigBefristetBisDreiMonate` (wie die
   Aushilfe-Tests, mit „befristet bis“ als Ende: höchstens drei Monate, im landwirtschaftlichen Betrieb 15 Wochen, bei einer Änderung ab dem Ersteintritt gerechnet, befristet und sonst kurzfristig); `kurzfristigBefristetBisDreiMonateBisGeringfuegigkeitsgrenze`

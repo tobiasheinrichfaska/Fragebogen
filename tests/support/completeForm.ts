@@ -23,7 +23,7 @@ import { candidates, type Strategy } from './sampleAnswers';
 
 const AT = { local: '2026-12-26T10:00:00.000+01:00', utc: '2026-12-26T09:00:00.000Z' };
 
-/** Answers by field id that go before the invented ones. */
+/** Answers by field id that go before the invented ones, in place of a preselection or earlier answer too. */
 type Given = Readonly<Record<string, unknown>>;
 
 function filled(base: Session, roleId: string, strategy: Strategy, given: Given): Session {
@@ -38,7 +38,7 @@ function filled(base: Session, roleId: string, strategy: Strategy, given: Given)
     else {
       const field = fields.get(step.fieldId);
       if (!field) throw new Error(`no field ${step.fieldId}`);
-      if (step.state !== 'answered') {
+      if (step.state !== 'answered' || field.id in given) {
         const data = currentPart(s.questionnaire, roleId)?.data ?? {};
         const invented = candidates(s.form.definition, field, strategy, data);
         const taken = [...(field.id in given ? [given[field.id]] : []), ...invented]

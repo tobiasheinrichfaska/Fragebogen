@@ -116,7 +116,14 @@ describe('the Sofortmeldung, employer first', () => {
       to: { label: 'Lohnabrechnende Stelle', as: 'recipient' },
     });
     // The employer who opens the person's PDF as well.
-    expect(whatNow(elsewhere(s2), false).to?.label).toBe('Lohnabrechnende Stelle');
+    expect(whatNow(elsewhere(s2), false)).toEqual({
+      title: 'Alle nötigen Teile sind abgeschlossen',
+      lines: [
+        'Arbeitgeber: Schicken Sie selbst die PDF an: Lohnabrechnende Stelle. Die App verschickt nichts.',
+        'Ist das schon ein Gerät von: Lohnabrechnende Stelle? Dann ist nichts mehr zu schicken.',
+      ],
+      to: { label: 'Lohnabrechnende Stelle', as: 'recipient', perhapsHere: true },
+    });
   });
 
   it('at the person’s own device it goes back to the employer first', () => {
@@ -125,8 +132,11 @@ describe('the Sofortmeldung, employer first', () => {
       title: 'Alle nötigen Teile sind abgeschlossen',
       lines: [
         'Schicken Sie selbst die PDF oder den Link unten zurück an: Arbeitgeber. Von dort geht der Fragebogen an: Lohnabrechnende Stelle.',
+        // The employer who opened its own file and let the person sign there was told to send it to
+        // itself (review 2026-12-26).
+        'Ist das schon ein Gerät von: Arbeitgeber? Dann gleich weiter an: Lohnabrechnende Stelle.',
       ],
-      to: { label: 'Arbeitgeber', as: 'forward' },
+      to: { label: 'Arbeitgeber', as: 'forward', perhapsHere: true },
     });
   });
 });
@@ -248,19 +258,26 @@ describe('a form the Kanzlei prefills (SEPA-Mandat, Zustimmung)', () => {
     const s1 = completeRole(s0, 'kanzlei', 'first');
     expect(whatNow(s1, true).to?.label).toBe('Kontoinhaberin oder Kontoinhaber');
     const s2 = completeRole(elsewhere(s1), 'kontoinhaber', 'first');
+    expect(guide(completeRole(s0, 'kanzlei', 'first')).steps.at(-1)?.what).toBe(
+      'Fertigen Fragebogen (PDF oder Link) zurückschicken an: Kanzlei.',
+    );
+    // Mostly the holder's own device; the Kanzlei may have opened its file and let them sign there.
     expect(guide(s2).steps.at(-1)).toEqual({
       who: 'Zum Schluss',
-      what: 'Fertigen Fragebogen (PDF oder Link) zurückschicken an: Kanzlei.',
+      what: 'Der fertige Fragebogen geht an: Kanzlei, dort zu den Unterlagen.',
       state: 'now',
     });
-    expect(whatNow(s2, false).lines).toEqual(['Schicken Sie selbst die PDF zurück an: Kanzlei.']);
+    expect(whatNow(s2, false).lines).toEqual([
+      'Schicken Sie selbst die PDF zurück an: Kanzlei.',
+      'Ist das schon ein Gerät von: Kanzlei? Dann erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.',
+    ]);
     // Opened from the file: at the Kanzlei, which has it back, or once more at the holder's. The box said
     // „zurückschicken an: Kanzlei“ to the Kanzlei itself (review 2026-12-26).
     const opened = elsewhere(s2);
     expect(whatNow(opened, true)).toEqual({
       title: 'Alle nötigen Teile sind abgeschlossen',
       lines: [
-        'Hat Kanzlei den Fragebogen vor sich: Erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.',
+        'Ist das schon ein Gerät von: Kanzlei? Dann erstellen Sie die PDF, und nehmen Sie sie zu Ihren Unterlagen.',
         'Sonst: Schicken Sie selbst die PDF oder den Link unten zurück an: Kanzlei.',
       ],
       to: { label: 'Kanzlei', as: 'recipient', perhapsHere: true },
@@ -305,6 +322,13 @@ it('one person alone: fill in, make the PDF, send it', () => {
   expect(whatNow(done, false).lines).toEqual([
     'Schicken Sie selbst die PDF an: Lohnabrechnende Stelle. Die App verschickt nichts.',
   ]);
+  // Opened from the link by the recipient, who was told to send it to itself (review 2026-12-26).
+  expect(whatNow(elsewhere(done), false).lines[1]).toBe(
+    'Ist das schon ein Gerät von: Lohnabrechnende Stelle? Dann ist nichts mehr zu schicken.',
+  );
+  expect(guide(elsewhere(done)).steps.at(-1)?.what).toBe(
+    'Der fertige Fragebogen geht an: Lohnabrechnende Stelle, dort zu den Unterlagen.',
+  );
 });
 
 it('parts that no longer hold together send the reader to „Stand“', () => {
@@ -328,6 +352,25 @@ it('parts that no longer hold together send the reader to „Stand“', () => {
   expect(now.to).toBeUndefined();
 });
 
+// Review 2026-12-26: the first holder's message asked for it back („Schicken Sie mir …“), the app sent the second
+// holder to the Kanzlei.
+it('a second account holder is sent to the Kanzlei by the message and by the app', () => {
+  const kanzlei = completeRole(start('sepa-mandat', '1.4.0'), 'kanzlei', 'first');
+  const holder = completeRole(elsewhere(kanzlei), 'kontoinhaber', 'first', undefined, {
+    weitereKontoinhaber: true,
+    verfuegung: 'gemeinsam',
+  });
+  const now = whatNow(holder, true);
+  expect(now.to?.label).toMatch(/^Zweite/);
+  expect(messageFor(holder.form.definition, now.to ?? never(), undefined, false, true)).toContain(
+    'Schicken Sie dann die PDF oder den Link an: Kanzlei.',
+  );
+  const second = completeRole(elsewhere(holder), 'mitinhaber', 'first');
+  expect(whatNow(second, true).lines[0]).toBe(
+    'Schicken Sie selbst die PDF oder den Link unten zurück an: Kanzlei.',
+  );
+});
+
 describe('the text for the message', () => {
   const { definition } = formVersion('sofortmeldung', '1.2.0');
 
@@ -347,7 +390,7 @@ describe('the text for the message', () => {
       So geht es:
       1. Öffnen Sie den Link in dieser Nachricht. Haben Sie stattdessen eine Datei bekommen, öffnen Sie https://fragebogen.example/ und wählen dort „Datei öffnen …“.
       2. Fragt die App, wer jetzt ausfüllt, wählen Sie „Ich bin: Beschäftigte Person“. Füllen Sie Ihren Teil aus, und schließen Sie ihn ab.
-      3. Zum Schluss sagt die App, wie es weitergeht. Schicken Sie mir dann die PDF oder den Link zurück.
+      3. Zum Schluss sagt die App, wie es weitergeht. Schicken Sie dann die PDF oder den Link an: Arbeitgeber.
 
       Das Kennwort bekommen Sie getrennt von mir.
 

@@ -80,7 +80,7 @@ function pdfjs(): Promise<PdfJsLike> {
 const finishedPdf = (to: WhatNow['to']): string => {
   if (to === undefined) return 'Nehmen Sie sie zu Ihren Unterlagen.';
   return to.perhapsHere
-    ? `Sie gehört zu den Unterlagen von: ${to.label}.`
+    ? `Sie geht an: ${to.label}.`
     : `Bitte schicken Sie die Datei selbst an: ${to.label}.`;
 };
 
