@@ -1560,6 +1560,18 @@ table.sheet tr.sheet-mask th {
   padding-right: 0.25rem;
 }
 
+@media (max-width: 600px) {
+  .payroll-sums th,
+  .payroll-sums td {
+    padding-right: 0.35rem;
+    font-size: 0.9rem;
+  }
+
+  .payroll-sums th {
+    overflow-wrap: anywhere;
+  }
+}
+
 .payroll-sums tfoot th,
 .payroll-sums tfoot td {
   color: var(--fg);
