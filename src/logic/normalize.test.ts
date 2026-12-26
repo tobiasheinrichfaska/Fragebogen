@@ -43,6 +43,8 @@ describe('normalizeText', () => {
     ['Max\u00a0Mustermann', 'Max Mustermann'],
     ['Max\r\nMustermann', 'Max Mustermann'],
     ['Zoe\u0308', 'Zoë'], // NFD → NFC
+    // Direction marks of a copied phone number or address-book entry (audit 2026-12-26).
+    ['\u202aErika\u202c \u200eMuster\u2069mann\u061c', 'Erika Mustermann'],
     ['Mus\u00adter\u200bmann\ufeff', 'Mustermann'],
     ['Abc\u0007\u0000def', 'Abcdef'],
     ['\u2003 \u3000', ''],

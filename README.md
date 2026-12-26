@@ -37,8 +37,9 @@ Mieterselbstauskunft.
   überprüfbar.
 - Die Prüfsummen (SHA-256) und die Hash-Kette zwischen den Stationen machen versehentliche oder
   naive Änderungen sichtbar. Sie schützen **nicht** gegen jemanden, der alles neu erzeugt.
-- Wo das Gesetz die **Schriftform** verlangt (z. B. beim Antrag auf Befreiung von der
-  Rentenversicherungspflicht im Minijob), ersetzt die App sie nicht. Belehrungen, die auf Papier
+- Wo das Gesetz die **Schriftform** verlangt (z. B. bei der Befristung eines Arbeitsvertrags),
+  ersetzt die App sie nicht. Auch der Antrag auf Befreiung von der Rentenversicherungspflicht im
+  Minijob bleibt auf Papier, obwohl das Gesetz ihn auch elektronisch zulässt. Belehrungen, die auf Papier
   erfolgen müssen, werden auf Papier ausgehändigt. Im Fragebogen wird dann nur bestätigt, dass dies
   geschehen ist.
 - Die App verspricht keine „Rechtsgültigkeit“ und ist keine Rechtsberatung. Hintergründe stehen in

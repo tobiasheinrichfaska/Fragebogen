@@ -7,6 +7,7 @@ import { sha256Hex } from '../../src/logic/hash';
 import { noticeHash, sealableData } from '../../src/logic/form';
 import { definitionHash, type RegisteredForm } from '../../src/logic/formRegistry';
 import { HINT_TESTS } from '../../src/logic/hints';
+import { fieldKey } from '../../src/logic/masterData';
 import { mergeHashOf } from '../../src/logic/mergeRecord';
 import type {
   ChoiceOption,
@@ -847,6 +848,12 @@ export const AXES: readonly Axis[] = [
       (id) => field(id, 'arbeitgeber', 'text', { masterData: id }),
       () => 'x',
     );
+  }),
+  // As many as a link holds; the one that opens this form may name any question of the station.
+  form('viele Fragen, die der Link einzeln vorbelegt', (file, bytes) => {
+    const made = newFields(file, bytes, (id) => field(id, 'arbeitgeber', 'text'));
+    for (const { id } of made.slice(0, 200)) file.master[fieldKey(id)] = 'x';
+    file.open = 'arbeitgeber';
   }),
   form('Stammdaten je Fall', (file, bytes) => {
     const own = field(idOf(file, 0), 'person', 'choice', {

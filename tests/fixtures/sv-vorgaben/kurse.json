@@ -1439,7 +1439,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-12-31"
       },
-      "hinweis": "Gleicher Regelweg wie ST-FZPMJ, jetzt mit Schlüsseln aus dem Original. Den Wunsch nach RV-Befreiung fragt der Fragebogen nur bei „Minijob“ aus Sicht der Person; ohne Befreiung 6100. Wochenstunden in der Vorlesungszeit nennt die Quelle nicht (angenommen 10)."
+      "hinweis": "Gleicher Regelweg wie ST-FZPMJ, jetzt mit Schlüsseln aus dem Original. Den Wunsch nach RV-Befreiung fragt der Fragebogen bis 1.3.0 nur bei „Minijob“ oder offener Art aus Sicht der Person, seit 1.4.0 auch hier; der Fall lässt ihn offen, ohne Befreiung 6100. Wochenstunden in der Vorlesungszeit nennt die Quelle nicht (angenommen 10)."
     },
     {
       "id": "VL-20",
@@ -1645,7 +1645,7 @@
         "agBefristet": true,
         "agBefristetBis": "2026-09-30"
       },
-      "hinweis": "Wie ST-VP0, aber Nachpraktikum. Eine Antwort „ohne Arbeitsentgelt“ fehlt dem Fragebogen; abgebildet mit 0,00 € Monatsentgelt (Befund H in sv-vorgaben.md). Status „sonstiges“, weil die Person nicht mehr studiert."
+      "hinweis": "Wie ST-VP0, aber Nachpraktikum. Eine Antwort „ohne Arbeitsentgelt“ fehlt dem Fragebogen; abgebildet mit 0,00 € Monatsentgelt. Status „sonstiges“, weil die Person nicht mehr studiert."
     },
     {
       "id": "VL-24",
@@ -2919,7 +2919,7 @@
         "agBeschaeftigungsart": "minijob",
         "agBefristet": false
       },
-      "hinweis": "Bestätigt GFR-21 (Übergangsbereich 1: die Beamtenbezüge zählen nicht). Beamtenbezüge im Fragebogen als Zeile „beamter“ mit angenommenem Betrag (Befund F)."
+      "hinweis": "Bestätigt GFR-21 (Übergangsbereich 1: die Beamtenbezüge zählen nicht). Beamtenbezüge im Fragebogen als Zeile „beamter“ mit angenommenem Betrag."
     },
     {
       "id": "VL-46",

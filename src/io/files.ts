@@ -82,6 +82,32 @@ export async function shareFile(out: OutFile): Promise<'shared' | 'cancelled' | 
   }
 }
 
+/** Whether the device's share sheet takes a link (Tobias 2026-12-26: „freigeben“). */
+export function canShareLink(url: string): boolean {
+  try {
+    return typeof navigator.share === 'function' && navigator.canShare?.({ url }) !== false;
+  } catch {
+    return false;
+  }
+}
+
+/** Hands a link to the share sheet; one sheet at a time, as for a file. */
+export async function shareLink(
+  url: string,
+  title: string,
+): Promise<'shared' | 'cancelled' | 'failed'> {
+  if (sharing) return 'cancelled';
+  sharing = true;
+  try {
+    await navigator.share({ url, title });
+    return 'shared';
+  } catch (error) {
+    return error instanceof DOMException && error.name === 'AbortError' ? 'cancelled' : 'failed';
+  } finally {
+    sharing = false;
+  }
+}
+
 export type ReadResult = { ok: true; bytes: Uint8Array } | { ok: false; message: string };
 
 export async function readFileBytes(file: File): Promise<ReadResult> {

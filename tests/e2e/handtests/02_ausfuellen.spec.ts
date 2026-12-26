@@ -119,7 +119,9 @@ test('MT-11: the employer answers one question per screen, the summary normalise
   await expect(app.locator('.interview-head progress')).toBeVisible();
   const next = app.getByRole('button', { name: 'Weiter', exact: true });
   await expect(next).toBeDisabled();
-  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
+  // „Ja“ is preselected: who has a Betriebsnummer only goes on.
+  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Haben Sie schon eine Betriebsnummer?');
+  expect(await tap(app, 'Weiter')).toBe('Wie lautet die Betriebsnummer?');
   await expect(next).toBeDisabled();
   // The space is the point: the app takes it out.
   expect(await type(app, '1234 5671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
@@ -165,6 +167,8 @@ test('MT-11: the published version asks the Wirtschaftsbereich only once it has 
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
+  // Since 1.3.0 the app asks first whether there is a number yet (preselected „Ja“).
+  await tap(app, 'Weiter');
   expect(await type(app, '1234 5671')).toBe(
     branch?.question ?? 'Wie lautet der Familienname der beschäftigten Person?',
   );
@@ -182,7 +186,9 @@ test('MT-11: a new step takes the focus, the arrow keys move between the answers
   const title = app.locator('.card h2').first();
   // The button pressed went with the overview: the first step takes the lost focus (cycle 3, 3).
   await expect(title).toBeFocused();
-  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Wie lautet die Betriebsnummer?');
+  expect(await type(app, 'Beispiel Bau GmbH')).toBe('Haben Sie schon eine Betriebsnummer?');
+  await expect(title).toBeFocused();
+  expect(await tap(app, 'Weiter')).toBe('Wie lautet die Betriebsnummer?');
   await expect(title).toBeFocused();
   expect(await type(app, '12345671')).toBe('Zu welchem Wirtschaftsbereich gehört der Betrieb?');
   await expect(title).toBeFocused();
@@ -330,6 +336,7 @@ test('MT-12: invalid input is named at the field, the date mask helps typing', a
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
+  await tap(app, 'Weiter');
   const input = app.locator('.question input').first();
   const error = app.locator('.question .field-error');
   await input.fill('1234567');
@@ -514,6 +521,7 @@ test('MT-15: an interim file names no person and opens again at the first open q
   await press(app, SOFORT);
   await tap(app, 'Ich bin: Arbeitgeber');
   await type(app, 'Beispiel Bau GmbH');
+  await tap(app, 'Weiter');
   await tap(app, 'Vorerst überspringen');
   const branch = formFields('sofortmeldung', false).find((field) => field.id === 'agBranche');
   if ((await heading(app)) === branch?.question) {

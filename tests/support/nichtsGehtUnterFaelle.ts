@@ -67,6 +67,7 @@ const PERSON: Answers = {
 const EMPLOYER: Answers = {
   agFirma: 'Muster GmbH',
   agNummernVorhanden: 'beide',
+  agBetriebsnummerVorhanden: true,
   agBetriebsnummer: '12345671',
   agSteuernummer: '2181508150',
   agFamilienname: 'Musterfrau',
@@ -229,6 +230,34 @@ export const CASES = {
     cast(
       person({ artLautVereinbarung: 'unbekannt', ruhendeBeschaeftigung: 'nein', ...p }),
       employer({ agBeschaeftigungsart: 'pruefen', ...a }),
+    ),
+  // Opens what no other case asks: the day somebody left working life, and whether the
+  // Regelaltersgrenze is reached, which the birth date alone does not say (audit 2026-12-26).
+  haushalt: (p = {}, a = {}) =>
+    cast(
+      person({
+        geburtsdatum: '1960-10-01',
+        status: 'haushalt',
+        artLautVereinbarung: 'aushilfe',
+        ragErreicht: 'nein',
+        vorbeschJahr: true,
+        vorbeschaeftigungen: row({
+          vbArbeitgeber: 'Beispiel AG',
+          vbVon: '2026-01-01',
+          vbBis: '2026-02-20',
+          vbArt: 'mehr',
+          vbArbeitstage: '35',
+          vbEntgeltMonat: '1500.00',
+        }),
+        ausgeschiedenSeit: '2026-02-21',
+        ...p,
+      }),
+      shortTerm({
+        agKurzfristigBis: '2026-04-30',
+        agBefristetBis: '2026-04-30',
+        agKurzfristigArbeitstage: '40',
+        ...a,
+      }),
     ),
 } satisfies Record<string, Case>;
 export type CaseName = keyof typeof CASES;

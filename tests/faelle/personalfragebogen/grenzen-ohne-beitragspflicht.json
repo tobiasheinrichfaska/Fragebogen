@@ -338,7 +338,7 @@
     {
       "id": "PF-GOB-05",
       "titel": "Freiwilliges Praktikum mit 2.000 € bis Jahresende neben einer Hauptbeschäftigung",
-      "sachverhalt": "Länger als drei Monate, also versicherungspflichtig. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
+      "sachverhalt": "Mit 18 Wochenstunden bis Jahresende länger als drei Monate und mehr als 70 Arbeitstage, also versicherungspflichtig. Hier fallen Beiträge an oder können anfallen. Zusammen mit den 5.500 € der anderen Beschäftigung sind beide Grenzen überschritten: Alle drei Hinweise erscheinen.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin mit einem Minijob",
@@ -394,6 +394,7 @@
         "arbeitgeber": {
           "wie": "Werkstudentenjob, 18 Stunden",
           "antworten": {
+            "agWochenstunden": "30.00",
             "agMonatsentgelt": "2000.00",
             "agVorlesungszeitStunden": "30.00"
           }

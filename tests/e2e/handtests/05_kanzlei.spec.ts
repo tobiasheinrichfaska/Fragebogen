@@ -22,7 +22,7 @@ import { buildPackage, packageText } from '../../../src/logic/dataPackage';
 import type { RegisteredForm } from '../../../src/logic/formRegistry';
 import type { Questionnaire } from '../../../src/logic/model';
 import { buildStartPoint, isFormStart, parseStartPoint } from '../../../src/logic/startPoints';
-import { newestPublished, readJson } from '../../support/formFiles';
+import { formVersion, newestPublished, readJson } from '../../support/formFiles';
 
 const START_DIR = fileURLToPath(new URL('../../../manual_tests/startpunkte/', import.meta.url));
 const MAPPING = fileURLToPath(new URL('../../../config/export.local.json', import.meta.url));
@@ -235,7 +235,7 @@ test('MT-40: several files of one questionnaire read in at once count once', asy
   await expect(list).toHaveCount(2);
   for (const file of ['weitergabe.pdf', 'vollstaendig.pdf']) {
     await expect(list.filter({ hasText: file })).toContainText(
-      `Personalfragebogen: Angaben für die Sofortmeldung 1.2.0 · Fragebogen ${id}`,
+      `Personalfragebogen: Angaben für die Sofortmeldung 1.3.0 · Fragebogen ${id}`,
     );
   }
   const group = card(app, new RegExp(`· ${id}$`));
@@ -267,7 +267,7 @@ test('MT-40: the same file chosen again counts once', async ({ page }, testInfo)
   const reports = inboxCard(app).locator('details.file-reports');
   await reports.locator('summary').click();
   await expect(reports.locator('.banner').last()).toHaveText(
-    'vollstaendig.pdf: Diese Datei ist schon eingelesen; sie zählt einmal.',
+    'vollstaendig.pdf: Das ist schon eingelesen und zählt einmal.',
   );
   await expectQuiet(page, found);
 });
@@ -346,7 +346,7 @@ test('MT-41: the form view, the PDF for the personnel file and the JSON of the K
   const filed = await download(
     page,
     group,
-    'PDF für die Personalakte',
+    'PDF zur Ablage',
     testInfo.outputPath('personalakte.pdf'),
   );
   expect(filed.name).toMatch(/^Sofortmeldung_[0-9a-f]{8}_vollstaendig\.pdf$/);
@@ -407,7 +407,7 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
     ((await heads.nth(n).textContent()) ?? '').replace(/^.* am (.*) aus .*$/, '$1');
   expect(await when(1)).toMatch(/\d\d\.\d\d\.\d{4}/);
   expect(await when(1)).toBe(await when(2));
-  await expect(group.getByRole('button', { name: 'PDF für die Personalakte' })).toHaveCount(0);
+  await expect(group.getByRole('button', { name: 'PDF zur Ablage' })).toHaveCount(0);
 
   await conflict.getByRole('button', { name: 'Diese Fassung gilt' }).nth(1).click();
   await expect(conflict).toHaveCount(0);
@@ -420,7 +420,7 @@ test('MT-42: two versions that do not build on each other wait for the Kanzlei t
   );
   // A contradiction is a hint for the Kanzlei; it does not block the output.
   await expect(warning(group, 'Widersprüche:')).toContainText(/Die Vornamen weichen .* ab\./);
-  await expect(group.getByRole('button', { name: 'PDF für die Personalakte' })).toBeEnabled();
+  await expect(group.getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
 
   await decisions.getByRole('button', { name: 'zurücknehmen' }).click();
   await expect(conflict.getByRole('alert')).toContainText(
@@ -467,6 +467,71 @@ test('MT-43: questionnaires without a shared id are merged only on the Kanzlei d
   await expectQuiet(page, found);
 });
 
+// Audit 2026-12-26: the person writes one first name, the firm two. Nothing said that the missing part
+// lay in the inbox, and there was no way to join the two.
+test('a missing part under a differently written name is named and joined by hand', async ({
+  page,
+}) => {
+  const { found, app } = await openTestApp(page, 'kanzlei-zweiter-vorname');
+  const groups = card(app, /^Personalfragebogen: Angaben für die Sofortmeldung · /);
+  await expect(groups).toHaveCount(3);
+  await expect(card(app, 'Gehören diese Fragebögen zusammen?')).toHaveCount(0);
+
+  // The card of the person: the firm that names a similar person openly, the other one folded.
+  const person = groups.filter({ hasText: 'Erika Maria' }).filter({ hasText: 'Nowak, Marek' });
+  await expect(person).toHaveCount(1);
+  const offer = person.locator('.join-offer');
+  await expect(offer.locator('h3')).toHaveText(
+    'Liegt der fehlende Teil in einem anderen Fragebogen?',
+  );
+  const near = offer.locator(':scope > ul > li');
+  await expect(near).toHaveCount(1);
+  await expect(near).toContainText('Musterfrau, Erika Maria');
+  await expect(near).toContainText('Sofortmeldung_Arbeitgeber.pdf');
+  await expect(near).toContainText('Übereinstimmend: Familienname');
+  await expect(near).toContainText('Vornamen verschieden: Erika / Erika Maria');
+  const folded = offer.locator('details');
+  await expect(folded.getByText('Nowak, Marek')).toBeHidden();
+  await folded.getByText('Fragebögen ohne übereinstimmenden Namen ansehen (1)').click();
+  await expect(folded.getByText('Nowak, Marek')).toBeVisible();
+  await expect(folded).toContainText('Familienname verschieden: Musterfrau / Nowak');
+
+  await near.getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(groups).toHaveCount(2);
+  const joined = groups.filter({ hasText: 'Ihre Entscheidungen' });
+  // Whichever of the two cards goes on: it has the focus and stands in sight.
+  await expect(joined.locator('h2')).toBeFocused();
+  await expect(joined.locator('h2')).toBeInViewport();
+  // The Kanzlei still reads that the names differ, and the other firm is no longer named here.
+  await expect(warning(joined, 'Widersprüche:')).toContainText(/Die Vornamen weichen .* ab\./);
+  await expect(joined.locator('.join-offer')).toHaveCount(0);
+  await expect(joined).toContainText(/Zusammengeführt: Fragebogen [0-9a-f]{8} und [0-9a-f]{8}\./);
+
+  await joined.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(groups).toHaveCount(3);
+
+  // The other way round, from the card of the firm: with the pair of ids one of the two cards goes.
+  const firmCard = groups.filter({ hasText: 'Vornamen verschieden: Erika Maria / Erika' });
+  await firmCard.locator('.join-offer').getByRole('button', { name: 'Zusammenführen' }).click();
+  await expect(groups).toHaveCount(2);
+  await expect(joined.locator('h2')).toBeFocused();
+  await expect(joined.locator('h2')).toBeInViewport();
+  await joined.getByRole('button', { name: 'zurücknehmen' }).click();
+  await expect(groups).toHaveCount(3);
+
+  // The same person in an older version of the form: no button, but the way out.
+  const older = formVersion('sofortmeldung', '1.1.0');
+  const id = '11111111-1111-4111-8111-111111111111';
+  const firm = ofStartPoint('sofortmeldung-arbeitgeber-abgeschlossen', older, id);
+  await fileInput(app).setInputFiles(interimFile('aeltere_Fassung.json', firm, older));
+  const apart = near.filter({ hasText: 'aeltere_Fassung.json' });
+  await expect(apart).toContainText('Übereinstimmend: Familienname, Vornamen');
+  await expect(apart).toContainText('mit verschiedenen Fassungen des Formulars');
+  await expect(apart).toContainText('Einer davon muss neu ausgefüllt werden');
+  await expect(apart.getByRole('button')).toHaveCount(0);
+  await expectQuiet(page, found);
+});
+
 // The SV cases of MT-44, MT-45 (another job) and MT-88 run one level lower with the same start
 // points and the lines the Kanzlei reads (tests/testbereich/startPointsSv.test.ts, 2026-11-14);
 // MT-45 below shows a proposal on the screen and in the personnel-file PDF.
@@ -495,7 +560,7 @@ test('MT-45: the proposed Personengruppe, on screen and on the check sheet', asy
   const filed = await download(
     page,
     group,
-    'PDF für die Personalakte',
+    'PDF zur Ablage',
     testInfo.outputPath('personalakte.pdf'),
   );
   const squeezed = (await pdfPages(filed.path)).join('').replace(/\s+/g, '');
@@ -657,12 +722,7 @@ test('MT-69: the Erfassungsblatt as a PDF of its own for the personnel file', as
 
   // One document per file: the PDF for the personnel file carries no Erfassungsblatt.
   const group = card(app, new RegExp(`^${PFB} · `));
-  const filed = await download(
-    page,
-    group,
-    'PDF für die Personalakte',
-    testInfo.outputPath('akte.pdf'),
-  );
+  const filed = await download(page, group, 'PDF zur Ablage', testInfo.outputPath('akte.pdf'));
   expect((await text(filed.path)).includes('Erfassungsblatt'), 'no sheet in the PDF').toBe(false);
   await expectQuiet(page, found);
 });
@@ -702,9 +762,12 @@ async function completeLater(page: Page, title: string, path: string): Promise<v
   await expect(exp.locator('.export-mode')).toContainText(
     `Bitte in ${title} vergleichen: Mitarbeiter 42 ist Musterfrau, Erika, Eintritt 02.11.2026.`,
   );
+  await expect(
+    exp.locator('.banner-warning').filter({ hasText: 'Frühere Einträge beendet die Datei nicht' }),
+  ).toContainText('sonst kann das alte Entgelt neben dem neuen weiterlaufen');
   const completed = await importFile(page, exp, path);
   expect(completed.question).toBe(
-    `Sicherheitsfrage: Gehört die Mitarbeiternummer 42 (aus dem Fragebogen) in ${title} beim Mandanten 10001 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`,
+    `Sicherheitsfrage: Gehört die Mitarbeiternummer 42 (aus dem Fragebogen) in ${title} beim Mandanten 10001 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.`,
   );
   // Selected, not created a second time.
   expect(completed.text.split('[Mitarbeiter]').length - 1, 'selected only').toBe(1);
@@ -792,7 +855,7 @@ test('MT-71: the health insurer from the list or typed freely, and the safety qu
   await exp.getByRole('radio', { name: 'vorhandenen Mitarbeiter ergänzen' }).check();
   const imported = await importFile(page, exp, testInfo.outputPath('import.txt'));
   expect(imported.question).toBe(
-    `Sicherheitsfrage: Gehört die Mitarbeiternummer 7 (eingetragen) in ${mapping.title} beim Mandanten 10001 zu Musterfrau, Erika? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.`,
+    `Sicherheitsfrage: Gehört die Mitarbeiternummer 7 (eingetragen) in ${mapping.title} beim Mandanten 10001 zu Musterfrau, Erika? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.`,
   );
   expect(imported.name).toBe(`${mapping.target}_Stammdaten_10001_7.txt`);
   await expectQuiet(page, found);
@@ -835,11 +898,10 @@ test('MT-72: Kinderfreibeträge in half steps with − and +', async ({ page }) 
 
 const NOW = { local: '2026-11-08T10:00:00.000+01:00', utc: '2026-11-08T09:00:00.000Z' };
 
-/** The complete Personalfragebogen of the start point, as a questionnaire with this id. */
-function completePfb(questionnaireId: string) {
-  const parsed = parseStartPoint(readJson(join(START_DIR, 'personalfragebogen-vollstaendig.json')));
+/** The questionnaire of a start point, filled in with this version of its form. */
+function ofStartPoint(id: string, form: RegisteredForm, questionnaireId: string) {
+  const parsed = parseStartPoint(readJson(join(START_DIR, `${id}.json`)));
   if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('no form start point');
-  const form = newestPublished('personalfragebogen');
   const built = buildStartPoint(parsed.point, form, {
     questionnaireId,
     nonce: () => '0123456789abcdef0123456789abcdef',
@@ -858,7 +920,13 @@ function completePfb(questionnaireId: string) {
     },
   });
   if (!built.ok) throw new Error(built.problems.join(', '));
-  return { form, whole: built.session.questionnaire };
+  return built.session.questionnaire;
+}
+
+/** The complete Personalfragebogen of the start point, as a questionnaire with this id. */
+function completePfb(questionnaireId: string) {
+  const form = newestPublished('personalfragebogen');
+  return { form, whole: ofStartPoint('personalfragebogen-vollstaendig', form, questionnaireId) };
 }
 
 /** The questionnaire as an interim file to read in. */

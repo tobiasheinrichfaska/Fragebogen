@@ -5,6 +5,8 @@
 // 2. docs/sv-varianten/: kinds of employment × pay × person, each with Personengruppe and
 //    Beitragsgruppen, for review by a person;
 // 3. rules every variant must keep (DEÜV Anlage 16 and more). Fictitious data.
+// All three on version 1.0.0; the later versions are held by the case collection (tests/faelle/) and
+// the calculators of tests/netz/.
 import { join } from 'node:path';
 import type { DerivationResult } from '../../src/logic/derivations';
 import { derivationImpact, impactReport } from '../../src/logic/derivationImpact';

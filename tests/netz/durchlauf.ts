@@ -20,7 +20,9 @@ import {
 } from '../../src/logic/exportMapping';
 import { fileNameFor } from '../../src/logic/fileNames';
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
-import { fieldsById } from '../../src/logic/form';
+import { fieldsById, roleLabel } from '../../src/logic/form';
+import { printedValue } from '../../src/logic/display';
+import { messageFor, pdfHead } from '../../src/logic/flowGuide';
 import { sha256Hex } from '../../src/logic/hash';
 import { checkHints, hintLine } from '../../src/logic/hints';
 import {
@@ -41,11 +43,13 @@ import {
 import {
   holdsOtherMasterData,
   joinedMasterData,
+  linkDataFor,
   masterDataForRole,
   masterDataRolesText,
+  unusableFieldKeys,
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
-import { buildLugImport } from '../../src/logic/lugImport';
+import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { Questionnaire } from '../../src/logic/model';
 import { printedNotices, shadedRoleLabels } from '../../src/logic/pdfContent';
@@ -75,6 +79,7 @@ import {
   markSaved,
   nextStep,
   noticeFromSummary,
+  passingWarnings,
   previousStep,
   quickAnswer,
   reopen,
@@ -90,7 +95,9 @@ import {
   type SessionResult,
 } from '../../src/logic/session';
 import {
+  lockedTransferLink,
   parseTransferFragment,
+  transferFragmentsIn,
   transferFragment,
   transferOffer,
   transferPackageText,
@@ -138,7 +145,10 @@ export interface Problem {
   what: string;
 }
 
-/** What went wrong in one file; the measured times are for tuning the net (NETZ=zeiten). */
+/**
+ * What went wrong in one file, and how long each step took: verbundeneTeile.ts compares the times to
+ * find work that grows where two parts act on each other.
+ */
 export class Watch {
   readonly problems: Problem[] = [];
   readonly times: { step: string; ms: number }[] = [];
@@ -320,6 +330,17 @@ export function overview(watch: Watch, session: Session, role: string): void {
   } as unknown as ComponentProps<typeof DoneScreen>);
   watch.screen('Formularansicht', FormView, { questionnaire, definition: form.definition });
   watch.run('nächste Rolle', () => roleToFillNext(session));
+  watch.run('Text für die Nachricht', () =>
+    (['next', 'forward', 'recipient'] as const).map((as) =>
+      messageFor(
+        form.definition,
+        { label: roleLabel(form.definition, role), as },
+        ADDRESS,
+        true,
+        true,
+      ),
+    ),
+  );
   for (const { id } of form.definition.roles) {
     watch.run('Entwurf verwerfen', () => {
       dropDraftQuestion(session, id);
@@ -339,6 +360,10 @@ export function pdfLogic(watch: Watch, session: Session): void {
     completenessGaps(questionnaire, form).map(blockerLine),
     transmissionBlockers(questionnaire, form).map(blockerLine),
     fileNameFor(definition.id, questionnaire.questionnaireId, 'complete'),
+    pdfHead(questionnaire, form, completenessGaps(questionnaire, form), ADDRESS),
+    [...fieldsById(definition).values()].map((field) =>
+      printedValue(field, currentPart(questionnaire, field.role)?.data[field.id]),
+    ),
   ]);
   watch.run('PDF: Prüfblatt', () => [
     findingLines(verifyQuestionnaire(questionnaire, { registry: registryOf([form]) })),
@@ -394,7 +419,9 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
   watch.run('Link erstellen und lesen', () => {
     const made = transferFragment(questionnaire);
     const long = canonicalize(questionnaire.parts);
-    parseTransferFragment(made.ok ? made.fragment : `#weitergabe=3&pruef=x&daten=${long}`);
+    const fragment = made.ok ? made.fragment : `#weitergabe=3&pruef=x&daten=${long}`;
+    lockedTransferLink(fragment);
+    transferFragmentsIn(`${long}\n${ADDRESS}${fragment}\n${long}`).map(parseTransferFragment);
     parseMasterDataFragment(
       fragmentOf(`${ADDRESS}#stammdaten=1&firma=${encodeURIComponent(long)}`),
     );
@@ -411,6 +438,8 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
     joinedMasterData({}, file.master, questionnaire, form);
     masterDataRolesText(form.definition, file.master);
     masterDataForRole(form.definition, file.open, file.master);
+    linkDataFor({ data: file.master, form: 'anderes' }, form.definition.id);
+    unusableFieldKeys(form.definition, file.master);
   });
 }
 
@@ -486,6 +515,7 @@ export function interview(watch: Watch, session: Session, file: Crafted): void {
       const editing = answer(editFromSummary(at, id), id, 'x');
       if (editing.ok) nextStep(editing.session);
     });
+    watch.run('Weiter an einer Vorbelegung', () => passingWarnings(at, id));
   }
   // These do not look at the answer: one of an ordinary question and the last one say it all.
   for (const id of new Set([asked[0], asked.at(-1)])) {
@@ -692,7 +722,13 @@ export function handOver(watch: Watch, questionnaire: Questionnaire, form: Regis
     for (const mode of EMPLOYEE_MODES) {
       const inputs =
         mode === 'neu' ? {} : Object.fromEntries((mapping.inputs ?? []).map(({ id }) => [id, '1']));
-      const entries = { mandant: '1', employeeNumber: '1', mode, inputs };
+      const beside = watch.run(`Eingaben der Übergabe: ${mode}`, () =>
+        answersBeside(questionnaire, definition, mapping),
+      );
+      const typed = Object.fromEntries(
+        Object.entries(inputs).map(([id, text]) => [id, { text, beside: beside?.[id] ?? '' }]),
+      );
+      const entries = { mandant: '1', employeeNumber: '1', mode, inputs: typed };
       watch.screen(`Übergabe an die Lohnabrechnung: ${mode}`, LugExport, {
         questionnaire,
         definition,

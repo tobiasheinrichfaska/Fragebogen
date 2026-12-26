@@ -2,7 +2,7 @@
   "titel": "Zweiter Minijob einer privat versicherten Person: Kranken- und Pflegeversicherung",
   "herkunft": {
     "befund": "2026-11-16",
-    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+    "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2 und B 2.2.2.8"
   },
   "fassungen": {
     "ab": "1.1.0"
@@ -114,7 +114,8 @@
             "wert": "1??1",
             "nennt": [
               "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet",
-              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.",
+              ") – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
             ]
           }
         },
@@ -173,7 +174,8 @@
             "wert": "1??1",
             "nennt": [
               "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet",
-              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.8) – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
+              "KV 1: Weiterer Minijob neben einer Hauptbeschäftigung unter der Jahresarbeitsentgeltgrenze, privat oder anderweitig versichert: Ist die Hauptbeschäftigung krankenversicherungspflichtig, wird dieser Minijob mit ihr zusammengerechnet und ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.",
+              ") – Krankenkasse wählen lassen. Privat versichert setzt dort aber meist eine Befreiung (§ 8 SGB V) oder die Versicherungsfreiheit ab 55 (§ 6 Abs. 3a SGB V) voraus; dann wird nicht zusammengerechnet und der Minijob bleibt in der Krankenversicherung frei (0) – am Bescheid der Hauptbeschäftigung prüfen. (prüfen)"
             ]
           }
         },
@@ -190,9 +192,9 @@
       "titel": "500 € neben einem Minijob mit 600 € und einer Hauptbeschäftigung mit 7.000 €",
       "herkunft": {
         "beispiel": "Geringfügigkeits-Richtlinien 2026",
-        "stelle": "B 2.2.2.8, Beispiel 26, Arbeitgeber C, hier privat versichert",
+        "stelle": "B 2.2.2.2, Beispiel 26, Arbeitgeber C, hier privat versichert",
         "befund": "2026-11-16",
-        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.8"
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
       },
       "sachverhalt": "Die Hauptbeschäftigung liegt über der Jahresarbeitsentgeltgrenze: krankenversicherungsfrei, privat pflegeversichert.",
       "antworten": {
@@ -252,7 +254,7 @@
         "person": {
           "wie": "Pensionär wegen Alters",
           "antworten": {
-            "geburtsdatum": "1980-03-03",
+            "geburtsdatum": "1962-03-03",
             "artLautVereinbarung": "minijob",
             "weitereBeschaeftigung": true,
             "weitereJobs": [
@@ -553,6 +555,85 @@
           }
         }
       }
+    },
+    {
+      "id": "PF-ZMP-10",
+      "titel": "300 € neben einem Minijob und einer Hauptbeschäftigung mit 3.000 €, als Minijob angegeben",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.2.2.2"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Auch zusammen unter der Jahresarbeitsentgeltgrenze. Dass zusammengerechnet wird, steht in B 2.2.2.2 der Richtlinien; B 2.2.2.8 behandelt nur das Überschreiten der Grenze.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin im Minijob",
+          "antworten": {
+            "geburtsdatum": "1980-03-03",
+            "weitereBeschaeftigung": true,
+            "weitereJobs": [
+              {
+                "rowId": "r1",
+                "jobArbeitgeber": "Arbeitgeber A",
+                "jobArt": "svpflichtig",
+                "jobSeit": "2020-01-01",
+                "jobEntgeltMonat": "3000.00"
+              },
+              {
+                "rowId": "r2",
+                "jobArbeitgeber": "Arbeitgeber B",
+                "jobArt": "minijob",
+                "jobSeit": "2026-01-01",
+                "jobEntgeltMonat": "200.00",
+                "jobRvBefreit": "nein"
+              }
+            ],
+            "krankenversicherung": "privat",
+            "versicherungsunternehmen": "Muster-PKV",
+            "pkvBestand2002": "nein"
+          },
+          "ohne": ["versorgungswerk"]
+        },
+        "arbeitgeber": {
+          "wie": "Minijob ab März, 300 €",
+          "antworten": {
+            "agArbeitszeitmodell": "gleitzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "beitragsgruppen": {
+            "wert": "1??1",
+            "nennt": [
+              "ist versicherungspflichtig (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2) – Krankenkasse wählen lassen.",
+              "dieser wird mit ihr zusammengerechnet, wenn sie krankenversicherungspflichtig ist (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2)."
+            ],
+            "nenntNicht": ["B 2.2.2.8"]
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.1.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Die Begründung nennt für das Zusammenrechnen B 2.2.2.8 statt B 2.2.2.2.",
+          "erwartet": {
+            "vorschlaege": {
+              "beitragsgruppen": {
+                "wert": "1??1",
+                "nennt": [
+                  "dieser wird mit ihr zusammengerechnet, wenn sie krankenversicherungspflichtig ist (§ 7 Abs. 1 Satz 2 SGB V; Geringfügigkeits-Richtlinien B 2.2.2.2)."
+                ]
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

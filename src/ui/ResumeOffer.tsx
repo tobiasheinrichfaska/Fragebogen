@@ -5,11 +5,13 @@ import { Card } from './common';
 
 interface Props {
   record: ResumeRecord;
+  /** Another questionnaire is open below: nothing keeps it until this one is decided on. */
+  otherOpen: boolean;
   onContinue: () => void;
   onDelete: () => void;
 }
 
-export function ResumeOffer({ record, onContinue, onDelete }: Props) {
+export function ResumeOffer({ record, otherOpen, onContinue, onDelete }: Props) {
   const saved = new Date(record.savedAt).toLocaleString('de-DE', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -24,6 +26,12 @@ export function ResumeOffer({ record, onContinue, onDelete }: Props) {
         Fortsetzen öffnet ihn so, wie er war. Löschen entfernt ihn aus diesem Browser; bereits
         gespeicherte Dateien bleiben erhalten.
       </p>
+      {otherOpen && (
+        <p className="warning-text">
+          Solange Sie sich hier nicht entscheiden, merkt sich dieser Browser den Fragebogen unten
+          nicht. Bitte sichern Sie ihn dort mit „Zwischenstand speichern“.
+        </p>
+      )}
       <div className="nav">
         <button type="button" onClick={onDelete}>
           Löschen

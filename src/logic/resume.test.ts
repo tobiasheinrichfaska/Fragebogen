@@ -106,11 +106,17 @@ describe('the record', () => {
 
   it('keeps the master-data link and what it did, a value the person emptied included', () => {
     const masterData = {
-      record: { firma: 'Beispiel Bau GmbH', lohnsteuerMinijob: 'pauschal2' },
+      record: {
+        firma: 'Beispiel Bau GmbH',
+        lohnsteuerMinijob: 'pauschal2',
+        // A single answer of this form (Tobias 2026-12-26).
+        'feld.agUrlaubstage': '28',
+      },
       fills: {
         arbeitgeber: {
           agFirma: { key: 'firma', value: null, state: 'released' as const },
           agSozialkassen: { key: 'sozialkassen', value: ['sokaBau'], state: 'filled' as const },
+          agUrlaubstage: { key: 'feld.agUrlaubstage', value: '28.0', state: 'filled' as const },
         },
       },
     };

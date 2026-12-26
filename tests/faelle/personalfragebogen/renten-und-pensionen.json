@@ -41,7 +41,7 @@
     "Pension wegen Alters": {
       "rolle": "person",
       "antworten": {
-        "geburtsdatum": "1990-05-17",
+        "geburtsdatum": "1962-05-17",
         "status": "ruhestand",
         "bezugRente": false,
         "artLautVereinbarung": "festeStelle",
@@ -85,7 +85,7 @@
     "Altersteilrente": {
       "rolle": "person",
       "antworten": {
-        "geburtsdatum": "1990-05-17",
+        "geburtsdatum": "1962-05-17",
         "status": "ruhestand",
         "bezugRente": true,
         "artLautVereinbarung": "festeStelle",
@@ -150,7 +150,7 @@
       "titel": "Volle Erwerbsminderungsrente",
       "herkunft": {
         "befund": "2026-12-25",
-        "grundlage": "§ 28 Abs. 1 Nr. 2 SGB III; § 50 SGB V"
+        "grundlage": "§ 28 Abs. 2 SGB III; § 50 SGB V"
       },
       "sachverhalt": "Wer sie bezieht, ist in der Arbeitslosenversicherung frei und hat keinen Anspruch auf Krankengeld: 3101, nichts zu prüfen.",
       "antworten": {

@@ -1,7 +1,7 @@
 // Where the keyboard focus is and goes when a page is replaced: the button pressed is gone with the
 // old page, and without this a screen reader starts at the top again.
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { contentMoved } from './strayClicks';
+import { contentMoved, giveFocus } from './strayClicks';
 
 /** Whether no element has the focus: the one that had it is gone. */
 export function focusIsLost(): boolean {
@@ -45,17 +45,17 @@ export function useReplacedFocus(shown: string): void {
 /**
  * Opens a dialog as a modal one and closes it before React takes it out of the page: only a closed
  * dialog gives the focus back to the button that opened it (audit 2026-12-24). The second click of
- * a double click answers neither the dialog nor what is under it.
+ * a double click, or a second press of Enter, answers neither the dialog nor what is under it.
  */
 export function useModalDialog(ref: RefObject<HTMLDialogElement | null>): void {
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    contentMoved();
+    giveFocus(document.activeElement);
     return () => {
       dialog.close();
-      contentMoved();
+      giveFocus(document.activeElement);
     };
   }, [ref]);
 }
@@ -64,19 +64,26 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>): void {
  * For a button that goes with its entry while the page stays ("leer lassen", "entfernen"): call the
  * returned function with it when it is pressed. A focus lost by then goes to the heading of its
  * card, or of the first card beside it once that card is gone too (audit 2026-12-24). The second
- * click of a double click does not hit the entry that moves up.
+ * click of a double click does not hit the entry that moves up. `goesOnIn`: an element of the card
+ * the entry goes on in, this one or another; its heading is brought into sight, it may stand far away
+ * (audit 2026-12-26).
  */
-export function useCardFocus(): (pressed: HTMLElement) => void {
-  const from = useRef<{ card: HTMLElement; beside: HTMLElement | null } | undefined>(undefined);
+export function useCardFocus(): (pressed: HTMLElement, goesOnIn?: HTMLElement | null) => void {
+  const from = useRef<{ card: HTMLElement; beside: HTMLElement | null; show: boolean } | undefined>(
+    undefined,
+  );
   useEffect(() => {
     const left = from.current;
     if (left === undefined) return;
     from.current = undefined;
     if (focusIsLost()) focusHeading(left.card.isConnected ? left.card : left.beside);
+    if (left.show) left.card.querySelector('h2')?.scrollIntoView({ block: 'nearest' });
   });
-  return useCallback((pressed) => {
+  return useCallback((pressed, goesOnIn) => {
     contentMoved();
-    const card = pressed.closest<HTMLElement>('.card');
-    from.current = card ? { card, beside: card.parentElement } : undefined;
+    const card = (goesOnIn ?? pressed).closest<HTMLElement>('.card');
+    from.current = card
+      ? { card, beside: card.parentElement, show: goesOnIn !== undefined }
+      : undefined;
   }, []);
 }

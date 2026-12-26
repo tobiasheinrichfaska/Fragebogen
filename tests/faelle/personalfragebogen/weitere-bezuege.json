@@ -82,6 +82,119 @@
         "agMonatsentgelt": "500.00",
         "agBeschaeftigungsart": "minijob"
       }
+    },
+    "Studentin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2003-05-17",
+        "status": "student",
+        "studienArt": "vollzeit",
+        "urlaubssemester": false,
+        "fachsemester": "5",
+        "ueber20hJahr": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "praktikumArt": "pflicht",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Pflichtpraktikum im Studium, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "praktikum",
+        "agPraktikumArt": "pflichtStudium",
+        "agPraktikumBis": "2026-08-31",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "39.00",
+        "agBav": "keine"
+      }
+    },
+    "Studentenjob über drei Monate, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "werkstudent",
+        "agNurSemesterferien": false,
+        "agVorlesungszeitStunden": "18.00",
+        "agBefristet": true,
+        "agBefristungsart": "kalender",
+        "agBefristetBis": "2026-05-31",
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    },
+    "Studentin mit einem früheren Job im Jahr": {
+      "rolle": "person",
+      "wie": "Studentin",
+      "antworten": {
+        "artLautVereinbarung": "werkstudent",
+        "rvBefreiungWunsch": "nein",
+        "vorbeschJahr": true,
+        "vorbeschaeftigungen": [
+          {
+            "rowId": "r1",
+            "vbArbeitgeber": "Früher GmbH",
+            "vbVon": "2026-02-01",
+            "vbBis": "2026-03-20",
+            "vbArt": "mehr",
+            "vbEntgeltMonat": "900.00"
+          }
+        ]
+      },
+      "ohne": ["praktikumArt"]
+    },
+    "Studentenjob im August und September, 580 €": {
+      "rolle": "arbeitgeber",
+      "wie": "Studentenjob über drei Monate, 500 €",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-08-01",
+        "agBefristetBis": "2026-09-30",
+        "agMonatsentgelt": "580.00",
+        "agArbeitszeitmodell": "festeTage",
+        "agArbeitstageFest": ["fr", "mi", "mo"],
+        "agStdMo": "6.00",
+        "agStdMi": "6.00",
+        "agStdFr": "6.00"
+      },
+      "ohne": ["agWochenstunden"]
+    },
+    "Studienbewerberin im Vorpraktikum": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "2006-03-01",
+        "status": "studienbewerber",
+        "planNachSchule": "studium",
+        "grundsicherung": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "praktikum",
+        "praktikumArt": "pflicht",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "vorgeschriebenes Vorpraktikum, 300 €": {
+      "rolle": "arbeitgeber",
+      "wie": "Pflichtpraktikum im Studium, 500 €",
+      "antworten": {
+        "agMonatsentgelt": "300.00",
+        "agPraktikumArt": "pflichtVorNach"
+      }
     }
   },
   "faelle": [
@@ -343,6 +456,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle in Teilzeit, 1.900 €",
           "antworten": {
+            "agArbeitstageProWoche": "3.0",
             "agBefristet": true,
             "agBefristungsart": "kalender",
             "agBefristetBis": "2026-08-31",
@@ -456,6 +570,528 @@
       },
       "erwartet": {
         "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-WB-14",
+      "titel": "Vorgeschriebenes Praktikum im Studium mit 500 € und Deutschlandticket",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V, § 5 Abs. 3 SGB VI; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Schlüssel ist bei jedem Entgelt 190 · 0000. Die Minijob-Grenze spielt keine Rolle: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin"
+        },
+        "arbeitgeber": {
+          "wie": "Pflichtpraktikum im Studium, 500 €",
+          "antworten": {
+            "agSachbezuege": [
+              {
+                "rowId": "r1",
+                "sbArt": "ticket",
+                "sbBetrag": "63.00"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "selten": false,
+        "keineHinweise": ["weitereBezuegeImMinijob", "weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-15",
+      "titel": "Studentenjob über drei Monate mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1 Nr. 3 SGB V, § 5 Abs. 3 SGB VI; § 8 Abs. 1 Nr. 2 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Die Beschäftigung ist kurzfristig. Das Entgelt entscheidet nichts: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false
+          }
+        },
+        "selten": false,
+        "keineHinweise": ["weitereBezuegeImMinijob", "weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-16",
+      "titel": "Unbefristeter Studentenjob mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 14, § 8 Abs. 1 Nr. 1 SGB IV"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Mit der Zulage liegt der Verdienst über der Minijob-Grenze: Der Hinweis muss kommen.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat",
+            "agBefristet": false
+          },
+          "ohne": ["agBefristungsart", "agBefristetBis"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijobStudentenjob": {
+            "nennt": ["Minijob-Grenze", "nachrechnen"]
+          }
+        },
+        "keineHinweise": ["weitereBezuegeImMinijob"]
+      }
+    },
+    {
+      "id": "PF-WB-17",
+      "titel": "Studentenjob über drei Monate im Urlaubssemester mit 500 € und Schichtzulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Im Urlaubssemester kann die Person berufsmäßig arbeiten. Dann ist der Job nur bis zur Minijob-Grenze kurzfristig: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "rvBefreiungWunsch": "nein",
+            "urlaubssemester": true
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob über drei Monate, 500 €",
+          "antworten": {
+            "agWeitereBezuege": "Schichtzulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": true
+        },
+        "keineHinweise": ["weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-18",
+      "titel": "Studentenjob über zwei Monate nach einem früheren Job mit 580 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, 2.3.3.3"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Nach dem früheren Job arbeitet die Person berufsmäßig: Kurzfristig ist die Beschäftigung nur bis zur Minijob-Grenze. Mit der Zulage liegt sie darüber: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einem früheren Job im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob im August und September, 580 €",
+          "antworten": {
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          },
+          "uebergangsbereich": {
+            "wert": "0"
+          }
+        },
+        "hinweise": {
+          "weitereBezuegeImMinijobStudentenjob": {
+            "nennt": ["Minijob-Grenze", "nachrechnen"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WB-19",
+      "titel": "Derselbe Studentenjob mit 730 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.3.3, 2.3.3.3"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Mit 730 € ist er nicht mehr kurzfristig, sondern eine Werkstudententätigkeit. Die Minijob-Grenze ist schon überschritten: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einem früheren Job im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob im August und September, 580 €",
+          "antworten": {
+            "agMonatsentgelt": "730.00",
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "106"
+          },
+          "beitragsgruppen": {
+            "wert": "0100"
+          },
+          "uebergangsbereich": {
+            "wert": "1"
+          }
+        },
+        "keineHinweise": ["weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-20",
+      "titel": "Derselbe Studentenjob mit 580 € für 18 Wochenstunden",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026 B 2.2.1, 2.3.3.3"
+      },
+      "fassungen": {
+        "ab": "1.4.0"
+      },
+      "sachverhalt": "18 Stunden zum Mindestlohn ergeben einen Anspruch über der Minijob-Grenze, und an ihr hängt der Schlüssel: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin mit einem früheren Job im Jahr"
+        },
+        "arbeitgeber": {
+          "wie": "Studentenjob im August und September, 580 €"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenzeStudentenjob": true
+        }
+      }
+    },
+    {
+      "id": "PF-WB-21",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 300 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Mit der Zulage liegt das Entgelt über 325 €: dann 105 statt 121. Der Vorschlag rechnet sie nicht mit: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €",
+          "antworten": {
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "weitereBezuegeInAusbildung": {
+            "nennt": ["325 €", "105 statt 121"]
+          }
+        },
+        "keineHinweise": ["weitereBezuegeImMinijob", "weitereBezuegeImMinijobStudentenjob"]
+      }
+    },
+    {
+      "id": "PF-WB-22",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 0 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Mit der Zulage gibt es doch Arbeitsentgelt: dann 1111 statt 0110. Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "0.00",
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0110",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "weitereBezuegeInAusbildung": {
+            "nennt": ["1111 statt 0110"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WB-23",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 400 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Schon ohne die Zulage über 325 €: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €",
+          "antworten": {
+            "agMonatsentgelt": "400.00",
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "105",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["weitereBezuegeInAusbildung"]
+      }
+    },
+    {
+      "id": "PF-WB-24",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 300 € ohne weitere Bezüge",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Nichts weiter vereinbart: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum"
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["weitereBezuegeInAusbildung"]
+      }
+    },
+    {
+      "id": "PF-WB-25",
+      "titel": "Ausbildung mit 300 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Auch in einer Ausbildung hängt der Schlüssel an 325 €: Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum",
+          "antworten": {
+            "artLautVereinbarung": "ausbildung"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "300.00"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false,
+            "agAusbildungEnde": "2029-02-28",
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          },
+          "ohne": ["agMonatsentgelt", "agPraktikumArt", "agPraktikumBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "121"
+          }
+        },
+        "hinweise": {
+          "weitereBezuegeInAusbildung": {
+            "nennt": ["102 oder 105 statt 121"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-WB-26",
+      "titel": "Ausbildung mit 1.100 € und Zulage",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 3 SGB IV; DEÜV Anlage 2; Rundschreiben Studenten und Praktikanten, Teil C"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Die gewöhnliche Ausbildung: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Studienbewerberin im Vorpraktikum",
+          "antworten": {
+            "artLautVereinbarung": "ausbildung"
+          },
+          "ohne": ["praktikumArt"]
+        },
+        "arbeitgeber": {
+          "wie": "vorgeschriebenes Vorpraktikum, 300 €",
+          "antworten": {
+            "agEntgeltArt": "ausbildungsverguetung",
+            "agAusbildungsverguetung": [
+              {
+                "rowId": "r1",
+                "avJahr": "1",
+                "avBetrag": "1100.00"
+              }
+            ],
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false,
+            "agAusbildungEnde": "2029-02-28",
+            "agWeitereBezuege": "Zulage 150,00 € im Monat"
+          },
+          "ohne": ["agMonatsentgelt", "agPraktikumArt", "agPraktikumBis"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "102"
+          }
+        },
+        "keineHinweise": ["weitereBezuegeInAusbildung"]
       }
     }
   ]

@@ -114,7 +114,7 @@ export function StartScreen({
       <Card title="Kanzlei">
         <p>
           Viele eingegangene Dateien auf einmal prüfen, nach Fragebogen ordnen, zusammenführen und
-          als PDF für die Personalakte ausgeben.
+          als PDF zur Ablage ausgeben.
         </p>
         <button type="button" onClick={onKanzlei}>
           Eingänge zusammenführen …

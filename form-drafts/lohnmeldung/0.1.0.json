@@ -1,7 +1,7 @@
 {
   "id": "lohnmeldung",
   "version": "0.1.0",
-  "revised": "2026-11-16T00:47",
+  "revised": "2026-12-26T01:10",
   "title": "Monatsmeldung: Lohn- und Gehaltsdaten",
   "signaturePolicy": "electronic",
   "roles": [
@@ -442,7 +442,7 @@
           "required": false,
           "purpose": "Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV)",
           "question": "Gibt es Besonderheiten in diesem Monat?",
-          "help": "Neue Beschäftigte melden Sie bitte vor dem ersten Arbeitstag mit dem Personalfragebogen, in Branchen mit Sofortmeldepflicht mit der Sofortmeldung – nicht erst mit dieser Meldung. Hierher gehören zum Beispiel Austritte, eine neue Anschrift oder Bankverbindung, weitere Fehlzeiten (Kind krank, unbezahlter Urlaub, Mutterschutz, Elternzeit), Pfändungen, ein Arbeitsunfall, eine von Dritten verursachte Krankheit oder am ersten Krankheitstag noch gearbeitet. Bitte keine Diagnosen.",
+          "help": "Neue Beschäftigte melden Sie bitte vor dem ersten Arbeitstag mit dem Personalfragebogen, in Branchen mit Sofortmeldepflicht mit der Sofortmeldung – nicht erst mit dieser Meldung. Hierher gehören zum Beispiel Austritte, eine neue Anschrift oder Bankverbindung, weitere Fehlzeiten (Kind krank, unbezahlter Urlaub, Mutterschutz, Elternzeit), ein Arbeitsunfall, eine von Dritten verursachte Krankheit oder am ersten Krankheitstag noch gearbeitet. Bitte keine Diagnosen. Eine Pfändung oder Abtretung schicken Sie bitte sofort an die lohnabrechnende Stelle, nicht erst mit dieser Meldung; bei einer Pfändung ist die Erklärung als Drittschuldner binnen zwei Wochen fällig (§ 840 ZPO).",
           "multiline": true,
           "carryOver": false
         }
@@ -483,7 +483,7 @@
   },
   "limits": [
     "Die Meldung ersetzt keine Arbeitszeitaufzeichnung (z. B. § 17 MiLoG); sie fasst nur zusammen, was abgerechnet werden soll.",
-    "Ein- und Austritte, Änderungen und Pfändungen nennt sie nur als Besonderheiten; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.",
+    "Ein- und Austritte und Änderungen nennt sie nur als Besonderheiten, Pfändungen gehen sofort und gesondert an die lohnabrechnende Stelle; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.",
     "Bei Urlaub und Krankheit meldet sie die Tage, bei Stundenlohn auch die ausgefallenen Stunden; Durchschnitte und Lohnfortzahlung berechnet die Lohnabrechnung.",
     "Sie fasst höchstens 100 Beschäftigte und je Tabelle der Monatswerte höchstens 100 Zeilen; weitere Werte kommen gesondert."
   ]

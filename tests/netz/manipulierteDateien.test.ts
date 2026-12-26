@@ -33,7 +33,7 @@ import type { FieldDefinition, FieldValue, Part, Questionnaire } from '../../src
 import { maxRowsOf } from '../../src/logic/normalize';
 import { currentPart } from '../../src/logic/questionnaire';
 import { transferFragment } from '../../src/logic/transferLink';
-import { fromTransferLink, openAnyFile } from '../../src/ui/pdfActions';
+import { fromTransferLink, openAnyFile, openPastedLink } from '../../src/ui/pdfActions';
 import {
   definitionFiles,
   DRAFTS_DIR,
@@ -79,7 +79,7 @@ const PDF = vi.hoisted(() => ({ lines: [] as string[], codes: [] as Uint8Array[]
 vi.mock('../../src/io/pdfReader', async (original) => ({
   ...(await original<typeof PdfReader>()),
   readPdfText: () => Promise.resolve({ lines: PDF.lines, pages: 1 }),
-  renderPdfPages: () => Promise.resolve([PDF.codes]),
+  renderPdfPages: () => Promise.resolve({ results: [PDF.codes], undecoded: [] }),
 }));
 
 vi.stubGlobal('location', new URL('https://fragebogen.invalid/'));
@@ -173,10 +173,10 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
     TIMEOUT,
   );
 
-  // A link holds at most 2,000 characters, but rows that are all the same shrink to nearly none.
+  // Rows that are all the same shrink to nearly none, so they fit in any link.
   it.each(cases)(
     'in a link: $name',
-    ({ form }) => {
+    async ({ form }) => {
       const { definition } = form;
       const fields = [...fieldsById(definition).values()];
       const tables = fields.filter((field) => field.type === 'repeatGroup');
@@ -212,11 +212,16 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
           fromTransferLink(link.ok ? link.fragment : '', registryOf([form])),
         );
         if (read) seen.message('Link öffnen', read.message);
-        return { seen, read };
+        return { seen, read, link: link.ok ? link.fragment : '' };
       };
 
-      const { seen, read } = open(maxRowsOf);
+      const { seen, read, link } = open(maxRowsOf);
       expect(read?.kind).toBe('session');
+      // The same link pasted at the Kanzlei.
+      const pasted = await openPastedLink(link, 'Link 1', registryOf([form]), () =>
+        Promise.resolve(undefined),
+      );
+      expect(pasted.result.kind).toBe('session');
       if (read?.kind === 'session') {
         for (const role of definition.roles) {
           overview(seen, read.session, role.id);
@@ -256,7 +261,7 @@ describe.skipIf(PART > withTables.length)('as many rows as a real form takes, an
         }
       }
     }
-  });
+  }, 60_000);
 });
 
 describe('single places damaged', () => {
@@ -447,7 +452,7 @@ describe('the PDF of a crafted file', () => {
   it(
     'of a real form with full tables and odd answers',
     async () => {
-      const form = formVersion('personalfragebogen', '1.4.0');
+      const form = formVersion('personalfragebogen', '1.5.0');
       const { sealed } = seal(form, fullTables(form.definition, seeded(5)));
       expect(await written(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 10);
       expect(await sheet(sealed, form)).toBeLessThan(BUDGET_MS * SLOWNESS * 5);
@@ -606,7 +611,9 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'masterDataCatalog:catalogEntries',
     'masterDataCatalog:entriesOutside',
     'masterDataCatalog:masterDataInput',
+    'masterDataCatalog:presettableEntries',
     'masterDataCatalog:unknownMasterDataKeys',
+    'masterDataCatalog:withoutEntry',
   ],
   'the reference lists of this build': [
     'options:listValidityOf',
@@ -634,6 +641,7 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'resume:resumeAction',
     'resume:resumeAllowed',
     'transferLink:lockedTransferFragment',
+    'transferLink:transferLinkLongNote',
     'userAgent:platformFromClientHints',
     'userAgent:platformFromUserAgent',
   ],
@@ -643,6 +651,8 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'pdfActions:createSheetPdf',
     'pdfActions:fromTransferLink',
     'pdfActions:openAnyFile',
+    'pdfActions:openPastedLink',
+    'pdfWriter:formVersionText',
     'pdfWriter:wrap',
     'pdfWriter:printable',
     'pdfWriter:writeQuestionnairePdf',
@@ -652,12 +662,14 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
   'tested on their own with crafted input (tests/io)': [
     'imageSize:imageTooLarge',
     'imageSize:imageTooLargeMessage',
+    'imageSize:unreadableImageReason',
     'pdfReader:editClues',
     'pdfReader:imageFileToRgba',
     'pdfReader:pageLimitNote',
     'pdfReader:passwordIssue',
     'pdfReader:readPdfText',
     'pdfReader:renderPdfPages',
+    'pdfReader:undecodedPicturesNote',
     'qr:readQrCodes',
     'pdfActions:unreadableFile',
   ],

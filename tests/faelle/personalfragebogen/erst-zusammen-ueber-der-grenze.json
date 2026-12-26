@@ -390,6 +390,7 @@
         "arbeitgeber": {
           "wie": "feste Stelle, 2.000 €, Pensionskasse und VL",
           "antworten": {
+            "agArbeitszeitform": "vollzeit",
             "agWochenstunden": "40.00",
             "agVwlArbeitgeber": "26.59",
             "agBavVertraege": [

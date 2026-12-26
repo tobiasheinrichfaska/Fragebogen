@@ -564,6 +564,10 @@
     {
       "id": "PF-RH-13",
       "titel": "Unbezahlter Urlaub anderswo mit 6.500 €, 1.000 € hier",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 3 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+      },
       "sachverhalt": "Auch im unbezahlten Urlaub ist zu prüfen, ob der Verdienst dort mitzählt; die Begründung nennt die 9.",
       "antworten": {
         "person": {
@@ -755,6 +759,10 @@
     {
       "id": "PF-RH-18",
       "titel": "Unbezahlter Urlaub anderswo mit 7.000 €, freiwilliges Praktikum mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 3, § 20 Abs. 2 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+      },
       "sachverhalt": "Die ruhende Hauptbeschäftigung zählt weder für die Jahresarbeitsentgeltgrenze noch für den Übergangsbereich mit; beides ist zu prüfen.",
       "antworten": {
         "person": {
@@ -799,6 +807,10 @@
     {
       "id": "PF-RH-19",
       "titel": "Unbezahlter Urlaub anderswo mit 7.000 €, Aushilfe mit 2.500 €, privat versichert",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.4; § 7 Abs. 3 SGB IV; § 6 Abs. 1 Nr. 1 SGB V"
+      },
       "sachverhalt": "In der ruhenden Zeit ist die Aushilfe berufsmäßig. Die 7.000 € zählen nicht mit: KV 3 mit „prüfen“, nicht versicherungsfrei.",
       "antworten": {
         "person": {
@@ -866,6 +878,10 @@
     {
       "id": "PF-RH-21",
       "titel": "Unbezahlter Urlaub anderswo mit 3.000 €, zwei Minijobs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 3, § 8 Abs. 2 SGB IV"
+      },
       "sachverhalt": "Die Minijobs mit 400 € und 200 € werden zusammengerechnet und bleiben unter der Grenze: 109 mit „prüfen“.",
       "antworten": {
         "person": {
@@ -916,6 +932,10 @@
     {
       "id": "PF-RH-22",
       "titel": "Unbezahlter Urlaub anderswo mit 0 €, zwei Minijobs",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "§ 7 Abs. 3, § 8 Abs. 2 SGB IV"
+      },
       "sachverhalt": "Wie mit 3.000 €: 109 mit „prüfen“.",
       "antworten": {
         "person": {
@@ -1100,7 +1120,11 @@
     {
       "id": "PF-RH-25",
       "titel": "Laufende Hauptbeschäftigung mit 3.000 €, Aushilfe mit 1.500 €",
-      "sachverhalt": "Die Hauptbeschäftigung ruht nicht: Sie zählt mit, die Aushilfe liegt nicht im Übergangsbereich.",
+      "herkunft": {
+        "befund": "2026-12-25",
+        "grundlage": "Geringfügigkeits-Richtlinien 2026, B 2.3.3.1"
+      },
+      "sachverhalt": "Neben der laufenden Hauptbeschäftigung ist die Aushilfe nicht berufsmäßig, also kurzfristig und versicherungsfrei: kein Übergangsbereich.",
       "antworten": {
         "person": {
           "wie": "in unbezahltem Urlaub, Aushilfe",
@@ -1114,9 +1138,49 @@
       },
       "erwartet": {
         "vorschlaege": {
+          "personengruppe": {
+            "wert": "110"
+          },
+          "beitragsgruppen": {
+            "wert": "0000"
+          },
           "uebergangsbereich": {
             "wert": "0",
-            "pruefen": false
+            "pruefen": false,
+            "nennt": ["Kurzfristige Beschäftigung"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-RH-26",
+      "titel": "Laufende Hauptbeschäftigung mit 3.000 €, Teilzeitstelle mit 1.500 €",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 20 Abs. 2 SGB IV"
+      },
+      "sachverhalt": "Die Hauptbeschäftigung ruht nicht: Ihr Entgelt zählt mit, zusammen 4.500 €. Die Stelle liegt nicht im Übergangsbereich.",
+      "antworten": {
+        "person": {
+          "wie": "in unbezahltem Urlaub, Aushilfe",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["ruhendeBeschaeftigung"]
+        },
+        "arbeitgeber": {
+          "wie": "Teilzeitstelle mit 1.500 €"
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101"
+          },
+          "uebergangsbereich": {
+            "wert": "0",
+            "pruefen": false,
+            "nenntNicht": ["Kurzfristige Beschäftigung"]
           }
         }
       }

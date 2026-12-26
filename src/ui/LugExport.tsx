@@ -12,9 +12,12 @@ import {
 } from '../logic/exportMapping';
 import { importFileName } from '../logic/fileNames';
 import {
+  answersBeside,
   buildLugImport,
+  inputsInUse,
   inputText,
   neededInputs,
+  type EnteredInput,
   type NeededInput,
   type SheetRow,
   type TypedInput,
@@ -24,7 +27,7 @@ import { encodeWindows1252 } from '../logic/windows1252';
 import { Banner, type BannerMessage } from './common';
 import { createSheetPdf } from './pdfActions';
 import { SearchSelect } from './SearchSelect';
-import { contentMoved } from './strayClicks';
+import { giveFocus } from './strayClicks';
 
 interface Props {
   questionnaire: Questionnaire;
@@ -44,7 +47,7 @@ export interface HandOverEntries {
   employeeNumber: string;
   mode?: EmployeeMode;
   /** The Kanzlei inputs of the mapping by id. */
-  inputs: Readonly<Record<string, string>>;
+  inputs: Readonly<Record<string, EnteredInput>>;
 }
 
 const NO_ENTRIES: HandOverEntries = { mandant: '', employeeNumber: '', inputs: {} };
@@ -62,9 +65,16 @@ export function LugExport({
   entries = NO_ENTRIES,
   onEntries,
 }: Props) {
-  const { mandant, employeeNumber, mode, inputs: entered } = entries;
-  const setInput = (id: string, value: string) =>
-    onEntries({ ...entries, inputs: { ...entered, [id]: value } });
+  const { mandant, employeeNumber, mode, inputs: typed } = entries;
+  const beside = useMemo(
+    () => answersBeside(questionnaire, definition, mapping),
+    [questionnaire, definition, mapping],
+  );
+  const entered = useMemo(() => inputsInUse(typed, beside), [typed, beside]);
+  const setInput = (id: string, text: string) =>
+    onEntries({ ...entries, inputs: { ...typed, [id]: { text, beside: beside[id] ?? '' } } });
+  /** What was typed for an answer a newer version changed. */
+  const outdated = (id: string) => (entered[id] === undefined ? typed[id]?.text.trim() : undefined);
   const [showSheet, setShowSheet] = useState(false);
   // Locked while the sheet is written, so a double click does not write two (audit 2026-12-24).
   const [writing, setWriting] = useState(false);
@@ -85,14 +95,12 @@ export function LugExport({
   useEffect(() => {
     if (!asking) return;
     // The focus may scroll its answers under the pointer of a double click.
-    contentMoved();
-    question.current?.querySelector('button')?.focus();
+    giveFocus(question.current?.querySelector('button'));
   }, [asking]);
   const endQuestion = () => {
     // The page gets shorter: at its end „Erfassungsblatt als PDF“ slipped under the pointer (audit
     // 2026-12-25).
-    contentMoved();
-    fileButton.current?.focus();
+    giveFocus(fileButton.current);
     setAskedFor(undefined);
   };
   const unfit = useMemo(() => checkExportMapping(mapping, definition), [mapping, definition]);
@@ -245,6 +253,12 @@ export function LugExport({
               ))}
               {needed.input.help && <span className="muted">{needed.input.help}</span>}
               {needed.problem && <span className="error-text">{needed.problem}</span>}
+              {outdated(needed.input.id) && (
+                <span className="error-text">
+                  Ihr Eintrag „{outdated(needed.input.id)}“ gehörte zu einer früheren Angabe im
+                  Fragebogen und gilt nicht mehr – bitte prüfen.
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -278,6 +292,15 @@ export function LugExport({
             tone: 'warning',
             text: 'Vorschläge der App im Erfassungsblatt – bitte prüfen:',
             detail: result.checks,
+          }}
+        />
+      )}
+      {result.stays.length > 0 && (
+        <Banner
+          message={{
+            tone: 'warning',
+            text: `Frühere Einträge beendet die Datei nicht – falls vorhanden, bitte in ${mapping.title} von Hand prüfen und beenden:`,
+            detail: result.stays,
           }}
         />
       )}

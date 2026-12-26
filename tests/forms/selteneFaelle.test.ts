@@ -1,4 +1,5 @@
-// The common cases of the Personalfragebogen 1.4.0 (Tobias 2026-12-25): whatever is none of them carries
+// The common cases of the Personalfragebogen (Tobias 2026-12-25; from 1.4.0 on, tested in the newest
+// version, svRegeln.ts): whatever is none of them carries
 // „Seltene Fallkonstellation – prüfen“ above its proposals — at the Kanzlei, on the check sheet of the PDF
 // and in the hand-over; the proposals stay as they are. Fictitious persons. Which cases are common and
 // which are rare: tests/faelle/personalfragebogen/haeufige-faelle.json and seltene-faelle.json.
@@ -32,7 +33,7 @@ const rareOf = (q: Questionnaire, of: RegisteredForm = form) =>
 const rare = (p: Answers, a: Answers, of: RegisteredForm = form) => rareOf(withBoth(p, a, of), of);
 
 describe('the mark', () => {
-  it('needs the key: the published versions and other forms mark nothing', () => {
+  it('needs the key: the versions 1.0.0 to 1.3.0 mark nothing', () => {
     for (const version of ['1.0.0', '1.1.0', '1.2.0', '1.3.0']) {
       const of = formVersion('personalfragebogen', version);
       expect(of.definition.commonCases).toBeUndefined();
@@ -56,7 +57,7 @@ describe('the mark', () => {
 
 describe('where the mark stands', () => {
   const NOW = { local: '2026-11-03T10:00:00.000+01:00', utc: '2026-11-03T09:00:00.000Z' };
-  /** The complete questionnaire of the test area in 1.4.0, both parts sealed. */
+  /** The complete questionnaire of the test area in the newest version (svRegeln.ts), both parts sealed. */
   const sealed = (more: Answers = {}): Questionnaire => {
     const file = join(
       __dirname,

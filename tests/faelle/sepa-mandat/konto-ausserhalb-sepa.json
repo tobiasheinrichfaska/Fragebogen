@@ -1,0 +1,139 @@
+{
+  "titel": "SEPA-Mandat: Konto außerhalb des SEPA-Raums",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "EPC409-09, Liste der SEPA-Länder, Fassung 8.0 vom 24.12.2025"
+  },
+  "fassungen": {
+    "ab": "1.4.0"
+  },
+  "vorlagen": {
+    "Kanzlei": {
+      "rolle": "kanzlei",
+      "antworten": {
+        "glaeubigerName": "Beispiel Kanzlei",
+        "mandantName": "Erika Musterfrau"
+      }
+    },
+    "Kontoinhaberin": {
+      "rolle": "kontoinhaber",
+      "antworten": {
+        "mandatKontoinhaberArt": "identisch",
+        "anschriftAusland": false,
+        "kontoinhaberStrasse": "Musterstraße 5",
+        "postleitzahl": "12345",
+        "kontoinhaberOrt": "Musterstadt",
+        "unterzeichnerName": "Erika Musterfrau",
+        "unterschriftOrt": "Musterstadt",
+        "unterschriftDatum": "2026-01-02"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "SM-SEPA-01",
+      "titel": "Türkisches Konto",
+      "sachverhalt": "Von dort lässt sich keine SEPA-Lastschrift einziehen: Hinweis.",
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei"
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "iban": "TR330006100519786457841326"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ibanAusserhalbSepa": {
+            "nennt": ["TR", "anderes Konto"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-SEPA-02",
+      "titel": "Konto in den Vereinigten Arabischen Emiraten, von der Kanzlei eingetragen",
+      "sachverhalt": "Der Hinweis kommt auch bei einer übernommenen IBAN.",
+      "reihenfolge": ["kanzlei", "kontoinhaber"],
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei",
+          "antworten": {
+            "kontoVorab": ["bankverbindung"],
+            "khIban": "AE070331234567890123456"
+          }
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ibanAusserhalbSepa": {
+            "nennt": ["AE"]
+          }
+        }
+      }
+    },
+    {
+      "id": "SM-SEPA-03",
+      "titel": "Schweizer Konto",
+      "sachverhalt": "Die Schweiz gehört zum SEPA-Raum: kein Hinweis.",
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei"
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "iban": "CH9300762011623852957"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ibanAusserhalbSepa"]
+      }
+    },
+    {
+      "id": "SM-SEPA-04",
+      "titel": "Konto auf Gibraltar",
+      "sachverhalt": "Gibraltar steht mit eigenem Ländercode in der Liste: kein Hinweis.",
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei"
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "iban": "GI75NWBK000000007099453"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ibanAusserhalbSepa"]
+      }
+    },
+    {
+      "id": "SM-SEPA-05",
+      "titel": "Deutsches Konto",
+      "sachverhalt": "Kein Hinweis.",
+      "antworten": {
+        "kanzlei": {
+          "wie": "Kanzlei"
+        },
+        "kontoinhaber": {
+          "wie": "Kontoinhaberin",
+          "antworten": {
+            "iban": "DE02120300000000202051"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["ibanAusserhalbSepa"]
+      }
+    }
+  ]
+}

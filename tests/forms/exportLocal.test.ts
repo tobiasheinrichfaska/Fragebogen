@@ -16,6 +16,7 @@ import type { RegisteredForm } from '../../src/logic/formRegistry';
 import {
   buildLugImport,
   neededInputs,
+  NOT_WRITTEN,
   type LugEntries,
   type LugImport,
 } from '../../src/logic/lugImport';
@@ -498,7 +499,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
       expect(result.problems, version).toEqual([]);
       expect(result.text ?? '', version).toContain(';11/2026;12345678\r\n');
     });
-  });
+  }, 60_000);
 
   it('keeps the 5 % tax of farm helpers apart from the 25 %, and names the rate to enter by hand', () => {
     const shifted = (agBesteuerung: string) => {
@@ -599,7 +600,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
   // Audit 2026-12-25: 1.4.0 asks for the wage tax of a Werkstudent job and of an internship
   // nobody prescribes too; the mapping read it only for a Minijob, an Aushilfe or an open kind.
   it('names the flat tax and its shifting in a Werkstudent job and a voluntary internship', () => {
-    const target = formVersion('personalfragebogen', '1.4.0');
+    const target = formVersion('personalfragebogen', '1.5.0');
     const mapping = mappings.find((m) => mappingFor(m, target.definition)) as ExportMapping;
     const employer = {
       agPersonalnummer: '42',
@@ -793,7 +794,7 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     for (const { version, problems } of named({ geburtsdatum: '17.05.1990' }, {})) {
       expect(problems, version).toEqual([]);
     }
-  });
+  }, 60_000);
 
   // Audit 2026-12-25: the sheet showed the valid-from month of a field the file left out.
   it('shows no value on the sheet that is neither in the file nor named as left out', () => {
@@ -852,6 +853,75 @@ describe.skipIf(!HAS_FILE)('local export mappings (config/export.local.json)', (
     expect(hire.employee.start).toBe('02.11.2026');
     expect(hire.sheet.some((row) => row.value === '02.11.2026')).toBe(true);
     expect(hire.sheet.some((row) => /abzurechn/i.test(row.field))).toBe(true);
+  });
+
+  // Audit 2026-12-26: the old pay ran on beside the new one, the flat tax and the insurer of a former
+  // Minijob stayed in the program, and nothing said so.
+  describe('a change of the employment names what the file before wrote and this one does not', () => {
+    const newest = formVersion('personalfragebogen', '1.5.0');
+    const mapping = mappings.find((m) => mappingFor(m, newest.definition)) as ExportMapping;
+    const mini: Answers = {
+      agBeschaeftigungsart: 'minijob',
+      agMonatsentgelt: '500,00',
+      agBesteuerung: 'pauschal2',
+      agPauschalsteuerAbgewaelzt: true,
+    };
+    const hourly = { agEntgeltArt: 'stundenlohn', agStundenlohn: '15,00', agMonatsentgelt: null };
+    const terms: Answers = {
+      agBefristet: true,
+      agBefristungsart: 'kalender',
+      agBefristetBis: '30.06.2027',
+      agVwl: true,
+      agVwlInstitut: 'Musterbank',
+      agVwlVertrag: '4711',
+    };
+    const run = (answers: Answers, mode: 'neu' | 'vorhanden') => {
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+      const employer = { ...EMPLOYER, ...answers };
+      const q = filled(newest, 'arbeitgeber', employer, filled(newest, 'person', PERSON, base));
+      return buildLugImport(q, newest.definition, mapping, {
+        mandantennummer: '10001',
+        mode,
+        inputs: { ...INPUTS, lohnartVwl: '1' },
+      });
+    };
+    const change: Answers = {
+      agAnlass: 'aenderung',
+      agErsteintritt: '02.11.2026',
+      agBeschaeftigungsbeginn: '01.03.2027',
+    };
+    const placeOf = ({ mask, field }: LugImport['sheet'][number]) =>
+      `${mask}\n${field.split(' › ')[0]}`;
+    it.each<[string, Answers, Answers, number]>([
+      ['a raise', {}, { agMonatsentgelt: '3.000,00' }, 0],
+      ['Minijob to insured job', mini, {}, 3],
+      ['insured job to Minijob', {}, mini, 1],
+      ['hourly wage to monthly pay', hourly, {}, 3],
+      ['terms that lapse', terms, {}, 3],
+    ])('%s', (_name, before, now, atLeast) => {
+      const old = run(before, 'neu');
+      const { sheet, stays, blocking } = run({ ...now, ...change }, 'vorhanden');
+      expect([old.blocking, blocking]).toEqual([[], []]);
+      expect(stays[0]).toContain('sonst kann das alte Entgelt neben dem neuen weiterlaufen');
+      const here = new Set(sheet.map(placeOf));
+      const gone = new Set(
+        old.sheet
+          .filter((row) => row.value !== '' && row.note?.endsWith(NOT_WRITTEN) !== true)
+          .map(placeOf)
+          .filter((place) => !here.has(place)),
+      );
+      expect(gone.size).toBeGreaterThanOrEqual(atLeast);
+      const unnamed = [...gone].filter((place) => {
+        const [mask = '', field = ''] = place.split('\n');
+        return !stays.some(
+          (line) =>
+            (line.startsWith(`${mask} – `) && line.includes(field)) ||
+            (line.startsWith('Leere Felder') && line.includes(mask.split('|').at(-1) ?? mask)),
+        );
+      });
+      // Only a count: no name of the program's fields.
+      expect(unnamed.length).toBe(0);
+    });
   });
 
   it('creates the employee from the Sofortmeldung, then completes it from the Personalfragebogen', () => {

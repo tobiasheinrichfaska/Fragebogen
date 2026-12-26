@@ -142,7 +142,7 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
   await expect(app).toContainText(/Unterschrieben am \d\d\.\d\d\.\d{4}, \d\d:\d\d Uhr/);
   // Every part done: the PDF comes first, handing on steps back (Tobias 2026-11-12).
   await expect(app).toContainText(
-    'Alle nötigen Teile sind abgeschlossen. Erstellen Sie jetzt die PDF.',
+    /Was jetzt zu tun ist\s*Alle nötigen Teile sind abgeschlossen\.\s*Arbeitgeber: Schicken Sie selbst die PDF(?: oder den Link unten)? an: Lohnabrechnende Stelle\./,
   );
   await expect(app.locator('.nav button.primary')).toHaveText('PDF erstellen');
   await expect(app.getByRole('button', { name: 'Gerät weitergeben – zur Übersicht' })).toHaveCount(
@@ -178,7 +178,7 @@ test('MT-21: the person must sign; a single dot is refused, a full signature com
   expect(states).toContain('PDF wird erstellt …|true');
   expect(file.suggestedFilename()).toMatch(/_vollstaendig\.pdf$/);
   await expect(app).toContainText(
-    'Die PDF ist erstellt. Geben Sie sie weiter; danach können Sie den Fragebogen schließen.',
+    'Die PDF ist erstellt. Schicken Sie sie selbst an: Lohnabrechnende Stelle. Danach können Sie den Fragebogen schließen.',
   );
   await expect(app.locator('.nav button.primary')).toHaveText('Zur Übersicht');
   await expect(pdfButton).toHaveText('PDF erstellen');
@@ -455,6 +455,8 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
   await expect.poll(() => heading(app)).toBe('Wie lautet die Firma des Arbeitgebers?');
   await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
   await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
+  await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue(/^1234 ?5671$/);
   await press(app, 'Weiter');
@@ -475,6 +477,8 @@ test("MT-25: the employer's master-data link starts the next questionnaire with 
     app.locator('.banner-warning').filter({ hasText: 'Stammdaten aus Ihrem Lesezeichen' }),
   ).toContainText('Die Betriebsnummer hat genau 8 Ziffern.');
   await expect(app.locator('.question input').first()).toHaveValue('Beispiel Bau GmbH');
+  await press(app, 'Weiter');
+  await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
   await press(app, 'Weiter');
   await expect.poll(() => heading(app)).toBe('Wie lautet die Betriebsnummer?');
   await expect(app.locator('.question input').first()).toHaveValue('');

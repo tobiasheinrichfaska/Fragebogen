@@ -1,6 +1,6 @@
 // „Teilen“ (src/io/files.ts) with a stand-in for the browser's share sheet; in the app:
 // tests/e2e/share.spec.ts. Fictitious data only.
-import { shareFile, type OutFile } from '../../src/io/files';
+import { canShareLink, shareFile, shareLink, type OutFile } from '../../src/io/files';
 
 const file: OutFile = {
   name: 'beispiel.pdf',
@@ -51,5 +51,35 @@ describe('shareFile', () => {
     expect(await shareFile(file)).toBe('downloaded');
     expect(await shareFile(file)).toBe('cancelled');
     expect(downloads()).toBe(2);
+  });
+});
+
+// Tobias 2026-12-26: a link goes to the share sheet too.
+describe('shareLink', () => {
+  const URL = 'https://fragebogen.example.org/#weitergabe=3&daten=x';
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('says what became of it: shared, set aside or failed', async () => {
+    const answers = [undefined, 'AbortError', 'NotAllowedError'];
+    const { downloads } = browser(() => {
+      const name = answers.shift();
+      return name === undefined ? Promise.resolve() : Promise.reject(new DOMException('no', name));
+    });
+    expect(await shareLink(URL, 'Beispiel')).toBe('shared');
+    expect(await shareLink(URL, 'Beispiel')).toBe('cancelled');
+    expect(await shareLink(URL, 'Beispiel')).toBe('failed');
+    expect(downloads()).toBe(0);
+  });
+
+  it('is offered only where the browser takes a link', () => {
+    vi.stubGlobal('navigator', {});
+    expect(canShareLink(URL)).toBe(false);
+    const share = () => Promise.resolve();
+    vi.stubGlobal('navigator', { share });
+    expect(canShareLink(URL)).toBe(true);
+    vi.stubGlobal('navigator', { share, canShare: () => false });
+    expect(canShareLink(URL)).toBe(false);
   });
 });

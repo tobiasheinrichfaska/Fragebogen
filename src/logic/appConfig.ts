@@ -211,7 +211,7 @@ export function legalLinks(config: AppConfig): LegalLink[] {
   ];
 }
 
-/** Full video address for a frozen path, or undefined without a configured base. */
+/** Full address of the help page for a frozen path, or undefined without a configured base. */
 export function explainerUrl(config: AppConfig, path: string | undefined): string | undefined {
   if (path === undefined || config.explainerBase === undefined) return undefined;
   return `${config.explainerBase.replace(/\/+$/, '')}/${path}`;

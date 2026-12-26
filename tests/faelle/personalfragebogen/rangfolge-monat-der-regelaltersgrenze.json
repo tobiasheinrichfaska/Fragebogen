@@ -52,7 +52,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false,
         "agAusbildungsverguetung": [
@@ -1785,7 +1785,7 @@
     {
       "id": "PF-RM-57",
       "titel": "Vor- oder Nachpraktikum bis 325 €, Beginn im Monat davor",
-      "sachverhalt": "Beginn am 30.04.2026, einen Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
+      "sachverhalt": "Beginn am 30.04.2026, im Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
       "antworten": {
         "person": {
           "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",
@@ -1817,7 +1817,7 @@
     {
       "id": "PF-RM-58",
       "titel": "Ausbildung bis 325 €, Beginn im Monat davor",
-      "sachverhalt": "Beginn am 30.04.2026, einen Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
+      "sachverhalt": "Beginn am 30.04.2026, im Monat vor der Regelaltersgrenze: rentenversicherungspflichtig, 120 geht 121 vor.",
       "antworten": {
         "person": {
           "wie": "Rentnerin, Regelaltersgrenze am 14.05.2026",

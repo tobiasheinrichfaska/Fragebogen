@@ -9,6 +9,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import { APP, expectQuiet, heading, openApp, openTestApp, press, protect, sign } from './app';
 import { ACCESS_NOTICE, rememberAccess, webAppFile } from './guards';
+import { linkIntoPart } from '../support/layoutForms';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -50,6 +51,14 @@ test('start page, Kanzlei and Stammdaten-Link', async ({ page }) => {
   await press(app, 'Zur Startseite');
   await press(app, 'Stammdaten-Link erstellen');
   await expectAccessible(page, '#root', 'Stammdaten-Link');
+  await app.getByLabel('Was soll der Link öffnen?').selectOption('personalfragebogen');
+  const search = app.getByRole('combobox', { name: 'Frage hinzufügen' });
+  await search.fill('Urlaubstage');
+  await expect(app.locator('.search-list li').first()).toBeVisible();
+  await expectAccessible(page, '#root', 'Stammdaten-Link, Frage suchen');
+  await search.press('Enter');
+  await expect(app.getByRole('button', { name: 'Frage entfernen' })).toBeVisible();
+  await expectAccessible(page, '#root', 'Stammdaten-Link, weitere Angabe');
   await expectQuiet(page, found);
 });
 
@@ -182,7 +191,7 @@ const SCREENS: readonly Screen[] = [
   {
     name: 'Zusammengeführt',
     startpunkt: 'kanzlei-personalfragebogen-vollstaendig',
-    shows: (app) => app.getByRole('button', { name: 'PDF für die Personalakte' }),
+    shows: (app) => app.getByRole('button', { name: 'PDF zur Ablage' }),
   },
   {
     name: 'Zwei Fassungen',
@@ -193,6 +202,17 @@ const SCREENS: readonly Screen[] = [
     name: 'Zusammengehörigkeit',
     startpunkt: 'kanzlei-ohne-gemeinsame-id',
     shows: title('Gehören diese Fragebögen zusammen?'),
+  },
+  {
+    name: 'Fehlender Teil in einem anderen Fragebogen',
+    startpunkt: 'kanzlei-zweiter-vorname',
+    // Which card stands first hangs on the invented numbers of the questionnaires.
+    go: (app) => app.locator('.join-offer summary').first().click(),
+    shows: (app) =>
+      app
+        .locator('.join-offer details[open]')
+        .getByText(/Familienname verschieden: (Musterfrau \/ Nowak|Nowak \/ Musterfrau)/)
+        .first(),
   },
   {
     name: 'Formular ansehen',
@@ -248,6 +268,14 @@ test('Geschützter Link', async ({ page }) => {
   await page.goto(`${ORIGIN}/${link.fragment}`);
   await expect(page.getByRole('heading', { name: 'Geschützter Link' })).toBeVisible();
   await expectAccessible(page, '#root', 'Geschützter Link');
+});
+
+test('So läuft es ab, vor der ersten Frage', async ({ page }) => {
+  await rememberAccess(page);
+  await serveHosted(page);
+  await page.goto(`${ORIGIN}/${linkIntoPart()}`);
+  await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
+  await expectAccessible(page, '#root', 'So läuft es ab');
 });
 
 test('Angefangener Fragebogen', async ({ page }) => {

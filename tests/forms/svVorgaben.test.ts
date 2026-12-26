@@ -17,7 +17,7 @@
 // Fictitious persons. Not legal advice.
 import { join } from 'node:path';
 import { ANLAGE_16 } from '../support/anlage16';
-import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { FORMS_DIR, formVersion, readJson, registeredFrom } from '../support/formFiles';
 import {
   actual,
@@ -1125,7 +1125,7 @@ describe('a one-off payment in a job of less than twelve months', () => {
     ],
   });
   const until = (bis: string): Answers => ({ agBefristet: true, agBefristetBis: bis });
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0'].map((version) =>
     formVersion('personalfragebogen', version),
   );
 
@@ -1224,7 +1224,7 @@ describe('two short-term jobs that are subject to insurance together', () => {
 
 // Audit 2026-12-24: proposals that rested on something not looked at stood without „prüfen“.
 describe('gaps that left a proposal without a check', () => {
-  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0'].map((version) =>
+  const FORMS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0'].map((version) =>
     formVersion('personalfragebogen', version),
   );
   const eachForm = it.each(FORMS.map((form) => [form.definition.version, form] as const));
@@ -1239,7 +1239,7 @@ describe('gaps that left a proposal without a check', () => {
 
   eachForm(
     'semester breaks only, but over 20 hours elsewhere this year (RS Studenten Tz. A 1.2.4 b, d; Personalfragebogen %s)',
-    (_version, form) => {
+    (version, form) => {
       const breaks = (ueber20hJahr: boolean) =>
         assess(
           { ...STUDENT, ueber20hJahr },
@@ -1251,9 +1251,9 @@ describe('gaps that left a proposal without a check', () => {
           }),
           form,
         );
-      // The rule of the Personengruppe has no test in the frozen versions: only the digits can ask.
+      // Up to 1.3.0 the rule of the Personengruppe has no test: only the digits can ask.
       const { pgr, bgr } = breaks(true);
-      expect(pgr).toMatchObject({ value: '106' });
+      expect(pgr).toMatchObject({ value: '106', check: compareVersions(version, '1.4.0') >= 0 });
       expect(bgr).toMatchObject({ value: '0100', check: true });
       expect(bgr?.detail.join(' ')).toContain('mehr als 26 Wochen im Jahr beenden es');
       expect(breaks(false).bgr).toMatchObject({ value: '0100', check: false });

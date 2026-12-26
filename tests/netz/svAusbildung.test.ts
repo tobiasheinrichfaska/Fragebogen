@@ -1,4 +1,4 @@
-// Safety net for the social-security proposals of the Personalfragebogen 1.4.0 around studies, training and
+// Safety net for the social-security proposals of the Personalfragebogen 1.5.0 around studies, training and
 // short-term work: thousands of invented cases against a reference calculator written from the legal texts
 // (`svAusbildungRechner.ts`). Every case has to end with the right key or with a message that names the doubt.
 //
@@ -9,6 +9,8 @@ import { formVersion } from '../support/formFiles';
 import { beantwortet, fragebogen, hinweise, vorschlag, type AppErgebnis } from './svAusbildungApp';
 import { faelle, GRUPPEN, type Gruppe } from './svAusbildungFaelle';
 import {
+  geringfuegigkeitsgrenze,
+  GERINGVERDIENERGRENZE,
   kalendertage,
   letzterTag,
   urteil,
@@ -17,7 +19,7 @@ import {
   type Urteil,
 } from './svAusbildungRechner';
 
-const form: RegisteredForm = formVersion('personalfragebogen', '1.4.0');
+const form: RegisteredForm = formVersion('personalfragebogen', '1.5.0');
 const WEIT = process.env.NETZ === 'weit';
 const TEIL = Number(process.env.NETZ_TEIL ?? '1');
 const SAAT = WEIT ? 100 + TEIL : 1;
@@ -448,4 +450,81 @@ describe('every case ends with the right key or with a message that names the do
     },
     300_000,
   );
+});
+
+// Audit 2026-12-26: the hint to add allowances and benefits in kind came wherever the pay lay within the
+// Minijob limit, also in a prescribed internship or a short-term job, where that limit decides nothing.
+// Then it was missing where a job is short-term only up to that limit, and at the limit of 325 €.
+describe('other pay is named exactly where a pay limit decides the key', () => {
+  it.each(GRUPPEN)(
+    '%s',
+    (gruppe) => {
+      const abweichungen: Abweichung[] = [];
+      for (const einer of faelle(gruppe, ANZAHL[gruppe] * (WEIT ? 4 : 1), SAAT)) {
+        const grenze = geringfuegigkeitsgrenze(einer.von);
+        const { einmalzahlung = 0, ...ohne } = einer;
+        // Drawn above the limit, a case is judged right at it.
+        const fall =
+          einer.entgelt * 12 + einmalzahlung > grenze * 12 ? { ...ohne, entgelt: grenze } : einer;
+        const q = fragebogen(fall, form, { agWeitereBezuege: 'Zulage nach Vereinbarung' });
+        const app = vorschlag(q, form.definition);
+        if (app.gesperrt.length > 0) continue;
+        const darueber = urteil({ ...fall, entgelt: grenze + 5_000 }).richtig.map(alsText);
+        // No defect: another Minijob, which the hint leaves to the others, and earlier jobs of the year or a
+        // „prüfen“, with which it does not take the job for surely short-term.
+        const zaehlt =
+          !darueber.includes(alsText(app)) ||
+          fall.neben?.art === 'minijob' ||
+          fall.frueher !== undefined ||
+          app.zweifel.pgr !== undefined;
+        // An Aushilfe that is no short-term job after all is rare and has no such hint (CLAUDE.md). A
+        // Werkstudent job or an internship may be short-term only up to the limit, after earlier jobs.
+        const nurBisZurGrenze =
+          app.pgr === '110' && darueber.every((wert) => !wert.startsWith('110'));
+        const noetig = (app.pgr === '109' || nurBisZurGrenze) && fall.art !== 'aushilfe';
+        const genannt = hinweise(q, form.definition).some(({ id }) =>
+          id.startsWith('weitereBezuegeImMinijob'),
+        );
+        if (genannt ? zaehlt : !noetig) continue;
+        abweichungen.push({
+          was: genannt ? 'Hinweis, wo die Grenze nichts entscheidet' : 'kein Hinweis',
+          fall,
+          zeile: `App ${alsText(app)}, über der Grenze ${darueber.join(' oder ')}`,
+        });
+      }
+      expect(bericht(abweichungen)).toEqual([]);
+    },
+    300_000,
+  );
+
+  it('325 € in a training and a prescribed internship before or after the studies', () => {
+    const abweichungen: Abweichung[] = [];
+    const gezogen = GRUPPEN.flatMap((gruppe) => faelle(gruppe, ANZAHL[gruppe], SAAT)).filter(
+      ({ art }) => art === 'ausbildung' || art === 'vorpraktikum' || art === 'pflichtpraktikum',
+    );
+    for (const einer of gezogen) {
+      for (const entgelt of [0, 1, GERINGVERDIENERGRENZE, GERINGVERDIENERGRENZE + 1]) {
+        const fall = { ...einer, entgelt };
+        const q = fragebogen(fall, form, { agWeitereBezuege: 'Zulage nach Vereinbarung' });
+        const app = vorschlag(q, form.definition);
+        if (app.gesperrt.length > 0) continue;
+        const mehr = urteil({ ...fall, entgelt: GERINGVERDIENERGRENZE + 5_000 });
+        // Whether the KV is 1 or, in a short fixed term, 3 does not hang on the pay; whether it is 0 does.
+        const zaehlt = !mehr.richtig.some(
+          ({ pgr, bgr }) => pgr === app.pgr && bgr.startsWith('0') === app.bgr.startsWith('0'),
+        );
+        const genannt = hinweise(q, form.definition).some(
+          ({ id }) => id === 'weitereBezuegeInAusbildung',
+        );
+        if (genannt === zaehlt) continue;
+        abweichungen.push({
+          was: genannt ? 'Hinweis, wo die Grenze nichts entscheidet' : 'kein Hinweis',
+          fall,
+          zeile: `App ${alsText(app)}`,
+        });
+      }
+    }
+    expect(gezogen.length).toBeGreaterThan(100);
+    expect(bericht(abweichungen)).toEqual([]);
+  }, 300_000);
 });

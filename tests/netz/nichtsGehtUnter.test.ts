@@ -11,11 +11,21 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { derive, proposalLine, RARE_CASE } from '../../src/logic/derivations';
-import { mappingFor, parseExportMappings, type ExportMapping } from '../../src/logic/exportMapping';
+import {
+  mappingFor,
+  parseExportMappings,
+  subFields,
+  type ExportMapping,
+} from '../../src/logic/exportMapping';
 import { displayValue } from '../../src/logic/display';
 import { fieldsById, takenOverValue } from '../../src/logic/form';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
-import { buildLugImport, neededInputs, type LugImport } from '../../src/logic/lugImport';
+import {
+  buildLugImport,
+  neededInputs,
+  NOT_WRITTEN,
+  type LugImport,
+} from '../../src/logic/lugImport';
 import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
 import { optionsOf } from '../../src/logic/options';
 import {
@@ -28,6 +38,7 @@ import {
 } from '../support/formFiles';
 import {
   changedLater,
+  constantsOf,
   everyAnswer,
   fieldsNamed,
   fill,
@@ -41,8 +52,10 @@ import {
 } from '../support/nichtsGehtUnter';
 import { CASES, SOFORTMELDUNG, type CaseName } from '../support/nichtsGehtUnterFaelle';
 import {
+  CONSTANTS,
   GATES,
   MISSING_PAPER,
+  NEVER_ASKED,
   NOT_HANDED_OVER,
   PAYROLL_NEEDS,
   PREVIOUS_SILENT,
@@ -169,22 +182,26 @@ function handOver(q: Questionnaire, form: RegisteredForm, mapping: ExportMapping
 
 const baseName = (name: string) => name.split('(')[0]?.trim() ?? '';
 
+/** The answers a piece of the mapping reads; for a proposal every answer its rules read. */
+function answersRead(definition: RegisteredForm['definition']): (piece: unknown) => string[] {
+  const proposals = new Map(
+    (definition.derivations ?? []).map((rule) => [rule.id, fieldsNamed(rule)]),
+  );
+  return (piece) => [
+    ...fieldsNamed(piece),
+    ...[...(JSON.stringify(piece) ?? '').matchAll(/"derivation":"(\w+)"/g)].flatMap(
+      ([, rule = '']) => [...(proposals.get(rule) ?? [])],
+    ),
+  ];
+}
+
 /** Per field of the form: the rows of the sheet its answer can stand in, or decides about. */
 function rowsOf(
   definition: RegisteredForm['definition'],
   mapping: ExportMapping,
 ): ReadonlyMap<string, readonly string[]> {
   const rows = new Map<string, string[]>();
-  // A row written from a proposal belongs to every answer the proposal reads.
-  const proposals = new Map(
-    (definition.derivations ?? []).map((rule) => [rule.id, fieldsNamed(rule)]),
-  );
-  const read = (values: unknown) => [
-    ...fieldsNamed(values),
-    ...[...(JSON.stringify(values) ?? '').matchAll(/"derivation":"(\w+)"/g)].flatMap(
-      ([, rule = '']) => [...(proposals.get(rule) ?? [])],
-    ),
-  ];
+  const read = answersRead(definition);
   for (const { mask, when, fits, fields } of mapping.records) {
     for (const field of fields) {
       for (const id of new Set(read([when ?? null, fits ?? null, field.values]))) {
@@ -193,6 +210,39 @@ function rowsOf(
     }
   }
   return rows;
+}
+
+/**
+ * Per row of the sheet: the roles whose answers its value stands for. The value itself says so, or the
+ * condition of its record where the value is a constant or the Kanzlei's own; a companion (the month a
+ * value holds from) counts for nobody else. Asked of the whole target field, a value of the other role
+ * hid behind its neighbours (audit 2026-12-26).
+ */
+function rolesPerValue(
+  definition: RegisteredForm['definition'],
+  mapping: ExportMapping,
+): ReadonlyMap<string, ReadonlySet<string | undefined>> {
+  const owner = new Map([...fieldsById(definition).values()].map((f) => [f.id, f.role] as const));
+  const read = answersRead(definition);
+  const rolesOf = (piece: unknown) => read(piece).map((id) => owner.get(id));
+  const roles = new Map<string, Set<string | undefined>>();
+  for (const { mask, when, fits, fields } of mapping.records) {
+    for (const { name, label = baseName(name), values } of fields) {
+      const subs = subFields(name);
+      values.forEach((value, i) => {
+        const core = values.filter((one) => one.companion !== true);
+        // A companion stands beside the values it belongs to.
+        const own = rolesOf(value.companion === true ? [value, ...core] : value);
+        const key = rowKey(mask, subs.length > 1 ? `${label} › ${subs[i] ?? ''}` : label);
+        const known = roles.get(key) ?? new Set();
+        for (const role of own.length > 0 ? own : rolesOf([when ?? null, fits ?? null])) {
+          known.add(role);
+        }
+        roles.set(key, known);
+      });
+    }
+  }
+  return roles;
 }
 
 /** The lines only `now` has, each as often as it is new. */
@@ -225,11 +275,10 @@ function carries(
 }
 
 /**
- * Values the sheet shows as handed over although the file does not hold them at their place and no line
- * under "Nicht übertragen" names their field or their whole record. Only a count: no name of the
- * program's fields.
+ * Values the sheet shows as handed over although the file does not hold them at their place and nothing
+ * marks them as left out. Only a count: no name of the program's fields.
  */
-function onlyOnTheSheet({ text, sheet, problems }: LugImport): number {
+function onlyOnTheSheet({ text, sheet }: LugImport): number {
   if (text === undefined) return 0;
   const lines = text.split('\r\n').map((line) => line.split(';'));
   // The values of the file per mask, in the order of its records and fields — that of the sheet.
@@ -244,15 +293,8 @@ function onlyOnTheSheet({ text, sheet, problems }: LugImport): number {
     written.set(mask, [...(written.get(mask) ?? []), ...values]);
   }
   const reached = new Map<string, number>();
-  return sheet.filter(({ mask, field, value, problem }) => {
-    if (value === '' || problem !== undefined) return false;
-    const label = field.split(' › ')[0] ?? field;
-    const left = problems.some(
-      (line) =>
-        line.startsWith(`${mask} – ${label}`) ||
-        (line.startsWith(mask) && line.endsWith('Datensatz nicht übertragen')),
-    );
-    if (left) return false;
+  return sheet.filter(({ mask, value, problem, note }) => {
+    if (value === '' || problem !== undefined || note?.endsWith(NOT_WRITTEN)) return false;
     const at = (written.get(mask) ?? []).indexOf(value, reached.get(mask) ?? 0);
     if (at >= 0) reached.set(mask, at + 1);
     return at < 0;
@@ -306,6 +348,11 @@ const SAME_AS_EMPTY: readonly {
     field: 'agVertragsbeginn',
     kinds: ['vorruhestand'],
     reason: 'with Vorruhestandsgeld nobody takes up work, so no contract start is handed over',
+  },
+  {
+    field: 'aktivrenteMonat',
+    kinds: ['haushalt'],
+    reason: 'an Aushilfe has no Aktivrente (§ 3 Nr. 21 EStG), so the month is of no matter to it',
   },
   {
     field: 'krankenversicherung',
@@ -438,6 +485,23 @@ function grid(): GridResult {
 }
 const LONG = { timeout: 600_000 };
 
+// Audit 2026-12-26: no case had a foreign account, so nobody saw that the net never asked for its BIC.
+it.each(MAPPED)('%s: the cases open every question, or a reason says why not', LONG, (id) => {
+  const form = newest(id);
+  const casts =
+    id === 'sofortmeldung' ? [SOFORTMELDUNG] : Object.values(CASES).map((make) => make());
+  const asked = new Set<string>();
+  for (const cast of casts) {
+    const { questionnaire, refused } = fill(form, cast);
+    expect(refused).toEqual([]);
+    for (const { field } of everyAnswer(form, questionnaire)) asked.add(field.id);
+  }
+  const all = form.definition.sections.flatMap((section) => section.fields);
+  expect(all.map((field) => field.id).filter((field) => !asked.has(field))).toEqual(
+    Object.keys(NEVER_ASKED[id] ?? {}),
+  );
+});
+
 describe.skipIf(!HAS_FILE)('(b) the hand-over writes an answer or names it', () => {
   // The first test plays the grid.
   it('plays every question', LONG, () => {
@@ -480,6 +544,12 @@ describe.skipIf(!HAS_FILE)('(b) the hand-over writes an answer or names it', () 
     expect(grid().silent.get(field) ?? {}).toEqual({});
     if (parts === 1) expect(grid().tried).toContain(field);
   });
+  // A field the mapping writes and no case answers may stop being written without a word.
+  it.skipIf(parts > 1).each(MAPPED)('%s: plays every field the mapping writes', LONG, (id) => {
+    const mapping = mappingOf(newest(id));
+    if (mapping === undefined) throw new Error(`no mapping for ${id}`);
+    expect([...writtenBy(mapping)].filter((field) => !grid().tried.has(field))).toEqual([]);
+  });
   it('every other answer the mapping writes', LONG, () => {
     const others = [...grid().silent].filter(([field]) => !(field in PAYROLL_NEEDS));
     expect(Object.fromEntries(others)).toEqual({});
@@ -497,6 +567,49 @@ describe.skipIf(!HAS_FILE)('(b) the hand-over writes an answer or names it', () 
   it('shows no value on the sheet that the file lacks', LONG, () => {
     expect(grid().onlyOnTheSheet.slice(0, 5)).toEqual([]);
   });
+  // Audit 2026-12-26: read from the mapping alone, a constant that lost its condition belongs to nobody
+  // or to the wrong role, and nothing below would miss it. So the conditions stand here as well.
+  it.each(mappings.map((mapping) => [`${mapping.form} ${mapping.formVersion ?? ''}`, mapping]))(
+    '%s: every constant hangs on the answer it stands for',
+    (name, mapping) => {
+      const expected = CONSTANTS[name] ?? CONSTANTS[mapping.form] ?? [];
+      expect([...constantsOf(mapping)].sort()).toEqual([...expected].sort());
+    },
+  );
+  // Audit 2026-12-26: a constant stood in for the answer of a person whose part was missing. Every
+  // version, for the frozen ones have a mapping of their own.
+  const mapped = allForms.filter((form) => MAPPED.includes(form.definition.id));
+  it.each(mapped.map((form) => [versionName(form), form] as const))(
+    '%s: a part alone brings no value for another one and says which is missing',
+    (_name, form) => {
+      const { definition } = form;
+      const mapping = mappingOf(form);
+      if (mapping === undefined) throw new Error('no mapping');
+      const rolesAt = rolesPerValue(definition, mapping);
+      const cast = definition.id === 'sofortmeldung' ? SOFORTMELDUNG : CASES.feste();
+      const { questionnaire } = fill(form, cast);
+      // Without any answer, and nothing typed by the Kanzlei, a value would be made up.
+      const nothing = buildLugImport({ ...questionnaire, parts: {} }, definition, mapping, {});
+      expect(nothing.sheet.filter(({ value }) => value !== '').length, 'no part').toBe(0);
+      for (const [role, parts] of Object.entries(questionnaire.parts)) {
+        const alone = { ...questionnaire, parts: { [role]: parts } };
+        const { result: said } = handOver(alone, form, mapping);
+        const foreign = said.sheet.filter(
+          ({ mask, field, value }) =>
+            value !== '' && rolesAt.get(rowKey(mask, field))?.has(role) !== true,
+        );
+        // Only a count: no name of the program's fields.
+        expect(foreign.length, role).toBe(0);
+        const others = definition.roles.filter(
+          ({ id }) => id !== role && questionnaire.parts[id] !== undefined,
+        );
+        expect(others.length).toBeGreaterThan(0);
+        for (const { label } of others) {
+          expect(said.problems.join('\n')).toContain(`Der Teil „${label}“ fehlt`);
+        }
+      }
+    },
+  );
 });
 
 // --- (c) ------------------------------------------------------------------------------------------

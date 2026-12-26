@@ -250,7 +250,8 @@ export function buildStartPoint(
     }
     for (const id of own.filter((fieldId) => Object.hasOwn(part.answers, fieldId))) {
       const result = answer(session, id, part.answers[id]);
-      if (result.ok) session = result.session;
+      // Given at its question: an answer that equals the form's preselection was seen there, too.
+      if (result.ok) session = goTo(goTo(result.session, `question:${id}`), 'summary');
       else problems.push(`${part.role}.${id}: ${[result.message, ...result.detail].join(' – ')}`);
     }
     // A notice with a condition appears only once the answers open it (e.g. the Vorsteuer notice

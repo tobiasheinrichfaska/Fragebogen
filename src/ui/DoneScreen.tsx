@@ -1,14 +1,18 @@
-// After sealing: what was recorded, and what comes next (hand the device on, save, PDF — or a link
-// when the questionnaire holds only a few values, Tobias 2026-11-05). Once every needed part is
-// done, the PDF comes first and handing on steps back (Tobias 2026-11-12).
+// After sealing: what was recorded, and what comes next (hand the device on, save, PDF or a link). Once every needed part is
+// done, the PDF comes first and handing on steps back (Tobias 2026-11-12). „Was jetzt zu tun ist“ stands
+// right under the title: whose turn it is and to whom the PDF goes (Tobias 2026-12-26).
+import { useId } from 'react';
 import { describeInputTypes } from '../logic/display';
+import { whatNow } from '../logic/flowGuide';
 import { roleLabel } from '../logic/form';
 import { latestSealed } from '../logic/questionnaire';
-import { blockerLine, transmissionBlockers } from '../logic/requirements';
+import { transmissionBlockers } from '../logic/requirements';
 import { allPartsDone, type Session } from '../logic/session';
 import { formatLocalDateTime } from '../logic/time';
 import type { TransferOffer } from '../logic/transferLink';
 import { Card } from './common';
+import { PassOnMessage } from './FlowGuide';
+import { keyedLines } from './fieldKinds';
 import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
@@ -39,6 +43,7 @@ export function DoneScreen({
   transfer,
   onLinkCopied,
 }: Props) {
+  const whatNowId = useId();
   const part = latestSealed(session.questionnaire, role);
   const note = part?.seal?.payload.systemNote;
   const protection = useProtection(madePdf, onProtectionChosen);
@@ -48,6 +53,8 @@ export function DoneScreen({
   // The PDF waits for the open parts, as in the overview (audit 2026-12-24).
   const blockers = transmissionBlockers(session.questionnaire, session.form);
   const blocked = blockers.length > 0;
+  const link = transfer.kind === 'link';
+  const now = whatNow(session, link, blockers);
   // Once the PDF is made, „Zur Übersicht“ leads on; a second PDF stays possible (part 3 B11).
   const pdfFirst = done && !pdfMade;
   const pdfButton = (
@@ -69,31 +76,29 @@ export function DoneScreen({
           ? ` am ${formatLocalDateTime(note.signedAtLocal)} laut diesem Gerät`
           : ''} (Fassung {part?.seal?.payload.version ?? 1}).
       </p>
-      {note && (
-        <p className="muted">
-          Systemvermerk: {note.os} · {note.browser} {note.browserVersion} · Eingabe:{' '}
-          {describeInputTypes(note.inputTypes)} · App {note.appVersion}
-        </p>
-      )}
-      <p className="muted">
-        Prüfwert, an dem sich später zeigt, dass die Angaben unverändert sind:{' '}
-        <span className="mono">{part?.seal?.contentHash}</span>
-      </p>
-      {done && pdfMade ? (
+      <section className="what-now" aria-labelledby={whatNowId}>
+        <h3 id={whatNowId}>Was jetzt zu tun ist</h3>
         <p>
-          Die PDF ist erstellt. Geben Sie sie weiter; danach können Sie den Fragebogen schließen.
+          <strong>{now.title}.</strong>
         </p>
-      ) : done ? (
-        <p>Alle nötigen Teile sind abgeschlossen. Erstellen Sie jetzt die PDF.</p>
-      ) : (
-        <p>
-          Füllt noch jemand auf diesem Gerät aus? Dann geben Sie das Gerät weiter und wählen dort
-          die eigene Rolle. Sonst geben Sie {transfer.kind === 'link' ? 'den Link unten oder ' : ''}
-          {blocked ? 'den gespeicherten Zwischenstand' : 'die PDF'} weiter.
-          {blocked &&
-            ` Die PDF lässt sich noch nicht erstellen: ${blockers.map(blockerLine).join(' ')}`}
-        </p>
-      )}
+        {done && pdfMade ? (
+          <p>
+            Die PDF ist erstellt.{' '}
+            {now.to
+              ? `Schicken Sie sie selbst an: ${now.to.label}.`
+              : 'Nehmen Sie sie zu Ihren Unterlagen.'}{' '}
+            Danach können Sie den Fragebogen schließen.
+          </p>
+        ) : now.lines.length === 1 ? (
+          <p>{now.lines[0]}</p>
+        ) : (
+          <ul>
+            {keyedLines(now.lines).map(({ key, line }) => (
+              <li key={key}>{line}</li>
+            ))}
+          </ul>
+        )}
+      </section>
       {protection.status}
       <div className="nav">
         {done ? (
@@ -117,11 +122,28 @@ export function DoneScreen({
       </div>
       <TransferLinkSection
         transfer={transfer}
-        recipient={done ? session.form.definition.recipient.label : undefined}
+        title={session.form.definition.title}
+        recipient={now.to?.label}
         choice={protection.choice}
         onRequest={() => protection.withProtection(() => undefined)}
         onLinkCopied={onLinkCopied}
       />
+      <PassOnMessage
+        session={session}
+        to={now.to}
+        locked={protection.choice?.password !== undefined}
+        link={link}
+      />
+      {note && (
+        <p className="muted">
+          Systemvermerk: {note.os} · {note.browser} {note.browserVersion} · Eingabe:{' '}
+          {describeInputTypes(note.inputTypes)} · App {note.appVersion}
+        </p>
+      )}
+      <p className="muted">
+        Prüfwert, an dem sich später zeigt, dass die Angaben unverändert sind:{' '}
+        <span className="mono">{part?.seal?.contentHash}</span>
+      </p>
       {protection.dialog}
     </Card>
   );

@@ -20,7 +20,7 @@ letzten acht Zeichen.
 
 ## MT-90: PDF/A-Prüfung mit Acrobat Pro (optional)
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Adobe Acrobat Pro (nicht der kostenlose Reader).
 
@@ -42,7 +42,7 @@ Bildschirmfotos dürfen nur erfundene Daten zeigen.
 
 ## MT-91: DATEV-Ablage hin und zurück
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Zugang zu einer DATEV-Testablage, also kein echter Mandant und keine echte
 Personalakte.
@@ -69,7 +69,7 @@ Personalakte.
 
 ## MT-92: Acrobat „Speichern unter“
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Adobe Acrobat (Pro oder Reader).
 
@@ -84,7 +84,7 @@ Personalakte.
 
 ## MT-93: Drucken als PDF („Microsoft Print to PDF“)
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Windows.
 

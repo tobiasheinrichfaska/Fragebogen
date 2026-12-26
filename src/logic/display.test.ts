@@ -1,4 +1,4 @@
-import { describeInputTypes, displayValue, editValue, EMPTY_VALUE } from './display';
+import { describeInputTypes, displayValue, printedValue, editValue, EMPTY_VALUE } from './display';
 import type { FieldDefinition, FieldType } from './model';
 import { normalizeFieldValue } from './normalize';
 
@@ -91,6 +91,21 @@ describe('displayValue', () => {
     const shown = displayValue(field('multiChoice', { options }), stored);
     expect(performance.now() - started).toBeLessThan(2000);
     expect(shown.startsWith('L0, L1, x0, x1, ')).toBe(true);
+  });
+
+  // Tobias 2026-12-26: what a consent covers stands as a list in the PDF.
+  it('prints several long choices as a list, short ones side by side', () => {
+    const options = [
+      { id: 'est', label: 'Einkommensteuererklärung' },
+      { id: 'ebilanz', label: 'E-Bilanz' },
+      { id: 'mo', label: 'Montag' },
+    ];
+    const printed = (value: string[]) => printedValue(field('multiChoice', { options }), value);
+    expect(printed(['ebilanz', 'est'])).toBe('– Einkommensteuererklärung\n– E-Bilanz');
+    expect(printed(['ebilanz', 'mo'])).toBe('E-Bilanz, Montag');
+    expect(printed(['est'])).toBe('Einkommensteuererklärung');
+    expect(printedValue(field('multiChoice', { options }), null)).toBe(EMPTY_VALUE);
+    expect(printedValue(field('text'), 'Erika')).toBe('Erika');
   });
 
   // Audit 2026-12-25: the column label once per row, so a crafted sealed table exceeded the longest

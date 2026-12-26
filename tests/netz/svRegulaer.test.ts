@@ -1,4 +1,4 @@
-// Safety net for the social-security keys around regular work (Personalfragebogen 1.4.0): thousands of
+// Safety net for the social-security keys around regular work (Personalfragebogen 1.5.0): thousands of
 // drawn cases against a reference calculator written from the law (svRechner.ts). The rule of the owner
 // (2026-12-25): the right key, or a message that names the doubt; nothing goes under unnoticed. A failure
 // is shrunk to its smallest case and listed once per cause. More cases: NETZ=weit, in parts with
@@ -121,6 +121,8 @@ const HINTS: Record<string, Message> = {
   entgeltAnspruchUeberUebergangsbereich: { causes: ['midi'], settled: noClaim },
   einmalzahlungAusserhalb: { causes: ['minijob', 'jaeg', 'midi'], settled: paidInTheJob },
   befreiungsantragFehlt: { causes: ['exemption'], settled: requestThere, inReason: true },
+  // The same missing request where the Minijob only changes: an earlier exemption goes on (1.5.0).
+  befreiungGiltWeiter: { causes: ['exemption'], settled: requestThere, inReason: true },
   befreiungsantragOhneWunsch: { causes: ['exemption'], settled: requestGone },
   befreiungsantragNichtGefragt: { causes: ['exemption'], settled: requestGone },
 };

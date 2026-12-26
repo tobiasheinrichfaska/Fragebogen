@@ -37,6 +37,13 @@ const must = (result: SessionResult): Session => {
   return result.session;
 };
 
+/** On to the summary with „Weiter“, so every question on the way was on the screen (2026-12-26). */
+function walked(session: Session): Session {
+  let s = session;
+  while (s.stepKey !== 'summary') s = nextStep(s);
+  return s;
+}
+
 function person(values: Readonly<Record<string, unknown>>): Session {
   let session = must(
     enterRole(
@@ -52,7 +59,7 @@ function person(values: Readonly<Record<string, unknown>>): Session {
     ),
   );
   for (const [id, raw] of Object.entries(values)) session = must(answer(session, id, raw));
-  return goTo(session, 'summary');
+  return walked(session);
 }
 
 const BASE = {
@@ -404,7 +411,7 @@ describe('the further page of a table', () => {
     })) {
       s = must(answer(s, id, value));
     }
-    return goTo(s, 'summary');
+    return walked(s);
   }
   const ABSENT = { maFehltage: ['2026-11-03:urlaub'] };
 

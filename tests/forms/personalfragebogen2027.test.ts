@@ -393,6 +393,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
   it.each([
     ['1.1.0', form110],
     ['1.4.0', formVersion('personalfragebogen', '1.4.0')],
+    ['1.5.0', formVersion('personalfragebogen', '1.5.0')],
   ])(
     'is passed to every JAEG test of %s, in hints, proposals and exclusions alike',
     (version, form) => {
@@ -410,7 +411,7 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
       walk(form.definition);
       // The tests that read the JAEG take the answer about 31.12.2026 right after the JAEG arguments;
       // from the 1.4.0 on parental leave follows and, last, the training pay (audit of December 2026).
-      const leaveToo = version === '1.4.0';
+      const leaveToo = version !== '1.1.0';
       const LATER: Readonly<Record<string, number>> = {
         ueberMassgeblicheJahresarbeitsentgeltgrenze: 12,
         nichtUeberMassgeblicheJahresarbeitsentgeltgrenze: 12,
@@ -438,6 +439,10 @@ describe('the question about 31.12.2026 (§ 6 Abs. 8 SGB V)', () => {
           !/^kuerzerAlsEineWoche(OhneHauptberuf)?$/.test(call.fn) &&
           // Its optional arguments are the bAV.
           call.fn !== 'ueberGeringfuegigkeitsgrenzeOhneHauptberuf' &&
+          // Its optional arguments are those of the short-term tests (1.5.0).
+          !/^(hoechstensGeringfuegigkeitsgrenze|einmalzahlungAusserhalb)OhneKurzfristige$/.test(
+            call.fn,
+          ) &&
           // Their optional arguments are the hours and weeks of a shift cycle (1.4.0).
           !/^werkstudentenprivilegNachArbeitszeit(Moeglich)?$/.test(call.fn) &&
           // Its optional arguments are the kind of the other jobs and parental leave (1.4.0).
@@ -566,7 +571,7 @@ describe('several jobs over the Beitragsbemessungsgrenze in 2027', () => {
   });
 });
 
-// A further Minijob next to a main job (Geringfügigkeits-Richtlinien B 2.2.2.8): whether the main job
+// A further Minijob next to a main job (Geringfügigkeits-Richtlinien B 2.2.2.2): whether the main job
 // is free in the KV depends on the JAEG; between the limit of § 6 Abs. 8 SGB V and the general one it
 // is uncertain for a privately insured person outside the 2002 group, never for the 2002 group.
 describe('a further Minijob next to a main job between the JAEG limits of 2027', () => {
@@ -705,7 +710,7 @@ describe('a start outside the validity names the version that fits, or that ther
 
 // Audit 2026-11-16, round 3: in a Minijob the questions about 31.12.2002 and 31.12.2026 were never
 // asked, so a privately insured person with a main job between the special and the general JAEG
-// got KV 1 for a further Minijob; GfR B 2.2.2.8 (examples 25, 26) adds no Minijob to a main job free
+// got KV 1 for a further Minijob; GfR B 2.2.2.2 (examples 25, 26) adds no Minijob to a main job free
 // of the KV. Asked now when the Minijob stands next to another job.
 describe('a privately insured person in a further Minijob next to a main job', () => {
   const person: Answers = {

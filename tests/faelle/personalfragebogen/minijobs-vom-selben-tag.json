@@ -603,7 +603,7 @@
         "befund": "2026-12-25",
         "grundlage": "§ 6 Abs. 1 Nr. 1 SGB V; Geringfügigkeits-Richtlinien 2026 B 2.2.2.8"
       },
-      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 5.000 € im Monat, 18 Wochenstunden. Zählt der Minijob mit 550 € mit, liegt das Jahresentgelt über 77.400 €, mit 100 € nicht. Der Hinweis kommt in beiden Reihenfolgen, aber nicht bei 5.000 €.",
+      "sachverhalt": "Arbeitnehmerin, geboren am 17.05.1990, gesetzlich krankenversichert. Daneben: Minijob mit 550 € im Monat seit 01.01.2025; Minijob mit 100 € im Monat seit 01.01.2025. Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 5.000 € im Monat, 18 Wochenstunden. Auch mit dem Minijob von 550 € sind es nur 66.600 € im Jahr, weniger als 77.400 €: kein Hinweis.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin",

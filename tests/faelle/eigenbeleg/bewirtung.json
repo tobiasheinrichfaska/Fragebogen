@@ -412,6 +412,31 @@
           "betragNull": true
         }
       }
+    },
+    {
+      "id": "EB-BW-13",
+      "titel": "Bewirtungsbeleg: nur die eigenen Beschäftigten",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "R 4.10 Abs. 7 EStR"
+      },
+      "sachverhalt": "Ein Essen nur mit eigenen Beschäftigten ist nicht geschäftlich, sondern allgemein betrieblich veranlasst und voll abziehbar. Der Hinweis darf nicht nur 70 % nennen.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Bewirtungsbeleg zur Rechnung, Beleg fertig",
+          "antworten": {
+            "bbAnlass": "Weihnachtsessen mit den Beschäftigten",
+            "bbTeilnehmer": "Erika Musterfrau\nMax Mustermann, beschäftigt im Betrieb"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "bewirtungsbeleg": {
+            "nennt": ["70 %", "eigene Beschäftigte", "100 %", "Lohnsteuer"]
+          }
+        }
+      }
     }
   ]
 }

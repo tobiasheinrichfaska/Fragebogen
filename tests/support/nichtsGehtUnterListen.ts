@@ -320,6 +320,8 @@ export const PAYROLL_NEEDS: Readonly<Record<string, readonly string[]>> = {
   agSozialkasseAndere: [],
   sozialkasseNummer: [],
   brancheSeit: [],
+  // The request for the freedom from the RV and its day (§ 8 Abs. 2 Nr. 4a BVV)
+  agRvBefreiungEingang: [],
   // Unfallversicherung and Betriebsstätte
   agGefahrtarif: [],
   agBetriebsstaette: [],
@@ -327,6 +329,47 @@ export const PAYROLL_NEEDS: Readonly<Record<string, readonly string[]>> = {
   agAbteilung: [],
   agBefristetBis: [],
   agSchwerbehinderung: ['schwerbehindert', 'gleichgestellt'],
+};
+
+/**
+ * The constants the mappings may write, by the answer each stands for (`constantsOf`), as often as they
+ * occur. A new one belongs here with its condition; one that is missing here, or has another condition,
+ * may write something nobody was asked about.
+ */
+const BORN_HERE = ['geborenInDeutschland=true', 'geborenInDeutschland=true'];
+const GERMAN = 'deutscheStaatsangehoerigkeit=true';
+const PAY_AND_TAX = [
+  'agEntgeltArt=stundenlohn',
+  'agEntgeltArt=monatsentgelt',
+  // Class V has no child allowances, and the form does not ask for them then (§ 38b Abs. 2 EStG).
+  'steuerklasse=5',
+  'agPauschalsteuerAbgewaelzt=true',
+  'agPauschalsteuerAbgewaelzt=false',
+];
+export const CONSTANTS: Readonly<Record<string, readonly string[]>> = {
+  sofortmeldung: [...BORN_HERE, GERMAN],
+  // Before the question on a change (1.1.0) there was only one start of a job without an end.
+  'personalfragebogen 1.0.0': [...BORN_HERE, GERMAN, ...PAY_AND_TAX, 'agBefristet=false'],
+  personalfragebogen: [
+    ...BORN_HERE,
+    GERMAN,
+    ...PAY_AND_TAX,
+    'agBefristet=false & !(agAnlass=aenderung)',
+    'agBefristet=false & agAnlass=aenderung',
+  ],
+};
+
+/** Questions no case of the net opens; whatever is asked there is looked at by nothing in it. */
+const MINOR =
+  'asked of the guardians of a minor, a part of its own; nothing of it goes into payroll';
+const OF_GUARDIANS = {
+  vertretungName: MINOR,
+  vertretungUnterschrift: MINOR,
+  vertretung2Name: MINOR,
+};
+export const NEVER_ASKED: Readonly<Record<string, ReadByPeople>> = {
+  personalfragebogen: OF_GUARDIANS,
+  sofortmeldung: OF_GUARDIANS,
 };
 
 // --- What the hand-over need not say --------------------------------------------------------------
@@ -435,7 +478,6 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
       'agAtzVon',
       'agAtzBis',
       'agAtzVorherStunden',
-      'agRvBefreiungEingang',
     ],
     hint: [
       'deutscheStaatsangehoerigkeit',
@@ -530,7 +572,7 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
   },
   sofortmeldung: {
     proposal: [],
-    hint: ['deutscheStaatsangehoerigkeit'],
+    hint: ['deutscheStaatsangehoerigkeit', 'agBetriebsnummerVorhanden'],
     exclusion: ['agBranche'],
     box: [],
     gate: [
@@ -559,7 +601,6 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
   personalfragebogen: {
     namensbestandteile: 'title, prefix and suffix are written themselves',
     geburtsnameWieFamilienname: 'an own birth name is written; without one it is the family name',
-    geborenInDeutschland: 'the state of birth is written, Germany where none is named',
     kontoinhaberSelbst: 'another holder of the account is written by name',
     freibetragAbrufen: 'the amount of the allowance is written itself',
     kinderSonderfaelle: 'the children it opens the table for have their hint',
@@ -570,7 +611,6 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
   sofortmeldung: {
     namensbestandteile: 'title, prefix and suffix are written themselves',
     geburtsnameWieFamilienname: 'an own birth name is written; without one it is the family name',
-    geborenInDeutschland: 'the state of birth is written, Germany where none is named',
   },
   dienstwagen: {
     arbeitgeberTaetigkeitsstaette: 'taken over from the employer, only to open or close questions',
@@ -597,39 +637,6 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
 /** What only the newest version reads: the one before is frozen, the way out is its successor. */
 export const PREVIOUS_UNREAD: Readonly<Record<string, readonly string[]>> = {
   'dienstwagen 1.2.0': ['agPauschal15'],
-  'personalfragebogen 1.3.0': [
-    'schulart[beruflich,abend]',
-    'schulendeDatum',
-    'planNachSchule[studium,arbeit,offen]',
-    'studienendeErwartet',
-    'ueber20hZeiten',
-    'ueber20hZeiten.ueber20hVon',
-    'ueber20hZeiten.ueber20hBis',
-    'ueber20hZeiten.ueber20hStunden',
-    'studienbeginnGeplant',
-    'emBefristetBis',
-    'arbeitsuchendSeit',
-    'elternzeitBis',
-    'dienstBis',
-    'weitereJobs.jobRvBefreit',
-    'pkvBescheinigung[liegtBei,keinZuschuss]',
-    'gkvLetzte5Jahre[ja,teilweise]',
-    'kvBefreiung[nein,unbekannt]',
-    'kvBefreiungGrund',
-    'agArbeitsortBundesland',
-    'agAusbildungsverguetung.avGueltigAb',
-    'agFirmenzahler[nichtFreiwillig,unbekannt]',
-    'agArbeitstageProWoche',
-    'agZyklusWochen',
-    'agArbeitstageZyklus',
-    'agStundenZyklus',
-    'agArbeitstageJahr',
-    'agAtzModell',
-    'agAtzVon',
-    'agAtzBis',
-    'agAtzVorherStunden',
-    'agUnterlagen[arbeitsvertrag,lstbVorarbeitgeber,steuerId,svAusweis,kvNachweis,pkvBescheinigung,schulbescheinigung,immatrikulation,praktikumOrdnung,rentenbescheid,pensionsbescheid,schwerbehindertenausweis,kinderNachweise,a1,aufenthaltstitel,jarbschg,vwlVertrag,bav,elternzeitZustimmung,kirchensteuer,versorgungswerkBefreiung,sozialkasse]',
-  ],
 };
 
 /** Contradictions the version before does not name; the newest does. Keyed like above. */
@@ -639,49 +646,12 @@ export const PREVIOUS_SILENT: Readonly<Record<string, readonly string[]>> = {
     'handed over before it was registered',
     'first private use by anyone after this hand-over',
   ],
-  'personalfragebogen 1.3.0': [
-    'already exempt, but no other Minijob',
-    'the employer holds "praktikumOrdnung", the answers say otherwise',
-    'pupil in full time',
-    'pupil in a training',
-    'school ends after the first day',
-    'prescribed during studies, without studies',
-    'retired without a pension',
-    'in training elsewhere, no other job',
-    'civil servant, no other job',
-    'parental leave elsewhere, no other job',
-    'unemployed next to a main job',
-    'Arbeitslosengeld with 40 hours a week',
-    'above the JAEG only by the employer',
-    'no children, but Kinderfreibeträge',
-    'no children, but Steuerklasse II',
-    'Steuerklasse VI without any other employer',
-    'old-age pension at 29',
-    'old-age pension from before the birth',
-    "survivor's pension from before the birth",
-    'Pension wegen Alters at 32',
-    'pension begins after the first day',
-    'Pension begins after the first day',
-    'studies end before the first day',
-    'parental leave ends before the first day',
-    'unemployed only after the first day',
-    'proof of the disability ended before the first day',
-    'severely disabled with a degree of 30',
-    'gleichgestellt with a degree of 60',
-    'full time with 10 hours a week',
-    'part time with 40 hours a week',
-    'Minijob with 40 hours a week',
-    'Aushilfe whose contract runs on',
-    'Aushilfe with more working days than days',
-    'internship whose contract runs on',
-    'training whose contract ends two years before it',
-    'training whose contract runs on after it',
-    'earlier job with more working days than days',
-    'Ausbildungsvergütung without a training',
-    'exempt in the other Minijob, not here',
-    'says exempt elsewhere, the other Minijob is not',
-    'Aktivrente in Steuerklasse VI without the confirmation',
+  'personalfragebogen 1.4.0': [
+    'bAV subsidy above the whole contribution',
+    "employer's share of the VL above the whole savings rate",
+    '40 hours a week on one day',
   ],
+  'sepa-mandat 1.3.0': ['direct debit from an account outside SEPA'],
 };
 
 const OPEN = 'not ticked it counts as open, as the question tells the employer; ';

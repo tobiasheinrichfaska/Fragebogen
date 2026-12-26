@@ -479,19 +479,23 @@ describe('the decisions of a group', () => {
       contentHash: chosen.contentHash,
     };
     const role = sofortmeldung.definition.roles.find((r) => r.id === 'person')?.label;
-    expect(describeDecision(decision, sofortmeldung.definition, inbox)).toBe(
+    const [group] = mergeInbox({ ...inbox, decisions: [decision] }, published).groups;
+    if (!group) throw new Error('no group');
+    expect(describeDecision(decision, sofortmeldung.definition, inbox, group)).toBe(
       `${role}: Es gilt die Fassung vom ${formatLocalDateTime(chosen.payload.systemNote.signedAtLocal)} (aus eins.pdf, nochmal.pdf).`,
     );
-    // A version no file carries, a form not known: the hash and the role id.
+    // A version no file carries, a form not known: the hash and the role id. Whether it is in force
+    // nobody can say then (audit 2026-12-26).
     const unknown = { ...decision, contentHash: 'b'.repeat(64) };
-    expect(describeDecision(unknown, undefined, inbox)).toBe(
-      `person: Es gilt die Fassung ${'b'.repeat(12)} …`,
+    expect(describeDecision(unknown, undefined, inbox, {})).toBe(
+      `person: Ausgewählt ist die Fassung ${'b'.repeat(12)} …`,
     );
     expect(
       describeDecision(
         { kind: 'link', questionnaireIds: ['1234567890', 'abcdefghij'] },
         sofortmeldung.definition,
         inbox,
+        group,
       ),
     ).toBe('Zusammengeführt: Fragebogen 12345678 und abcdefgh.');
   });

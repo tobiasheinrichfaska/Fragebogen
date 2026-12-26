@@ -9,13 +9,25 @@ import {
   mappingFor,
   parseExportMappings,
   subFields,
+  type EmployeeMode,
   type ExportMapping,
   type ExportValue,
 } from '../../src/logic/exportMapping';
-import { buildLugImport, inputText, neededInputs } from '../../src/logic/lugImport';
+import {
+  answersBeside,
+  buildLugImport,
+  employeeQuestion,
+  inputsInUse,
+  inputText,
+  neededInputs,
+  NOT_WRITTEN,
+  type LugImport,
+} from '../../src/logic/lugImport';
 import type { Questionnaire } from '../../src/logic/model';
+import { startsWithNamePart } from '../../src/logic/options';
 import { createQuestionnaire, setValue, startPart } from '../../src/logic/questionnaire';
-import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import type { RegisteredForm } from '../../src/logic/formRegistry';
+import { FORMS_DIR, newestPublished, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
 const form = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -509,7 +521,25 @@ describe('import file', () => {
       mask: 'Beispiel|Bezug',
       field: 'Betrag',
       value: '2500,00',
+      note: NOT_WRITTEN,
     });
+  });
+
+  // Audit 2026-12-26: the sheet for the Personalakte says that the file holds every value but those
+  // marked as left out; the amount beside a missing wage type stood there unmarked.
+  it('marks every value of the sheet that the file does not hold', () => {
+    const marked = result.sheet.filter((row) => row.note?.endsWith(NOT_WRITTEN));
+    expect(marked.map(({ mask, field }) => `${mask} ${field}`)).toEqual([
+      'Beispiel|Bezug Betrag',
+      'Beispiel|Vertrag Beitrag › Gueltig_ab',
+      'Beispiel|Vertrag Beitrag › Betrag',
+      'Beispiel|Gehalt Betrag',
+      'Beispiel|Kasse Krankenkasse › Gueltig_ab',
+    ]);
+    const written = lines.filter((line) => /^1\d{3};/.test(line)).join('\n');
+    const shown = result.sheet.filter((row) => row.value !== '' && !marked.includes(row));
+    expect(shown.length).toBeGreaterThan(10);
+    for (const { value } of shown) expect(written).toContain(value);
   });
 
   it('leaves out a combination field with such a gap, but writes the rest of the record', () => {
@@ -588,8 +618,42 @@ describe('import file', () => {
       mode: 'vorhanden',
     });
     expect(follow.confirm).toBe(
-      'Gehört die Mitarbeiternummer 42 (eingetragen) in Beispielprogramm beim Mandanten 123 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei überschreibt die Stammdaten dieses Mitarbeiters mit den Angaben des Fragebogens.',
+      'Gehört die Mitarbeiternummer 42 (eingetragen) in Beispielprogramm beim Mandanten 123 zu Musterfrau, Erika, Eintritt 02.11.2026? Die Datei trägt dort die Angaben des Fragebogens ein. Sie beendet nichts: Das bisherige Entgelt und andere frühere Einträge bitte danach von Hand prüfen und beenden.',
     );
+  });
+
+  // Audit 2026-12-26: „… zu diese Person“ while the person's part is missing.
+  it('asks about „dieser Person“ or „diese Person“ where nobody named one', () => {
+    const q = filled('arbeitgeber', EMPLOYER, createQuestionnaire(QUESTIONNAIRE_ID, form));
+    const { employee } = buildLugImport(q, definition, mapping(), {});
+    expect(employeeQuestion('Beispielprogramm', '123', employee, 'vorhanden')).toContain(
+      'beim Mandanten 123 zu dieser Person, Eintritt 02.11.2026?',
+    );
+    expect(employeeQuestion('Beispielprogramm', '123', employee, 'neu')).toContain(
+      'Die Datei legt diese Person unter dieser Nummer neu an.',
+    );
+  });
+
+  // Audit 2026-12-26: with only the employer's part the file made an existing employee German.
+  it('says that a part is missing and writes nothing in its place', () => {
+    const employerOnly = filled(
+      'arbeitgeber',
+      EMPLOYER,
+      createQuestionnaire(QUESTIONNAIRE_ID, form),
+    );
+    const handOver = (q: Questionnaire) =>
+      buildLugImport(q, definition, mapping(), { mandantennummer: '123', mode: 'vorhanden' });
+    const missing =
+      'Der Teil „Beschäftigte Person“ fehlt – seine Angaben stehen nicht in der Datei.';
+    const alone = handOver(employerOnly);
+    expect(alone.problems[0]).toBe(missing);
+    expect(alone.blocking).toEqual([]);
+    expect(alone.sheet.some((row) => row.value === '000')).toBe(false);
+    expect(alone.text).not.toContain(';000;');
+    const personOnly = filled('person', PERSON, createQuestionnaire(QUESTIONNAIRE_ID, form));
+    expect(handOver(personOnly).problems[0]).toContain('Der Teil „Arbeitgeber“ fehlt');
+    // The guardian of an adult is not missing.
+    expect(handOver(questionnaire()).problems.join(' ')).not.toContain('Der Teil');
   });
 
   it('completes an existing employee without creating one (follow-up import)', () => {
@@ -1058,7 +1122,8 @@ describe('a proposal to check', () => {
       { mandantennummer: '123', mode: 'neu' },
     );
     expect(slices.checks).toEqual([expect.stringMatching(/^Beitragsgruppen .*: 1111 – /)]);
-    expect(slices.sheet.filter((row) => row.note !== undefined)).toHaveLength(4);
+    const asked = slices.sheet.filter((row) => row.note === 'Vorschlag – bitte prüfen');
+    expect(asked).toHaveLength(4);
     expect(twice.checks).toEqual([expect.stringMatching(/^Personengruppe: 109 /)]);
     expect(twice.notes).toEqual(['X – A: im Protokoll ansehen', 'X – B: im Protokoll ansehen']);
     expect(twice.sheet[0]?.note).toBe('im Protokoll ansehen · Vorschlag – bitte prüfen');
@@ -1129,6 +1194,128 @@ describe('a record that has to fit a proposal', () => {
       expect.stringContaining('Krankenkasse: passt nicht zum Vorschlag „Personengruppe“ (109)'),
       expect.stringContaining('Mini: nach dem Vorschlag „Personengruppe“ (109) nötig'),
     ]);
+  });
+
+  // Audit 2026-12-26: after a change the pay and the flat tax of before stayed without a word.
+  describe('names what an employee the program knows already keeps', () => {
+    const newest = newestPublished('personalfragebogen');
+    const fillIn = (target: RegisteredForm, role: string, values: Answers, base: Questionnaire) =>
+      Object.entries(values).reduce(
+        (q, [id, raw]) => ok(setValue(q, target, role, id, raw)),
+        ok(startPart(base, target, role)),
+      );
+    const withDepartment = (): ExportMapping => ({
+      ...withFit(),
+      records: [
+        ...withFit().records,
+        {
+          mask: 'Beispiel|Firma|Abteilung',
+          when: { field: 'agAbteilung', answered: true },
+          fields: [{ name: 'Abteilung', values: [{ field: 'agAbteilung' }] }],
+        },
+      ],
+    });
+    const PAY =
+      'Entgelt, auch Zulagen und vermögenswirksame Leistungen: bitte von Hand beenden, sonst kann das alte Entgelt neben dem neuen weiterlaufen.';
+    const MINIJOB = 'Beispiel|Minijob – Mini: gehört nicht zur Beschäftigung in diesem Fragebogen.';
+    const SILENT =
+      'Leere Felder des Erfassungsblatts und alles, wozu dieser Fragebogen nichts sagt: Abteilung.';
+    const handOver = (mode: EmployeeMode | undefined, employer: Answers = {}) => {
+      const base = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+      const part = { ...EMPLOYER, ...employer };
+      const q = fillIn(newest, 'arbeitgeber', part, fillIn(newest, 'person', PERSON, base));
+      return buildLugImport(q, newest.definition, withDepartment(), {
+        mandantennummer: '123',
+        ...(mode === undefined ? {} : { mode }),
+        inputs: { kasse: '12345678' },
+      });
+    };
+    const change = { agAnlass: 'aenderung', agErsteintritt: '01.03.2020' };
+
+    it('for an existing employee and for a change, whichever way the file goes', () => {
+      expect(handOver('vorhanden').stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver('neu', change).stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver(undefined, change).stays).toEqual([PAY, MINIJOB, SILENT]);
+      expect(handOver('neu', { agAnlass: 'neueinstellung' }).stays).toEqual([]);
+    });
+
+    it('but not what the file writes or names as left out', () => {
+      const written = handOver('vorhanden', { agAbteilung: 'Verkauf' });
+      expect(written.stays).toEqual([PAY, MINIJOB]);
+      const mini = { agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500,00' };
+      expect(handOver('vorhanden', mini).stays).toEqual([
+        PAY,
+        'Beispiel|Kasse – Krankenkasse: gehört nicht zur Beschäftigung in diesem Fragebogen.',
+        SILENT,
+      ]);
+      // Answer and proposal differ about both: they stand under „Nicht übertragen“.
+      const open = handOver('vorhanden', { ...mini, agMonatsentgelt: '650,00' });
+      expect(open.stays).toEqual([PAY, SILENT]);
+      expect(open.problems.join(' ')).toContain('Beispiel|Minijob – Mini: passt nicht');
+    });
+
+    // Review 2026-12-26: the 2 % tax of a Werkstudent with 500 € was to be ended by hand, although it
+    // belongs to this very job; so was the insurer of a Minijob while the person's part was missing.
+    it('but not a record of this very job, or one nobody can judge yet', () => {
+      const minijobTax = (base: ExportMapping): ExportMapping => ({
+        ...base,
+        records: base.records.map((record) =>
+          record.mask === 'Beispiel|Minijob'
+            ? { ...record, when: { field: 'agBesteuerung', equals: 'pauschal20' } }
+            : record,
+        ),
+      });
+      const staysOf = (employer: Answers, person: Answers | undefined = PERSON) => {
+        const base = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+        const own = person === undefined ? base : fillIn(newest, 'person', person, base);
+        const q = fillIn(newest, 'arbeitgeber', { ...EMPLOYER, ...employer }, own);
+        return buildLugImport(q, newest.definition, minijobTax(withFit()), {
+          mandantennummer: '123',
+          mode: 'vorhanden',
+          inputs: { kasse: '12345678' },
+        }).stays.join(' ');
+      };
+      const FOREIGN = 'gehört nicht zur Beschäftigung';
+      const helper = { agMonatsentgelt: '500,00', agBeschaeftigungsart: 'werkstudent' };
+      expect(staysOf(helper)).not.toContain(FOREIGN);
+      expect(staysOf({ ...helper, agBeschaeftigungsart: 'minijob' })).not.toContain('Mini: ');
+      expect(staysOf({ ...helper, agBeschaeftigungsart: 'pruefen' })).not.toContain('Mini: ');
+      const early = createQuestionnaire(QUESTIONNAIRE_ID, newest);
+      const alone = fillIn(newest, 'arbeitgeber', { ...EMPLOYER, ...helper }, early);
+      expect(
+        buildLugImport(alone, newest.definition, withFit(), {
+          mandantennummer: '123',
+          mode: 'vorhanden',
+          inputs: { kasse: '12345678' },
+        }).stays.join(' '),
+      ).not.toContain(FOREIGN);
+      // The other way round it is named: nothing of the Minijob belongs to 2.500 € any more.
+      expect(staysOf({})).toContain(`Beispiel|Minijob – Mini: ${FOREIGN}`);
+    });
+
+    it('in the safety question too', () => {
+      expect(handOver('vorhanden', change).confirm).toMatch(
+        /Eintritt 02\.11\.2026\? Die Datei trägt dort die Angaben des Fragebogens ein\. Sie beendet nichts: Das bisherige Entgelt /,
+      );
+      expect(handOver('neu', change).confirm).toMatch(
+        /neu an\. Laut Fragebogen ändert sich aber ein bestehendes Arbeitsverhältnis: /,
+      );
+      expect(handOver('neu').confirm).toMatch(/unter dieser Nummer neu an\.$/);
+    });
+
+    it('says nothing of a pay the form does not ask for', () => {
+      const early = newestPublished('sofortmeldung');
+      const names = { familienname: 'Musterfrau', vorname: 'Erika' };
+      const q = fillIn(early, 'person', names, createQuestionnaire(QUESTIONNAIRE_ID, early));
+      const onlyNames = {
+        ...withFit(),
+        records: [{ mask: 'X', fields: [{ name: 'A', values: [{ field: 'familienname' }] }] }],
+      };
+      const entries = { mandantennummer: '1', mitarbeiternummer: '7', mode: 'vorhanden' } as const;
+      const result = buildLugImport(q, early.definition, onlyNames, entries);
+      expect(result.stays).toEqual([]);
+      expect(result.confirm).toMatch(/Die Datei trägt dort die Angaben des Fragebogens ein\.$/);
+    });
   });
 
   it('follows the answer while the proposal is neither for nor against it', () => {
@@ -1222,6 +1409,74 @@ describe('the box of an input with a list', () => {
   });
 });
 
+// Audit 2026-12-26: the KK-Nr. typed for the old insurer went out with the new insurer's number.
+describe('an entry made for an answer that changed since', () => {
+  const insured = (krankenkasse: string) =>
+    questionnaire({ ...PERSON, krankenkasse, versicherungsnummer: null });
+  const tk = insured('Techniker Krankenkasse');
+  const barmer = insured('BARMER');
+  /** The example with a KK-Nr. in the field of the insurer: only the insurer's box shows an answer. */
+  const paired = (): ExportMapping => {
+    const used = mapping();
+    used.inputs?.push({ id: 'kkNummer', label: 'KK-Nr.', digits: [1, 4] });
+    const insurer = used.records.find((r) => r.mask === 'Beispiel|Kasse')?.fields[0];
+    if (!insurer) throw new Error('no insurer field');
+    insurer.name = 'Kasse(Gueltig_ab;Nummer;KKNr)';
+    insurer.values.push({ input: 'kkNummer' });
+    return used;
+  };
+  const used = paired();
+  const typedFor = (q: Questionnaire, texts: Record<string, string>) => {
+    const beside = answersBeside(q, definition, used);
+    return Object.fromEntries(
+      Object.entries(texts).map(([id, text]) => [id, { text, beside: beside[id] ?? '' }]),
+    );
+  };
+  const inUse = (typed: ReturnType<typeof typedFor>, q: Questionnaire) =>
+    inputsInUse(typed, answersBeside(q, definition, used));
+  const typed = typedFor(tk, { kkNummer: '3', kasse: '15027365', lohnart: '2000' });
+
+  it('counts while the answer stays, whatever else changes', () => {
+    const all = { kkNummer: '3', kasse: '15027365', lohnart: '2000' };
+    expect(inUse(typed, tk)).toEqual(all);
+    const other = questionnaire(
+      { ...PERSON, krankenkasse: 'Techniker Krankenkasse', wohnort: 'Graz' },
+      { ...EMPLOYER, agMonatsentgelt: '3.000,00' },
+    );
+    expect(inUse(typed, other)).toEqual(all);
+  });
+
+  it('is asked anew with another insurer, and counts again once that is taken back', () => {
+    const now = inUse(typed, barmer);
+    expect(now).toEqual({ lohnart: '2000' });
+    const result: LugImport = buildLugImport(barmer, definition, used, {
+      mandantennummer: '123',
+      mode: 'neu',
+      inputs: now,
+    });
+    expect(result.problems.join(' ')).toContain('„KK-Nr.“ oben eintragen – nicht übertragen');
+    expect(result.text).not.toContain(';3\r\n');
+    expect(neededInputs(barmer, definition, used, now).map((n) => n.value)).toEqual([
+      '2000',
+      '42938966',
+      '7',
+      '',
+    ]);
+    expect(inUse(typed, tk)['kkNummer']).toBe('3');
+  });
+});
+
+describe('a birth name with parts of its own', () => {
+  it.each(['von der Heide', 'Van Beethoven', 'Freiherr von Stein', "d'Angelo", 'D’Angelo'])(
+    'knows „%s“',
+    (name) => expect(startsWithNamePart(name)).toBe(true),
+  );
+  it.each(['Vonderheide', 'Graf', 'Von', 'Muster-Beispiel', 'Dalman', 'Musterfrau von'])(
+    'leaves „%s“ alone',
+    (name) => expect(startsWithNamePart(name)).toBe(false),
+  );
+});
+
 // December 2026: an answer the payroll needs is never passed over, whatever the mapping lacks.
 describe('answers that stand in no field of the import file', () => {
   const facts = (person: Answers, employer: Answers = {}, change?: (m: ExportMapping) => void) => {
@@ -1253,6 +1508,61 @@ describe('answers that stand in no field of the import file', () => {
     expect(lines.find((line) => line.includes(labelOf('agSachbezuege')))).toMatch(
       /Deutschlandticket – steht nicht in der Importdatei/,
     );
+  });
+
+  // Audit 2026-12-26: the file carried the RV key only, and nothing said that a request exists.
+  it('names the day the request for the freedom from the RV arrived', () => {
+    const minijob = { agBeschaeftigungsart: 'minijob', agMonatsentgelt: '500,00' };
+    expect(
+      facts({}, { ...minijob, agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '02.11.2026' }),
+    ).toEqual([expect.stringMatching(/Befreiungsantrag.*02\.11\.2026 – steht nicht in der/)]);
+    expect(facts({}, minijob)).toEqual([]);
+  });
+
+  // Audit 2026-12-26: a request held since a Minijob was to be entered in the job that followed it.
+  describe('means nothing in this kind of job', () => {
+    const request = { agUnterlagen: ['rvBefreiung'], agRvBefreiungEingang: '02.11.2026' };
+    it.each([
+      ['minijob', '500,00', /02\.11\.2026 – steht nicht in der Importdatei/],
+      ['svpflichtig', '700,00', /02\.11\.2026 – wirkt nur im Minijob/],
+    ])('the request for the freedom from the RV: %s, %s €', (kind, agMonatsentgelt, line) => {
+      const job = { ...request, agBeschaeftigungsart: kind, agMonatsentgelt };
+      expect(facts({}, job)).toEqual([expect.stringMatching(line)]);
+    });
+    it('but the request is to be entered while no Personengruppe is proposed yet', () => {
+      const alone = { ...EMPLOYER, ...request, agMonatsentgelt: '700,00' };
+      const q = filled('arbeitgeber', alone, createQuestionnaire(QUESTIONNAIRE_ID, form));
+      expect(buildLugImport(q, definition, mapping(), {}).problems.join(' ')).toContain(
+        '02.11.2026 – steht nicht in der Importdatei',
+      );
+    });
+
+    const pensioner = {
+      geburtsdatum: '17.05.1955',
+      dienstverhaeltnis: 'weiteres',
+      aktivrenteNichtAnderswo: true,
+    };
+    it.each([
+      ['minijob', '500,00', /es keine Aktivrente, hier ist nichts zu erfassen/],
+      ['svpflichtig', '2.500,00', /gehört zum Lohnkonto/],
+    ])('the Aktivrente: %s, %s €', (agBeschaeftigungsart, agMonatsentgelt, line) => {
+      expect(facts(pensioner, { agBeschaeftigungsart, agMonatsentgelt })).toEqual([
+        expect.stringMatching(line),
+      ]);
+    });
+
+    it.each([
+      ['pauschal2', /bei pauschaler Lohnsteuer ist hier nichts zu erfassen/],
+      ['elstam', /steht nicht in der Importdatei/],
+    ])('contributions of a private health insurance with the wage tax %s', (tax, line) => {
+      const insured = { krankenversicherung: 'privat', krankenkasse: null, pkvWiderspruch: true };
+      const job = {
+        agBeschaeftigungsart: 'minijob',
+        agMonatsentgelt: '500,00',
+        agBesteuerung: tax,
+      };
+      expect(facts(insured, job)).toEqual([expect.stringMatching(line)]);
+    });
   });
 
   it('says nothing about answers that say there is nothing', () => {

@@ -764,7 +764,7 @@ test('Kanzlei: a refused PDF says why at its button', async ({ page }, testInfo)
   await press(app, 'Fragebogen schließen');
   await press(app, 'Eingänge zusammenführen');
   await app.locator('input[type=file]').first().setInputFiles(path);
-  const pdf = app.getByRole('button', { name: 'PDF für die Personalakte' });
+  const pdf = app.getByRole('button', { name: 'PDF zur Ablage' });
   await pdf.press('Enter');
   const refusal = app
     .getByRole('alert')
@@ -791,11 +791,11 @@ test('Kanzlei: the message of a written PDF stays when another file is written',
     });
   });
   const { found, app } = await openTestApp(page, 'kanzlei-ohne-gemeinsame-id');
-  const cards = app.locator('.card').filter({ hasText: 'PDF für die Personalakte' });
+  const cards = app.locator('.card').filter({ hasText: 'PDF zur Ablage' });
   await expect(cards).toHaveCount(2);
   const made = (n: number) => cards.nth(n).locator('.banner').filter({ hasText: 'PDF „' });
   for (const n of [0, 1]) {
-    await cards.nth(n).getByRole('button', { name: 'PDF für die Personalakte' }).click();
+    await cards.nth(n).getByRole('button', { name: 'PDF zur Ablage' }).click();
     await expect(made(n)).toHaveCount(1);
   }
   await expect(made(0).getByRole('button', { name: 'Speichern' })).toBeVisible();
@@ -805,10 +805,8 @@ test('Kanzlei: the message of a written PDF stays when another file is written',
   await expect(made(1).getByRole('button', { name: 'Speichern' })).toBeVisible();
 
   // Written again, it replaces its own message; closed, only that one goes.
-  await cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }).click();
-  await expect(
-    cards.nth(1).getByRole('button', { name: 'PDF für die Personalakte' }),
-  ).toBeEnabled();
+  await cards.nth(1).getByRole('button', { name: 'PDF zur Ablage' }).click();
+  await expect(cards.nth(1).getByRole('button', { name: 'PDF zur Ablage' })).toBeEnabled();
   await expect(made(1)).toHaveCount(1);
   await saved.getByRole('button', { name: 'Meldung schließen' }).click();
   await expect(saved).toHaveCount(0);
@@ -822,9 +820,9 @@ test('Kanzlei: the message about the PDF speaks of filing it, not of passing it 
   context,
 }, testInfo) => {
   const { found, app } = await openTestApp(page, 'kanzlei-sofortmeldung-vollstaendig');
-  await press(app, 'PDF für die Personalakte');
+  await press(app, 'PDF zur Ablage');
   const made = app.locator('.banner').filter({ hasText: 'PDF „' });
-  await expect(made).toContainText('erstellt: vollständig – zur Ablage in der Personalakte.');
+  await expect(made).toContainText('erstellt: vollständig – zur Ablage.');
   await expect(made).not.toContainText('weiter');
   await expectQuiet(page, found);
 
@@ -840,9 +838,9 @@ test('Kanzlei: the message about the PDF speaks of filing it, not of passing it 
   await press(second.app, 'Fragebogen schließen');
   await press(second.app, 'Eingänge zusammenführen');
   await second.app.locator('input[type=file]').first().setInputFiles(path);
-  await press(second.app, 'PDF für die Personalakte');
+  await press(second.app, 'PDF zur Ablage');
   const partial = second.app.locator('.banner').filter({ hasText: 'PDF „' });
-  await expect(partial).toContainText('erstellt – zur Ablage in der Personalakte.');
+  await expect(partial).toContainText('erstellt – zur Ablage.');
   await expect(partial).toContainText('Noch offen: Ein erforderlicher Teil fehlt noch.');
   await expect(partial).not.toContainText('nächste Station');
   await expectQuiet(other, second.found);
@@ -918,7 +916,7 @@ test('the focus is not lost after a dialog, a closed message or an answer taken 
   await press(app, 'Stammdaten-Link');
   await app.getByLabel('Was soll der Link öffnen?').selectOption('personalfragebogen');
   await app.getByRole('radio', { name: 'Nein' }).first().click();
-  await app.getByRole('button', { name: 'Auswahl aufheben' }).first().press('Enter');
+  await app.getByRole('button', { name: 'Aus dem Link nehmen' }).first().press('Enter');
   await expect.poll(() => focused(page)).toMatch(/^P /);
   await quiet();
 });
@@ -1467,6 +1465,68 @@ test('the focus follows the password question and stays after a wrong password',
   await expectQuiet(page, locked.found);
 });
 
+// Audit 2026-12-26: the dialog puts the focus on „Ohne Kennwort“, and the second press fell on it: the
+// PDF was written without a password, and nobody had seen the question.
+test('a second or held Enter does not answer the password question unseen', async ({ page }) => {
+  const { app, quiet } = await openHosted(
+    page,
+    TEST_APP,
+    '/?startpunkt=sofortmeldung-vollstaendig',
+  );
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  const pdf = app.getByRole('button', { name: 'PDF erstellen' });
+  const dialog = page.getByRole('dialog', { name: 'Mit Kennwort schützen?' });
+  const without = dialog.getByRole('button', { name: 'Ohne Kennwort' });
+  /** Held as long as a slow finger does: the repeats begin after half a second. */
+  const hold = async () => {
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.down('Enter');
+      await page.waitForTimeout(40);
+    }
+    await page.keyboard.up('Enter');
+  };
+
+  await pdf.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(180);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pdf).toBeFocused();
+  await hold();
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await app.getByRole('button', { name: 'Link erstellen' }).focus();
+  await hold();
+  await expect(without).toBeFocused();
+  // Back from the password: „Ohne Kennwort“ takes the focus again.
+  await dialog.getByRole('button', { name: 'Mit Kennwort schützen' }).press('Enter');
+  await dialog.getByRole('button', { name: 'Zurück' }).focus();
+  await hold();
+  await expect(without).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(downloads).toBe(0);
+
+  // Read and answered with the keyboard; the button that opened the dialog gets the focus back and
+  // is not pressed again.
+  await pdf.focus();
+  await page.keyboard.press('Enter');
+  await expect(without).toBeFocused();
+  await page.waitForTimeout(500);
+  await hold();
+  await expect(app.locator('.banner-success').filter({ hasText: 'PDF „' })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  expect(downloads).toBe(1);
+  await quiet();
+});
+
 test('hand-over to the payroll program: the entry of the box found again, one sheet, the focus', async ({
   page,
 }) => {
@@ -1505,6 +1565,10 @@ test('hand-over to the payroll program: the entry of the box found again, one sh
   await file.press('Enter');
   const question = exp.getByRole('alertdialog', { name: 'Sicherheitsfrage' });
   await expect(question.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  // Read first: a second press right after the first does not answer it (audit 2026-12-26).
+  await page.keyboard.press('Enter');
+  await expect(question).toBeVisible();
+  await page.waitForTimeout(500);
   await question.getByRole('button', { name: 'Abbrechen' }).press('Enter');
   await expect(question).toHaveCount(0);
   await expect(file).toBeFocused();
@@ -2007,7 +2071,7 @@ test('a password chosen after the PDF asks for a new PDF', async ({ page }) => {
   await press(app, 'Unterschreiben und abschließen');
 
   const pdfButton = app.locator('.nav').getByRole('button', { name: 'PDF erstellen' });
-  const made = app.getByText('Die PDF ist erstellt. Geben Sie sie weiter;');
+  const made = app.getByText('Die PDF ist erstellt.');
   const message = app.locator('.banner-success').filter({ hasText: 'PDF „' });
   const lacks = app.getByText('Die schon erstellte PDF hat dieses Kennwort nicht.');
   const written = page.waitForEvent('download');

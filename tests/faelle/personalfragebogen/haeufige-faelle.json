@@ -179,7 +179,7 @@
         "agBefristet": false,
         "agArbeitszeitform": "vollzeit",
         "agArbeitszeitmodell": "wechselnd",
-        "agWochenstunden": "18.00",
+        "agWochenstunden": "38.00",
         "agBav": "keine",
         "agAusserbetrieblich": false,
         "agAusbildungsverguetung": [
@@ -577,7 +577,8 @@
           "wie": "feste Stelle in Teilzeit, 2.500 €",
           "antworten": {
             "agMonatsentgelt": "500.00",
-            "agBeschaeftigungsart": "minijob"
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "12.00"
           }
         }
       },
@@ -1252,6 +1253,106 @@
             "nennt": ["Minijob: regelmäßiges Arbeitsentgelt bis zur Geringfügigkeitsgrenze."]
           }
         }
+      }
+    },
+    {
+      "id": "PF-HAF-45",
+      "titel": "Aus dem Bezug von Arbeitslosengeld in eine Vollzeitstelle mit 2.800 €, deren Stunden nicht bekannt sind",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 138 Abs. 3 SGB III (weniger als 15 Wochenstunden); Prüfung der App: Der Vermerk hängt nicht am Verdienst"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Wie PF-HAF-10, nur unter der Jahresarbeitsentgeltgrenze: auch hier einer der häufigen Fälle. Das „prüfen“ bei der Arbeitslosenversicherung bleibt, weil die Stunden nicht genannt sind.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2800.00",
+            "agArbeitszeitform": "vollzeit",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "selten": false,
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": true
+          }
+        }
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.4.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Der Vermerk „Seltene Fallkonstellation“ erschien, obwohl Vollzeit sicher 15 Wochenstunden sind.",
+          "erwartet": {
+            "selten": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-HAF-46",
+      "titel": "Dasselbe in Teilzeit bleibt eine seltene Fallkonstellation",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 138 Abs. 3 SGB III (weniger als 15 Wochenstunden); Prüfung der App: Der Vermerk hängt nicht am Verdienst"
+      },
+      "sachverhalt": "In Teilzeit können es weniger als 15 Wochenstunden sein; dann bliebe das Arbeitslosengeld und die Arbeitslosenversicherung wäre frei.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agMonatsentgelt": "2800.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "selten": true
+      }
+    },
+    {
+      "id": "PF-HAF-47",
+      "titel": "Als Vollzeit bezeichnet, aber nur zwölf Wochenstunden, neben Arbeitslosengeld",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 138 Abs. 3 SGB III (weniger als 15 Wochenstunden); Prüfung der App: Der Vermerk hängt nicht am Verdienst"
+      },
+      "sachverhalt": "Die genannten Stunden gehen vor.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitslose mit Arbeitslosengeld"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle in Teilzeit, 2.500 €",
+          "antworten": {
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "12.00"
+          }
+        }
+      },
+      "erwartet": {
+        "selten": true
       }
     }
   ]

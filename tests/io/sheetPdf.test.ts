@@ -99,6 +99,8 @@ describe('Erfassungsblatt as PDF', () => {
       'Grundlage: noch kein abgeschlossener Teil',
       'Beispiel › Gehalt',
       '2500,00',
+      // Audit 2026-12-26: the sheet says the file holds every value but the marked ones.
+      'Hinweis: nicht übertragen',
       'Nicht übertragen – in Beispielprogramm selbst erfassen',
       'Betriebsnummer der Krankenkasse',
       'Im Beispielprogramm: Datei | Einlesen.',
@@ -131,6 +133,31 @@ describe('Erfassungsblatt as PDF', () => {
     expect(all).toContain('Vorschläge der App – bitte prüfen');
     expect(all).toContain('Personengruppe: 101 – Als Minijob vorgesehen.');
     expect(await textOf(written.bytes)).not.toContain('Vorschläge der App');
+  });
+
+  // Audit 2026-12-26: a change left the old pay in the program, and the sheet said nothing of it.
+  it('names what an existing employee keeps in the program', async () => {
+    const existing = { ...entries, mode: 'vorhanden' as const };
+    const sheet = await writeSheetPdf(
+      {
+        questionnaire,
+        definition: form.definition,
+        mapping,
+        result: buildLugImport(questionnaire, form.definition, mapping, existing),
+        inputs: [],
+        mandant: '123',
+        mode: 'vorhanden',
+        config: {},
+        created: { local: '2026-10-31T10:00:00.000+01:00', utc: '2026-10-31T09:00:00.000Z' },
+      },
+      FONTS,
+    );
+    const textOf = async (bytes: Uint8Array) =>
+      (await readPdfText(pdfjs as unknown as PdfJsLike, bytes)).lines.join('\n');
+    const all = await textOf(sheet.bytes);
+    expect(all).toContain('Frühere Einträge beendet die Datei nicht – in Beispielprogramm prüfen');
+    expect(all).toContain('– Entgelt, auch Zulagen und vermögenswirksame Leistungen');
+    expect(await textOf(written.bytes)).not.toContain('Frühere Einträge');
   });
 
   it('carries PDF/A markers, but no script, attachment or launch action', () => {

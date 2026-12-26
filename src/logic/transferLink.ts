@@ -1,5 +1,5 @@
-// Passing a questionnaire on as a link instead of a PDF when it holds only a few values (Tobias
-// 2026-11-05, e.g. the Kanzlei's part of the SEPA-Mandat). The fragment carries the questionnaire
+// Passing a questionnaire on as a link instead of a PDF (Tobias 2026-11-05 for a few values, e.g. the
+// Kanzlei's part of the SEPA-Mandat; since 2026-12-26 for every questionnaire). The fragment carries the questionnaire
 // alone — deflated, base64url, with the start of its SHA-256 — and the receiving app takes the form
 // by its hash from the forms it carries, as the browser memory does (resume.ts); a link to a form it
 // lacks is refused with a pointer to the PDF. The opened package goes through decodePackage and the
@@ -40,10 +40,13 @@ export const TRANSFER_LINK_LOCKED_VERSION = '4';
 const OPEN_VERSIONS: readonly string[] = ['1', '3'];
 const LOCKED_VERSIONS: readonly string[] = ['2', '4'];
 /**
- * Longest fragment offered, as for master-data links: mail programs and messengers pass it on in
- * one piece. The Kanzlei part of the SEPA-Mandat needs about 1,200 characters.
+ * Longest fragment offered and read. A complete Personalfragebogen needs about 4,200 characters; links
+ * of up to 64,000 arrived whole when Tobias tried them on the link test page (2026-12-26; until then
+ * 2,000). A program that cuts one off is noticed: `pruef` names the link damaged.
  */
-export const TRANSFER_LINK_MAX_LENGTH = 2000;
+export const TRANSFER_LINK_MAX_LENGTH = 64_000;
+/** Longer than what every program is known to pass on: the page then says what a cut-off link does. */
+export const TRANSFER_LINK_LONG = 2_000;
 const DIGEST_LENGTH = 16;
 const DIGEST = /^[0-9a-f]{16}$/;
 
@@ -77,6 +80,10 @@ export const TRANSFER_LINK_MESSAGES: Readonly<Record<TransferLinkIssue, string>>
 /** A Zwischenstand too long for a link: the interim file holds any size. */
 export const TRANSFER_LINK_INTERIM_TOO_LONG =
   'Für einen Link sind es zu viele Angaben. Bitte „Zwischenstand speichern“ verwenden.';
+
+/** Said below a long link; `length` in characters. */
+export const transferLinkLongNote = (length: number, interim: boolean): string =>
+  `Der Link ist lang (${length.toLocaleString('de-DE')} Zeichen). Sollte ein Mail- oder Nachrichtenprogramm ihn abschneiden, meldet die App das beim Öffnen. Dann bitte ${interim ? 'den gespeicherten Zwischenstand' : 'die PDF'} schicken.`;
 
 /** A form version only the file describes: what passes it on instead of a link. */
 export const TRANSFER_FORM_NOT_CARRIED = (interim: boolean): string =>
@@ -140,6 +147,7 @@ export function expandText(text: string): string | undefined {
   const parts = (value as { parts?: unknown } | null)?.parts;
   if (typeof parts !== 'object' || parts === null || Array.isArray(parts)) return text;
   let changed = false;
+  let length = text.length;
   for (const versions of Object.values(parts)) {
     if (!Array.isArray(versions)) continue;
     for (const part of versions as unknown[]) {
@@ -158,6 +166,10 @@ export function expandText(text: string): string | undefined {
       ) {
         continue;
       }
+      // What the hashes add must keep the package within its limit too: a crafted link of 22 KB grew
+      // to 6 MB (review 2026-12-26). Per field its id, 16 characters and the punctuation.
+      for (const id of Object.keys(p.data)) length += id.length + 22;
+      if (length > MAX_PACKAGE_BYTES) return undefined;
       try {
         payload.fieldHashes = fieldHashesOf(payload.nonce, p.data as Record<string, never>);
         changed = true;
@@ -214,10 +226,30 @@ export function lockedTransferFragment(locked: LockedTransfer): TransferLinkResu
     : { ok: true, fragment };
 }
 
+/**
+ * The transfer links in a pasted text, as fragments: the bare link or the whole message around it
+ * (Kanzlei station, Tobias 2026-12-26). The address before the "#" does not matter.
+ */
+export function transferFragmentsIn(text: string): string[] {
+  return text.match(new RegExp(`#${MARKER}=[\\w=&-]+`, 'g')) ?? [];
+}
+
 export type ParsedTransferLink =
   | { ok: true; kind: 'open'; questionnaireText: string }
   | { ok: true; kind: 'locked'; locked: LockedTransfer }
   | { ok: false; issue: 'unknownVersion' | 'damaged' };
+
+/** Whether a location hash passes a questionnaire on, readable or not; nothing is unpacked. */
+export const isTransferLink = (hash: string): boolean =>
+  new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash).has(MARKER);
+
+/** The protected part of a link with a password; an open or damaged one is not unpacked for it. */
+export function lockedTransferLink(hash: string): LockedTransfer | undefined {
+  const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+  if (!LOCKED_VERSIONS.includes(params.get(MARKER) ?? '')) return undefined;
+  const parsed = parseTransferFragment(hash);
+  return parsed?.ok && parsed.kind === 'locked' ? parsed.locked : undefined;
+}
 
 /**
  * Reads a location hash (with or without "#"); undefined when it is no transfer link. The text is

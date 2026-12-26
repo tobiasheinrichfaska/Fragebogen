@@ -72,7 +72,7 @@
     {
       "id": "SM-GU-04",
       "titel": "Geboren am 01.01.1990, deutsch",
-      "sachverhalt": "Deutsche Ausweise nennen Tag und Monat immer.",
+      "sachverhalt": "In deutschen Ausweisen fehlen Tag oder Monat nur selten; die App weist deshalb nicht darauf hin.",
       "antworten": {
         "person": {
           "antworten": {

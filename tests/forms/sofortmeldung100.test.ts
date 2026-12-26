@@ -24,10 +24,10 @@ describe('Sofortmeldung 1.0.0 (production)', () => {
   });
 
   // 1.1.0 is published since 2026-11-26 (Tobias: „ja, beide 1.1.0 veröffentlichen“), 1.2.0 since
-  // 2026-12-25 („lade alles live“).
-  it('is followed by the production versions 1.1.0 and 1.2.0', () => {
+  // 2026-12-25 („lade alles live“), 1.3.0 since 2026-12-26.
+  it('is followed by the production versions 1.1.0 to 1.3.0', () => {
     const newest = newestPublished('sofortmeldung').definition;
-    expect(newest.version).toBe('1.2.0');
+    expect(newest.version).toBe('1.3.0');
     expect(read(FORMS_DIR, 'sofortmeldung', '1.1.0').version).toBe('1.1.0');
     expect(isTestVersion(newest.version)).toBe(false);
   });

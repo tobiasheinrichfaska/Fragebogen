@@ -8,7 +8,7 @@ import { fieldsById, missingRequired, sealableData, visibility } from '../../src
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
 import { activeExclusions, checkHints, type HintResult } from '../../src/logic/hints';
 import { canonicalize } from '../../src/logic/jcs';
-import { buildLugImport } from '../../src/logic/lugImport';
+import { buildLugImport, NOT_WRITTEN } from '../../src/logic/lugImport';
 import type { FieldDefinition, Questionnaire, Seal } from '../../src/logic/model';
 import {
   adoptFromOtherRoles,
@@ -196,31 +196,39 @@ function handOverProblems(
 ): string[] {
   const mapping = mappings.find((m) => mappingFor(m, form.definition));
   if (!mapping) return ['no mapping of the payroll hand-over for this version'];
-  const { sheet, problems, notes, checks } = buildLugImport(
+  const { sheet, problems, notes, checks, stays, confirm } = buildLugImport(
     q,
     form.definition,
     mapping,
     wanted.angaben,
   );
+  // What the sheet shows as left out stands in no file, wanted or not (audit 2026-12-26).
+  const written = sheet.filter((row) => row.note?.endsWith(NOT_WRITTEN) !== true);
   const rows = (wanted.schreibt ?? []).filter(
     ({ wert, maske, feld }) =>
-      !sheet.some(
+      !written.some(
         (row) =>
           row.value === wert &&
           (maske === undefined || row.mask === maske) &&
           (feld === undefined || row.field === feld),
       ),
   );
+  const unwanted = (wanted.schreibtNicht ?? []).filter((wert) =>
+    written.some((row) => row.value === wert),
+  );
   const remarks = [
     ...problems,
     ...notes,
     ...checks,
+    ...stays,
+    confirm,
     ...sheet.flatMap((row) => [row.problem, row.note]),
   ];
   return [
     ...rows.map(({ wert, maske, feld }) =>
       ['the hand-over does not write', maske, feld, `„${wert}“`].filter(Boolean).join(' '),
     ),
+    ...unwanted.map((wert) => `the hand-over writes „${wert}“`),
     ...wordProblems('the hand-over', remarks.filter(Boolean).join(' '), wanted),
   ];
 }

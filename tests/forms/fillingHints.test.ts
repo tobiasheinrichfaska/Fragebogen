@@ -9,7 +9,9 @@ import { fillingHints, hintFields } from '../../src/logic/hints';
 import {
   answer,
   deferEmptied,
+  editFromSummary,
   enterRole,
+  passingWarnings,
   startSession,
   type Session,
   type SessionResult,
@@ -240,5 +242,112 @@ describe('answers of the person that contradict each other (Personalfragebogen 1
     expect(fillingHints(q, form.definition, 'person').map((h) => h.id)).toContain(
       'kinderFreibetragOhneKinder',
     );
+  });
+});
+
+// Audit 2026-12-25: a hint came with the first of the answers it reads — an ordinary week of five days
+// at 8 hours was called too short for Vollzeit on four of its five pages.
+describe('a hint waits for the answers still to come (Personalfragebogen 1.4.0)', () => {
+  const LAW = /Vollzeit mit weniger als 35 Wochenstunden/;
+  const WEEK = ['agStdMo', 'agStdDi', 'agStdMi', 'agStdDo', 'agStdFr'];
+  const fresh = (role: string) => must(enterRole(startSession(form, QUESTIONNAIRE_ID), role));
+  const given = (s: Session, answers: Readonly<Record<string, unknown>>) =>
+    Object.entries(answers).reduce((at, [id, raw]) => must(answer(at, id, raw)), s);
+  const employed = () =>
+    given(fresh('arbeitgeber'), {
+      agBeschaeftigungsart: 'svpflichtig',
+      agArbeitszeitform: 'vollzeit',
+      agArbeitszeitmodell: 'festeTage',
+      agArbeitstageFest: ['mo', 'di', 'mi', 'do', 'fr'],
+    });
+  /** The days answered one after the other, with whether the hint came at each. */
+  const week = (s: Session, hours: string) =>
+    WEEK.reduce(
+      ({ at, said }, day) => {
+        const result = answer(at, day, hours);
+        return { at: must(result), said: [...said, LAW.test(warningsOf(result))] };
+      },
+      { at: s, said: [] as boolean[] },
+    );
+
+  it('says nothing while the days of an ordinary full-time week are entered', () => {
+    expect(week(employed(), '8').said).toEqual([false, false, false, false, false]);
+  });
+
+  it('comes once, with the last day, where the week really is short', () => {
+    expect(week(employed(), '6').said).toEqual([false, false, false, false, true]);
+  });
+
+  it('comes at once for a day changed later, from the summary or gone back to', () => {
+    const { at } = week(employed(), '8');
+    expect(warningsOf(answer(at, 'agStdMo', '1'))).toMatch(LAW);
+    expect(warningsOf(answer(editFromSummary(at, 'agStdMo'), 'agStdMo', '1'))).toMatch(LAW);
+  });
+
+  it('waits for the days a change from the summary opens', () => {
+    const { at } = week(employed(), '7');
+    const days = editFromSummary(at, 'agArbeitstageFest');
+    const six = answer(days, 'agArbeitstageFest', ['mo', 'di', 'mi', 'do', 'fr', 'sa']);
+    // 35 hours already; four on Friday are made up for on Saturday.
+    const short = answer(must(six), 'agStdFr', '4');
+    expect(warningsOf(short)).not.toMatch(LAW);
+    expect(warningsOf(answer(must(short), 'agStdSa', '1'))).toMatch(LAW);
+  });
+
+  it('waits for a preselected question nobody has passed yet', () => {
+    const retired = /im Ruhestand/i;
+    const status = answer(
+      given(fresh('person'), { geburtsdatum: '17.05.1958' }),
+      'status',
+      'ruhestand',
+    );
+    const pension = answer(must(status), 'bezugRente', false);
+    const none = answer(must(pension), 'bezugPension', false);
+    expect([status, pension, none].map((result) => retired.test(warningsOf(result)))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    // „Weiter“ on the preselected „Nein“ is an answer as well.
+    expect(passingWarnings(must(pension), 'bezugPension').join(' ')).toMatch(retired);
+    expect(passingWarnings(must(status), 'bezugRente')).toEqual([]);
+  });
+});
+
+// Audit 2026-12-26: 1,39 € in the hour, typed for 13,90 €, passed without a word to anyone.
+describe('a pay below the minimum wage (Personalfragebogen 1.5.0)', () => {
+  const LAW = /unter dem gesetzlichen Mindestlohn/;
+  const filled = (answers: Readonly<Record<string, unknown>>) =>
+    Object.entries({
+      agBeschaeftigungsbeginn: '01.02.2027',
+      agBeschaeftigungsart: 'svpflichtig',
+      agArbeitszeitform: 'vollzeit',
+      agArbeitszeitmodell: 'gleitzeit',
+      ...answers,
+    }).reduce(
+      (at, [id, raw]) => must(answer(at, id, raw)),
+      must(enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber')),
+    );
+  const summaryOf = (s: Session) => fillingHints(s.questionnaire, form.definition, 'arbeitgeber');
+
+  it('is named to the employer once the hours are given, and leads back to the hourly wage', () => {
+    const wage = { agEntgeltArt: 'stundenlohn', agStundenlohn: '1,39', agErwartetMonat: '2.500' };
+    const hours = answer(filled(wage), 'agWochenstunden', '40');
+    expect(warningsOf(hours)).toMatch(LAW);
+    expect(warningsOf(hours)).toContain(
+      'Stundenlohn 1,39 €; gesetzlicher Mindestlohn 2027: 14,60 €.',
+    );
+    const [hint] = summaryOf(must(hours));
+    expect(hint).toMatchObject({ id: 'mindestlohnUnterschritten' });
+    expect(hint?.fields[0]).toBe('agStundenlohn');
+    const corrected = answer(must(hours), 'agStundenlohn', '14,60');
+    expect(warningsOf(corrected)).not.toMatch(LAW);
+    expect(summaryOf(must(corrected))).toEqual([]);
+  });
+
+  // At the Kanzlei the hint on the 2.000 € says it instead (tests/faelle/…/mindestlohn.json).
+  it('is named to the employer also where only the Kanzlei reads the hint on the limit', () => {
+    const pay = { agEntgeltArt: 'monatsentgelt', agMonatsentgelt: '1.740' };
+    expect(warningsOf(answer(filled(pay), 'agWochenstunden', '40'))).toMatch(LAW);
   });
 });

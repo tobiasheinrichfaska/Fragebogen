@@ -232,11 +232,35 @@ describe('the parts of an expectation', () => {
     // Without a mapping the part is not checked; the collection reports the case as skipped.
     expect(run(raw)).toEqual([]);
     raw.faelle[0].erwartet = {
-      lohnuebergabe: { ...wanted, schreibt: [{ wert: '1,00' }], nennt: ['Zuschlag'] },
+      lohnuebergabe: {
+        ...wanted,
+        schreibt: [{ wert: '1,00' }],
+        schreibtNicht: ['1900,00', '2,00'],
+        nennt: ['Zuschlag'],
+      },
     };
     expect(run(raw, mappings)).toEqual([
       '1.4.0: the hand-over does not write „1,00“',
+      '1.4.0: the hand-over writes „1900,00“',
       expect.stringContaining('does not name „Zuschlag“'),
     ]);
+  });
+
+  // Audit 2026-12-26: a value the sheet marks „nicht übertragen“ counted as written here.
+  it('a value the hand-over leaves out and shows on the sheet all the same', () => {
+    const parsed = parseExportMappings(mappingsRaw);
+    // The wage type of this record is left to the Kanzlei, so its amount stays out of the file.
+    const mappings = (parsed.ok ? parsed.mappings : []).map((mapping) => ({
+      ...mapping,
+      records: mapping.records.filter(({ mask }) => mask === 'Beispiel|Bezug'),
+    }));
+    const raw = file();
+    const wanted = { angaben: { mode: 'neu' }, schreibtNicht: ['1900,00'] };
+    raw.faelle[0].erwartet = { lohnuebergabe: { ...wanted, nennt: ['nicht übertragen'] } };
+    expect(run(raw, mappings)).toEqual([]);
+    raw.faelle[0].erwartet = {
+      lohnuebergabe: { angaben: wanted.angaben, schreibt: [{ wert: '1900,00' }] },
+    };
+    expect(run(raw, mappings)).toEqual(['1.4.0: the hand-over does not write „1900,00“']);
   });
 });

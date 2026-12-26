@@ -1,0 +1,306 @@
+{
+  "titel": "Übergabe an das Lohnprogramm: nichts erfinden, nichts verschweigen",
+  "herkunft": { "befund": "2026-12-26" },
+  "fassungen": { "ab": "1.0.0" },
+  "vorlagen": {
+    "Minijobberin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "geborenInDeutschland": true,
+        "deutscheStaatsangehoerigkeit": true,
+        "status": "arbeitnehmer",
+        "bezugRente": false,
+        "artLautVereinbarung": "minijob",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein",
+        "rvBefreiungWunsch": "ja"
+      }
+    },
+    "Minijob, 500 €": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeschaeftigungsbeginn": "2026-03-02",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "500.00",
+        "agBeschaeftigungsart": "minijob"
+      }
+    },
+    "feste Stelle nach einer Änderung": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "aenderung",
+        "agErsteintritt": "2020-01-01",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "3000.00",
+        "agBeschaeftigungsart": "svpflichtig"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UEB-01",
+      "titel": "Nur der Teil des Arbeitgebers liegt vor",
+      "sachverhalt": "Niemand hat Geburtsland und Staatsangehörigkeit genannt. Die Datei darf beim vorhandenen Mitarbeiter nicht Deutschland und deutsch eintragen und sagt, dass der Teil der Person fehlt.",
+      "antworten": { "arbeitgeber": { "wie": "Minijob, 500 €" } },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": {
+            "mandantennummer": "123",
+            "mitarbeiternummer": "7",
+            "mode": "vorhanden",
+            "inputs": { "lohnartGehalt": "2000" }
+          },
+          "schreibt": [{ "wert": "500,00" }],
+          "schreibtNicht": ["000", "D", "Deutschland"],
+          "nennt": ["Der Teil „Beschäftigte Person“ fehlt"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-02",
+      "titel": "Beide Teile, in Deutschland geboren, deutsch",
+      "sachverhalt": "Beides hat die Person angegeben, also steht es in der Datei.",
+      "antworten": {
+        "person": { "wie": "Minijobberin" },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "000" }, { "wert": "D" }, { "wert": "Deutschland" }],
+          "nenntNicht": ["Der Teil", "Befreiungsantrag"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-03",
+      "titel": "Minijob, der Befreiungsantrag ging am 02.03.2026 ein",
+      "sachverhalt": "Antrag und Tag des Eingangs gehören in die Entgeltunterlagen, und das Lohnprogramm hat Felder dafür. Die Datei schreibt sie nicht, also werden sie genannt.",
+      "herkunft": { "befund": "2026-12-26", "grundlage": "§ 8 Abs. 2 Nr. 4a BVV" },
+      "antworten": {
+        "person": { "wie": "Minijobberin" },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": { "agUnterlagen": ["rvBefreiung"], "agRvBefreiungEingang": "2026-03-02" }
+        }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "nennt": ["Befreiungsantrag", "02.03.2026"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-04",
+      "titel": "Geburtsname „von der Heide“",
+      "sachverhalt": "Das Formular fragt den Geburtsnamen in einem Stück. Das Lohnprogramm hat für Vorsatzwort und Namenszusatz eigene Felder, darauf weist die Übergabe hin.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "geburtsnameWieFamilienname": false, "geburtsname": "von der Heide" }
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "von der Heide" }],
+          "nennt": ["Vorsatzwort und Namenszusatz des Geburtsnamens"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-05",
+      "titel": "Geburtsname „Vonderheide“",
+      "sachverhalt": "Kein Vorsatzwort, also kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "geburtsnameWieFamilienname": false, "geburtsname": "Vonderheide" }
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "vorhanden" },
+          "schreibt": [{ "wert": "Vonderheide" }],
+          "nenntNicht": ["Vorsatzwort"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-06",
+      "titel": "Änderung: Gehalt steigt von 2.500 € auf 3.000 €",
+      "sachverhalt": "Der Mitarbeiter steht schon im Lohnprogramm. Die Datei trägt das neue Gehalt ein und beendet das alte nicht. Das sagen Erfassungsblatt und Sicherheitsfrage.",
+      "fassungen": { "ab": "1.1.0" },
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "artLautVereinbarung": "festeStelle" },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": { "wie": "feste Stelle nach einer Änderung" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": {
+            "mandantennummer": "123",
+            "mitarbeiternummer": "7",
+            "mode": "vorhanden",
+            "inputs": { "lohnartGehalt": "2000", "kkBetriebsnummer": "12345678", "kkNummer": "1" }
+          },
+          "schreibt": [{ "wert": "3000,00" }],
+          "nennt": [
+            "Entgelt, auch Zulagen",
+            "von Hand beenden",
+            "Das bisherige Entgelt und andere frühere Einträge"
+          ],
+          "nenntNicht": ["überschreibt"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-07",
+      "titel": "Änderung: aus dem Minijob wird eine feste Stelle",
+      "sachverhalt": "Pauschalsteuer und Krankenkasse des Minijobs stehen noch im Lohnprogramm. Die Datei nimmt sie nicht weg, also werden sie genannt.",
+      "fassungen": { "ab": "1.1.0" },
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": { "artLautVereinbarung": "festeStelle" },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": { "wie": "feste Stelle nach einer Änderung" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": {
+            "mandantennummer": "123",
+            "mitarbeiternummer": "7",
+            "mode": "vorhanden",
+            "inputs": { "lohnartGehalt": "2000", "kkBetriebsnummer": "12345678", "kkNummer": "1" }
+          },
+          "nennt": [
+            "gehört nicht zur Beschäftigung in diesem Fragebogen",
+            "alles, wozu dieser Fragebogen nichts sagt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-08",
+      "titel": "Änderung, aber „neu anlegen“ gewählt",
+      "sachverhalt": "Unter der neuen Nummer steht noch nichts, unter der bisherigen liefe das alte Entgelt weiter. Darauf weist die Sicherheitsfrage hin.",
+      "fassungen": { "ab": "1.1.0" },
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": {
+            "familienname": "Muster",
+            "vorname": "Erika",
+            "artLautVereinbarung": "festeStelle"
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": { "wie": "feste Stelle nach einer Änderung" }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "neu" },
+          "nennt": [
+            "Entgelt, auch Zulagen",
+            "ändert sich aber ein bestehendes Arbeitsverhältnis",
+            "laufen ihre bisherigen Einträge weiter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-09",
+      "titel": "Befreiungsantrag aus der Zeit als Minijob, jetzt 700 € und versicherungspflichtig",
+      "sachverhalt": "Vorschlag 101 · 1111. Der Antrag wirkt nur im Minijob, im Lohnprogramm ist nichts zu erfassen. Vorher verlangte die Übergabe, den Tag des Eingangs einzutragen.",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 6 Abs. 1b SGB VI, Geringfügigkeits-Richtlinien 2026 B 2.2.4.1"
+      },
+      "antworten": {
+        "person": { "wie": "Minijobberin" },
+        "arbeitgeber": {
+          "wie": "Minijob, 500 €",
+          "antworten": {
+            "agMonatsentgelt": "700.00",
+            "agBeschaeftigungsart": "svpflichtig",
+            "agUnterlagen": ["rvBefreiung"],
+            "agRvBefreiungEingang": "2026-02-22"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": { "personengruppe": { "wert": "101" } },
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "neu" },
+          "nennt": ["22.02.2026 – wirkt nur im Minijob"],
+          "nenntNicht": ["22.02.2026 – steht nicht in der Importdatei"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-10",
+      "titel": "Minijob einer Rentnerin mit weiterem Dienstverhältnis",
+      "sachverhalt": "Im Minijob gibt es keine Aktivrente. Die Bestätigung für den anderen Arbeitgeber gehört hier nicht ins Lohnprogramm.",
+      "herkunft": { "befund": "2026-12-26", "grundlage": "§ 3 Nr. 21 EStG" },
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": {
+            "geburtsdatum": "1955-05-17",
+            "steuerart": "elstam",
+            "dienstverhaeltnis": "weiteres",
+            "aktivrenteNichtAnderswo": true
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €", "antworten": { "agBesteuerung": "elstam" } }
+      },
+      "erwartet": {
+        "vorschlaege": { "personengruppe": { "wert": "109" } },
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "neu" },
+          "nennt": ["gibt es keine Aktivrente, hier ist nichts zu erfassen"],
+          "nenntNicht": ["gehört zum Lohnkonto"]
+        }
+      }
+    },
+    {
+      "id": "PF-UEB-11",
+      "titel": "Privat versichert, der Arbeitgeber zahlt 2 % Pauschalsteuer",
+      "sachverhalt": "Beiträge zur privaten Krankenversicherung zählen nur bei der Lohnsteuer nach Steuerklasse. Die Person hatte eine feste Stelle angegeben und wurde deshalb danach gefragt.",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 39b Abs. 2 Satz 5 Nr. 3, § 40a Abs. 2 EStG"
+      },
+      "antworten": {
+        "person": {
+          "wie": "Minijobberin",
+          "antworten": {
+            "artLautVereinbarung": "festeStelle",
+            "krankenversicherung": "privat",
+            "pkvWiderspruch": true
+          },
+          "ohne": ["rvBefreiungWunsch"]
+        },
+        "arbeitgeber": { "wie": "Minijob, 500 €", "antworten": { "agBesteuerung": "pauschal2" } }
+      },
+      "erwartet": {
+        "lohnuebergabe": {
+          "angaben": { "mandantennummer": "123", "mitarbeiternummer": "7", "mode": "neu" },
+          "nennt": ["bei pauschaler Lohnsteuer ist hier nichts zu erfassen"]
+        }
+      }
+    }
+  ]
+}

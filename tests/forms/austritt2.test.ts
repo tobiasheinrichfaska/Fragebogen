@@ -37,6 +37,19 @@ it('cites the Drittschuldnererklärung and the Pfändungsschutz correctly', () =
   expect(fieldOf('agPfaendungNeu')?.purpose).not.toContain('850i');
 });
 
+// Audit 2026-12-26: „nach sechs Monaten“ stood for both. The six months of § 173 Abs. 1 Nr. 1 SGB IX concern
+// the Integrationsamt only; without the Schwerbehindertenvertretung a dismissal is void from the first day
+// on (§ 178 Abs. 2 Satz 3 SGB IX; BAG 29.01.2026, 2 AZR 128/25).
+it('names the Schwerbehindertenvertretung before every dismissal, the Integrationsamt after six months', () => {
+  const text = form.definition.infoBlocks.find((b) => b.id === 'hinweisBesondererSchutz')?.text;
+  expect(text).toContain(
+    'ist diese vorher zu beteiligen, auch in den ersten sechs Monaten; sonst ist die Kündigung unwirksam (§ 178 Abs. 2 SGB IX)',
+  );
+  expect(text).toContain(
+    'Nach sechs Monaten Beschäftigung braucht die Kündigung außerdem vorher die Zustimmung des Integrationsamts (§§ 168, 173 SGB IX)',
+  );
+});
+
 it('bounds the end date to 2000 until 2036', () => {
   expect(fieldOf('agEndeArbeitsverhaeltnis')).toMatchObject({
     minDate: '2000-01-01',
@@ -98,3 +111,22 @@ it.each(['endeNachBefristung', 'endeNachBefristungVerlaengert'])(
     expect(hint?.source).toBe('§ 15 Abs. 6 TzBfG');
   },
 );
+
+// Audit 2026-12-26: a termination agreement in a court settlement was called ineffective, although the
+// settlement replaces the written form (§ 127a BGB).
+it('takes a court settlement for the form of a termination agreement', () => {
+  const field = fieldOf('agAufhebungsvertragForm');
+  expect(field?.options?.find((o) => o.id === 'papier')?.label).toContain(
+    'oder in einem gerichtlichen Vergleich',
+  );
+  const notice = form.definition.infoBlocks.find((b) => b.id === 'hinweisSchriftform')?.text;
+  for (const text of [field?.help, notice]) {
+    expect(text).toMatch(/gerichtlicher Vergleich [^.]*\(§ 127a BGB\)/);
+  }
+  // Nowhere else is paper called the only form of it (audit 2026-12-26: signature screen, legal note).
+  const { signatureBasis, legalNotes } = form.definition;
+  for (const text of [signatureBasis, ...legalNotes]) {
+    if (text?.includes('§ 623 BGB')) expect(text).toMatch(/Vergleich[^.]*§ 127a BGB/);
+  }
+  expect(signatureBasis).toContain('Aufhebungsvertrag');
+});

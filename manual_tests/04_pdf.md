@@ -14,21 +14,23 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 **Schritte:**
 
 1. Klicken Sie in der Übersicht unter „Stand“ **„PDF erstellen“**.
+   - **Danach:** Ein Fenster fragt „Mit Kennwort schützen?“.
+2. Klicken Sie **„Ohne Kennwort“**.
    - **Danach:** Die PDF wird heruntergeladen (am Handy oder Tablet: in der Meldung **„Speichern“**
      tippen, siehe MT-37).
-2. Öffnen Sie die heruntergeladene Datei in einem PDF-Programm.
+3. Öffnen Sie die heruntergeladene Datei in einem PDF-Programm.
    - **Danach:** Die PDF öffnet ohne Fehlermeldung. Seite 1 beginnt mit **„Vollständig: alle
      erforderlichen Teile liegen vor und sind verknüpft.“**
    - **Danach:** _Nicht offensichtlich:_ Die Angaben des Arbeitgebers sind **grau hinterlegt**, die
      der Person nicht.
-3. Blättern Sie bis zum Ende.
+4. Blättern Sie bis zum Ende.
    - **Danach:** Alle Seiten sind gut lesbar, auch die Zeichenkolonnen und die QR-Codes am Ende.
 
 ---
 
 ## MT-33: PDF in Acrobat kommentiert und neu gespeichert
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Acrobat oder ein anderes PDF-Programm, das Kommentare speichert.
 
@@ -47,7 +49,7 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 
 ## MT-34: Ausdruck scannen (Papierweg)
 
-**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“**. Die heruntergeladene PDF ist die PDF dieses Tests.
+**Einstieg:** [Vollständigen Fragebogen öffnen](start:sofortmeldung-vollstaendig) – Arbeitgeber abgeschlossen, die Person hat unterschrieben; dann unter „Stand“ **„PDF erstellen“** und **„Ohne Kennwort“**. Die heruntergeladene PDF ist die PDF dieses Tests.
 
 **Voraussetzungen:** Ein Drucker und ein Scanner (oder ein Kopierer mit Scan-to-PDF).
 
@@ -56,12 +58,15 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 1. Drucken Sie **nur die Seite mit den QR-Codes** aus (Seite „Anlage: Daten als QR-Codes“; bei
    vielen Angaben sind es mehrere), in Originalgröße („Tatsächliche Größe“, nicht „An Seite
    anpassen“).
-2. Legen Sie das Blatt **gerade** auf und scannen Sie es als PDF (300 dpi, schwarz-weiß oder
-   Graustufen).
+2. Legen Sie das Blatt **gerade** auf und scannen Sie es als PDF (300 dpi, Graustufen).
 3. Öffnen Sie den Scan in der App (auf der Startseite **„Datei öffnen …“**).
    - **Danach:** Grün oder gelb: „Geprüft: …“ mit dem Zusatz **„Gelesen aus den QR-Codes eines
      Ausdrucks. Das Original bleibt die elektronische Datei.“**
-4. Scannen Sie das Blatt noch einmal, diesmal **leicht schräg** aufgelegt, und öffnen Sie den
+4. Scannen Sie das Blatt noch einmal, diesmal in **schwarz-weiß** (300 dpi), und öffnen Sie den
+   Scan in der App.
+   - **Danach:** Dieselbe Meldung wie beim Scan in Graustufen. Kann die App das Bild nicht lesen,
+     nennt sie den Grund und was Sie tun können; bitte dann Scanner und Einstellung notieren.
+5. Scannen Sie das Blatt noch einmal, diesmal **leicht schräg** aufgelegt, und öffnen Sie den
    Scan in der App.
    - **Danach:** _Nicht offensichtlich:_ Bei einem schrägen Scan erkennt die App womöglich nicht
      alle Codes und nennt die fehlenden Teile. Bitte notieren, wie schräg es noch ging.
@@ -81,15 +86,17 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 
 **Schritte:**
 
-1. Unter „Stand“ **„PDF erstellen“** klicken und die PDF öffnen.
-2. Nur die Seite mit den QR-Codes („Anlage: Daten als QR-Codes“) in Originalgröße drucken
+1. Unter „Stand“ **„PDF erstellen“** klicken.
+   - **Danach:** Ein Fenster fragt „Mit Kennwort schützen?“.
+2. **„Ohne Kennwort“** klicken und die heruntergeladene PDF öffnen.
+3. Nur die Seite mit den QR-Codes („Anlage: Daten als QR-Codes“) in Originalgröße drucken
    („Tatsächliche Größe“, nicht „An Seite anpassen“).
-3. Fotografieren Sie zuerst nur die **obere Reihe** der Codes, möglichst gerade von oben.
-4. Öffnen Sie das Foto in der App.
+4. Fotografieren Sie zuerst nur die **obere Reihe** der Codes, möglichst gerade von oben.
+5. Öffnen Sie das Foto in der App.
    - **Danach:** Blau **„QR-Codes: 3 von 7 gelesen. Bitte ein weiteres Foto …“** mit der Liste der
      fehlenden Teile (die Zahlen können abweichen).
-5. Fotografieren Sie die übrigen Codes.
-6. Öffnen Sie dieses Foto ebenfalls in der App.
+6. Fotografieren Sie die übrigen Codes.
+7. Öffnen Sie dieses Foto ebenfalls in der App.
    - **Danach:** Grün oder gelb: „Geprüft: …“ mit dem Zusatz **„Gelesen aus den QR-Codes eines
      Ausdrucks. Das Original bleibt die elektronische Datei.“**
 
@@ -111,10 +118,13 @@ App. Hier steht nur noch, was ein echtes PDF-Programm, ein Drucker, eine Kamera 
 **Schritte:**
 
 1. Erstellen Sie eine PDF (in der Übersicht unter „Stand“ **„PDF erstellen“**).
-2. Öffnen Sie die PDF in einem PDF-Programm.
-3. Klicken Sie auf die Zeile „App: https://…“.
+   - **Danach:** Ein Fenster fragt „Mit Kennwort schützen?“.
+2. Klicken Sie **„Ohne Kennwort“**.
+   - **Danach:** Die PDF wird heruntergeladen.
+3. Öffnen Sie die PDF in einem PDF-Programm.
+4. Klicken Sie auf die Zeile „App: https://…“.
    - **Danach:** Der Browser öffnet die Adresse der App.
-4. Drucken Sie Seite 1 aus.
+5. Drucken Sie Seite 1 aus.
    - **Danach:** Die Adresse ist auch gedruckt gut lesbar.
 
 ---
@@ -130,25 +140,27 @@ Messenger oder Cloud-Speicher).
 **Schritte:**
 
 1. Tippen Sie in der Übersicht unter „Stand“ **„PDF erstellen“**.
+   - **Danach:** Ein Fenster fragt „Mit Kennwort schützen?“.
+2. Tippen Sie **„Ohne Kennwort“**.
    - **Danach:** Die grüne Meldung „PDF … erstellt“ mit den Knöpfen **„Teilen“** und
      **„Speichern“** ist zu sehen.
-2. Tippen Sie in der grünen Meldung **„Teilen“**.
+3. Tippen Sie in der grünen Meldung **„Teilen“**.
    - **Danach:** Das Teilen-Menü des Geräts geht auf.
-3. Brechen Sie das Teilen-Menü ab.
+4. Brechen Sie das Teilen-Menü ab.
    - **Danach:** _Nicht offensichtlich:_ Es passiert nichts weiter – kein Download, keine
      Fehlermeldung.
-4. Tippen Sie noch einmal **„Teilen“** und wählen Sie eine App, z. B. E-Mail.
+5. Tippen Sie noch einmal **„Teilen“** und wählen Sie eine App, z. B. E-Mail.
    - **Danach:** In der gewählten App hängt die PDF mit ihrem Dateinamen
      (`Sofortmeldung_…_vollstaendig.pdf`) an.
-5. Brechen Sie vor dem Senden ab oder senden Sie an sich selbst.
-6. Tippen Sie in derselben Meldung **„Speichern“**.
+6. Brechen Sie vor dem Senden ab oder senden Sie an sich selbst.
+7. Tippen Sie in derselben Meldung **„Speichern“**.
    - **Danach:** Die PDF wird wie bisher heruntergeladen (Android: Download-Hinweis; iPhone:
      „Laden“).
 
 **Erwartet:**
 
-- _Nicht offensichtlich:_ Am PC lädt „PDF erstellen“ sofort herunter; „Teilen“ gibt es dort nur,
-  wenn der Browser Dateien teilen kann (z. B. Edge unter Windows).
+- _Nicht offensichtlich:_ Am PC wird die PDF nach „Ohne Kennwort“ sofort heruntergeladen; „Teilen“
+  gibt es dort nur, wenn der Browser Dateien teilen kann (z. B. Edge unter Windows).
 
 ---
 
@@ -172,7 +184,7 @@ Sie stehen bei „Wer füllt jetzt aus?“.
    - **Danach:** Ein anderes Kennwort steht im Fenster. _Nicht offensichtlich:_ „Kennwort kopiert.“
      ist verschwunden – kopiert war das alte Kennwort, nicht dieses.
 5. **„Mit diesem Kennwort weiter“** klicken.
-   - **Danach:** Grün: „PDF „Sofortmeldung_…_Weitergabe.pdf“ erstellt, mit Kennwort geschützt – …“;
+   - **Danach:** Grün: „PDF „Sofortmeldung_…_Weitergabe.pdf“ erstellt, mit Kennwort geschützt. …“;
      unter „Stand“ steht das Kennwort mit „ändern“.
 6. Die heruntergeladene PDF direkt im Browser öffnen (Chrome oder Edge).
    - **Danach:** Der Browser fragt nach einem Kennwort.

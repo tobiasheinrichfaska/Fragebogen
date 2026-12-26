@@ -151,11 +151,11 @@ test('employer, person with a drawn signature, PDF, reopen, Kanzlei — all on t
   await expect(page.locator('main')).toContainText('Vollständig und ohne Widersprüche.');
   const personnelFile = await download(
     page,
-    'PDF für die Personalakte',
+    'PDF zur Ablage',
     testInfo.outputPath('personalakte.pdf'),
   );
   expect(statSync(personnelFile).size).toBeGreaterThan(10_000);
-  // The Kanzlei's PDF for the Personalakte is never protected: PDF/A, no encryption.
+  // The Kanzlei's PDF for its files is never protected: PDF/A, no encryption.
   const filed = readFileSync(personnelFile).toString('latin1');
   expect(filed).toMatch(/pdfaid/);
   expect(filed).not.toContain('/Encrypt');

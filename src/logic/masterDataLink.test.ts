@@ -106,6 +106,55 @@ describe('parseMasterDataFragment', () => {
   });
 });
 
+describe('single answers of the form a link opens (Tobias 2026-12-26)', () => {
+  const data = { firma: 'Beispiel GmbH', 'feld.agUrlaubstage': '28.0', 'feld.agBefristet': 'nein' };
+
+  it('writes and reads them under feld.<field id>', () => {
+    const made = masterDataFragment(data, 'personalfragebogen');
+    expect(made).toEqual({
+      ok: true,
+      fragment:
+        '#stammdaten=1&formular=personalfragebogen&feld.agBefristet=nein&feld.agUrlaubstage=28.0&firma=Beispiel+GmbH',
+    });
+    expect(made.ok && parseMasterDataFragment(made.fragment)).toEqual({
+      ok: true,
+      data,
+      form: 'personalfragebogen',
+    });
+  });
+
+  it('needs the form: the same field id may ask something else elsewhere', () => {
+    expect(masterDataFragment(data)).toMatchObject({ ok: false, issue: 'formMissing' });
+    expect(parseMasterDataFragment('#stammdaten=1&feld.agBefristet=nein')).toEqual({
+      ok: false,
+      issue: 'formMissing',
+      detail: ['feld.agBefristet'],
+    });
+  });
+
+  it.each(['feld.', 'feld.1a', 'feld.a.b', 'feld.Ag', 'frage.agBefristet', 'xfeld.a'])(
+    'refuses the key %s',
+    (key) => {
+      expect(masterDataFragment({ [key]: 'x' }, 'lohnmeldung')).toMatchObject({
+        ok: false,
+        issue: 'invalidKey',
+      });
+      expect(parseMasterDataFragment(`#stammdaten=1&formular=a&${key}=x`)).toMatchObject({
+        ok: false,
+        issue: 'invalidKey',
+      });
+    },
+  );
+
+  it('has room for the questions of a whole part', () => {
+    const many = Object.fromEntries(
+      Array.from({ length: 120 }, (_, i) => [`feld.agFrage${i}`, 'Eine Antwort mit vier Worten']),
+    );
+    const made = masterDataFragment(many, 'personalfragebogen');
+    expect(made.ok && parseMasterDataFragment(made.fragment)).toMatchObject({ data: many });
+  });
+});
+
 describe('the form a link opens (Tobias 2026-11-03)', () => {
   it('names the form right after the marker, never a version', () => {
     const made = masterDataFragment({ firma: 'Beispiel Bau GmbH' }, 'sofortmeldung');

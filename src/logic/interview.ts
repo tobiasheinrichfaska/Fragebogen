@@ -191,35 +191,43 @@ export function stepBefore(
 }
 
 /**
- * "Zur nächsten fehlenden Angabe" while revising: the next question after `key` without an answer
- * — voluntary ones and those put back with "Vorerst überspringen" included (Tobias 2026-10-30) —
- * else the summary.
+ * Whether nobody has given this question an answer: it has none, or only a preselected one that was
+ * never on the screen (`unseen`; Tobias 2026-12-26: such a value counted as entered).
  */
-export function nextMissingStep(steps: readonly InterviewStep[], key: string): InterviewStep {
+const lacksAnswer = (step: InterviewStep, unseen: ReadonlySet<FieldId>): boolean =>
+  step.kind === 'question' && (step.state !== 'answered' || unseen.has(step.fieldId));
+
+/**
+ * "Zur nächsten fehlenden Angabe" while revising: the next question after `key` without an answer
+ * — voluntary ones and those put back with "Vorerst überspringen" included (Tobias 2026-10-30), and
+ * the preselected ones nobody has seen — else the summary.
+ */
+export function nextMissingStep(
+  steps: readonly InterviewStep[],
+  key: string,
+  unseen: ReadonlySet<FieldId> = new Set(),
+): InterviewStep {
   const from = steps.findIndex((step) => step.key === key);
-  const missing = steps
-    .slice(from + 1)
-    .find((step) => step.kind === 'question' && step.state !== 'answered');
+  const missing = steps.slice(from + 1).find((step) => lacksAnswer(step, unseen));
   return missing ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
 }
 
 /**
  * While catching up from the summary (Tobias 2026-11-01: "beim Nachholen fehlt 'Weiter zum nächsten
- * fehlenden Feld'"): the next question without an answer or notice not yet confirmed (`unconfirmed`,
- * test report 2026-11-06) after `key`, else one before it — the summary only when nothing else is
- * missing.
+ * fehlenden Feld'"): the next question without an answer (as in `nextMissingStep`) or notice not yet
+ * confirmed (`unconfirmed`, test report 2026-11-06) after `key`, else one before it — the summary only
+ * when nothing else is missing.
  */
 export function missingStepAround(
   steps: readonly InterviewStep[],
   key: string,
   unconfirmed: ReadonlySet<string> = new Set(),
+  unseen: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep {
   const from = steps.findIndex((step) => step.key === key);
   const missing = (step: InterviewStep) =>
     step.key !== key &&
-    (step.kind === 'question'
-      ? step.state !== 'answered'
-      : step.kind === 'notice' && unconfirmed.has(step.infoBlockId));
+    (lacksAnswer(step, unseen) || (step.kind === 'notice' && unconfirmed.has(step.infoBlockId)));
   return (
     steps.slice(from + 1).find(missing) ??
     steps.slice(0, Math.max(from, 0)).find(missing) ??
@@ -228,17 +236,19 @@ export function missingStepAround(
 }
 
 /**
- * The step after `key` while changing an answer from the summary: the open follow-ups that the
- * changed answers (`edited`: the first one and those gone back to with "Zurück") opened, directly
- * or through other follow-ups — then back to the summary instead of walking through every later question again. A table's further pages belong to
- * the change and follow its first page, answered or not: a new row has nothing there yet, and the
- * summary has one "ändern" for the whole table (audit 2026-12-24).
+ * The step after `key` while changing an answer from the summary: the follow-ups without an answer, or
+ * preselected and never seen (`unseen`), that the changed answers (`edited`: the first one and those
+ * gone back to with "Zurück") opened, directly or through other follow-ups — then back to the summary
+ * instead of walking through every later question again. A table's further pages belong to the change
+ * and follow its first page, answered or not: a new row has nothing there yet, and the summary has one
+ * "ändern" for the whole table (audit 2026-12-24).
  */
 export function stepAfterEdit(
   definition: FormDefinition,
   steps: readonly InterviewStep[],
   key: string,
   edited: readonly FieldId[],
+  unseen: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep {
   const dependencies = fieldDependencies(definition);
   const opened = new Set<FieldId>();
@@ -259,7 +269,7 @@ export function stepAfterEdit(
     .find(
       (step) =>
         step.kind === 'question' &&
-        ((step.state === 'open' && opened.has(step.fieldId)) ||
+        (((step.state === 'open' || unseen.has(step.fieldId)) && opened.has(step.fieldId)) ||
           (step.fieldId === table && step.page !== undefined)),
     );
   return next ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
@@ -298,17 +308,35 @@ export function initialInput(
  * Where to continue, e.g. after loading an interim state: the first open question or notice not
  * confirmed yet (`unconfirmed`), else the summary. Notices count since the audit of 2026-11-14:
  * a page before the first open question was passed over — the symptom of the bug of 2026-11-12.
+ * For the same reason the preselected questions right before it (`preselected`) come again where nobody
+ * knows whether they were seen: a draft from a file does not say so (audit 2026-12-25). An answer or a
+ * skipped question ends the run; it was reached by passing those before it. `unseen` names the
+ * preselected questions known to be unseen, wherever they stand before the open one.
  */
 export function resumeStep(
   steps: readonly InterviewStep[],
   unconfirmed: ReadonlySet<string> = new Set(),
+  preselected: ReadonlySet<FieldId> = new Set(),
+  unseen: ReadonlySet<FieldId> = new Set(),
 ): InterviewStep {
-  const open = steps.find(
+  const open = steps.findIndex(
     (step) =>
       (step.kind === 'question' && step.state === 'open') ||
       (step.kind === 'notice' && unconfirmed.has(step.infoBlockId)),
   );
-  return open ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
+  const end = open < 0 ? steps.length - 1 : open;
+  const passedOver = steps
+    .slice(0, Math.max(end, 0))
+    .find((step) => step.kind === 'question' && unseen.has(step.fieldId));
+  if (passedOver) return passedOver;
+  let resumed = steps[end];
+  for (let i = end - 1; i >= 0; i--) {
+    const step = steps[i];
+    if (step?.kind === 'notice') continue;
+    if (step?.kind !== 'question' || !preselected.has(step.fieldId)) break;
+    resumed = step;
+  }
+  return resumed ?? { kind: 'summary', key: 'summary' };
 }
 
 export interface InterviewProgress {

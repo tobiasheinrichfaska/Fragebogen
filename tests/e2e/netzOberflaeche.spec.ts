@@ -11,6 +11,8 @@ import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { compareVersions, type RegisteredForm } from '../../src/logic/formRegistry';
+import { fieldKey } from '../../src/logic/masterData';
+import { presettableEntries } from '../../src/logic/masterDataCatalog';
 import { lockedTransferFragment, TRANSFER_LOCK } from '../../src/logic/transferLink';
 import {
   definitionFiles,
@@ -21,7 +23,7 @@ import {
   readJson,
   registeredFrom,
 } from '../support/formFiles';
-import { completeForm, layoutForm, longLink } from '../support/layoutForms';
+import { completeForm, layoutForm, linkIntoPart, longLink } from '../support/layoutForms';
 import type { Strategy } from '../support/sampleAnswers';
 import { APP, openApp, openHosted, openTestApp, ORIGIN, press } from './app';
 import { ACCESS_NOTICE } from './guards';
@@ -107,6 +109,15 @@ const FILE =
   'Personalfragebogen_Schmidt_Mueller_Luedenscheidt_Annegret_Eintritt_2026_11_01_Endfassung_neu';
 const LONG_WORD =
   'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft';
+/** How long an entry of the Stammdaten-Link form may be, by the id of its box. */
+const LIMITS = new Map<string, number>();
+for (const field of NEWEST.flatMap((f) => f.definition.sections.flatMap((s) => s.fields))) {
+  const { maxLength } = field;
+  if (maxLength === undefined) continue;
+  LIMITS.set(`master-${fieldKey(field.id)}`, maxLength);
+  for (const key of [field.masterData, ...(field.masterDataCases ?? []).map((c) => c.key)])
+    if (key !== undefined) LIMITS.set(`master-${key}`, maxLength);
+}
 const json = (name: string, text: string) => ({
   name: `${name}.json`,
   mimeType: 'application/json',
@@ -461,14 +472,41 @@ for (const screen of SCREENS) {
         .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
       for (const choice of choices) {
         await opens.selectOption(choice);
+        // Of the questions that can be added one of every kind, and the longest.
+        const form = PUBLISHED.filter((f) => isNewest(f, PUBLISHED)).find(
+          (f) => f.definition.id === choice,
+        );
+        const more = form ? presettableEntries(form.definition) : [];
+        const added = [...more]
+          .sort((a, b) => b.name.length - a.name.length)
+          .filter(
+            ({ field }, i, all) => i === all.findIndex((other) => other.field.type === field.type),
+          );
+        const search = app.getByRole('combobox', { name: /Frage hinzufügen$/ });
+        if (form) {
+          expect(added.length, choice).toBeGreaterThan(0);
+          await search.click();
+          await net.look(`Stammdaten-Link ${choice}, Fragenliste`);
+        }
+        for (const { name, key } of added) {
+          await search.fill(name);
+          await search.press('Enter');
+          await expect(app.locator(`[id="master-${key}-label"]`)).toBeFocused();
+        }
         for (const answer of await app.getByRole('radio', { name: 'Ja', exact: true }).all()) {
           await answer.click();
         }
         // Long and mostly wrong: the texts, the messages at the boxes and the link are all there.
-        for (const box of await app.locator('.master-entry input[id]:not(#master-paste)').all()) {
-          if (['checkbox', 'date'].includes((await box.getAttribute('type')) ?? '')) continue;
-          await box.fill(LONG_WORD.slice(0, Number((await box.getAttribute('maxlength')) ?? 80)));
-        }
+        const boxes = await app.locator('.master-entry input[id]:not(#master-paste)').all();
+        const fill = async (text: (limit: number) => string) => {
+          for (const box of boxes) {
+            if (['checkbox', 'date'].includes((await box.getAttribute('type')) ?? '')) continue;
+            await box.fill(text(LIMITS.get((await box.getAttribute('id')) ?? '') ?? 80));
+          }
+        };
+        await fill(() => LONG_WORD);
+        await net.look(`Stammdaten-Link ${choice}, zu lang`);
+        await fill((limit) => LONG_WORD.slice(0, limit));
         await net.look(`Stammdaten-Link ${choice}`);
       }
       net.none();
@@ -525,7 +563,7 @@ for (const screen of SCREENS) {
         await net.look('Fassung gewählt', { focus: 'held' });
       }
       const written = card(app, /^Personalfragebogen/).first();
-      await written.getByRole('button', { name: 'PDF für die Personalakte' }).click();
+      await written.getByRole('button', { name: 'PDF zur Ablage' }).click();
       const save = app.getByRole('button', { name: 'Speichern', exact: true });
       await expect(save).toBeVisible();
       await net.look('PDF geschrieben', { focus: 'held' });
@@ -560,6 +598,19 @@ for (const screen of SCREENS) {
       await join.click();
       await expect(app.getByText('Ihre Entscheidungen')).toBeVisible();
       await net.look('Zusammengeführt', { focus: 'held' });
+      net.none();
+    });
+
+    test('Kanzlei: fehlender Teil unter einem anderen Namen', async ({ page }) => {
+      const net = await start(page, screen, '.tr-app');
+      const { app } = await openTestApp(page, 'kanzlei-zweiter-vorname');
+      const offers = app.locator('.join-offer');
+      await expect(offers.first()).toBeVisible();
+      for (const folded of await offers.locator('summary').all()) await folded.click();
+      await net.look('Fehlender Teil');
+      await offers.first().getByRole('button', { name: 'Zusammenführen' }).first().click();
+      await expect(app.getByText('Ihre Entscheidungen')).toBeVisible();
+      await net.look('Von Hand zusammengeführt', { focus: 'held' });
       net.none();
     });
 
@@ -685,6 +736,16 @@ for (const screen of SCREENS) {
       net.none();
     });
 
+    test('Ein Link führt gleich in einen Teil', async ({ page }) => {
+      const net = await start(page, screen);
+      const { app } = await openHosted(page, APP, `/${linkIntoPart()}`);
+      await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
+      await net.look('So läuft es ab');
+      await press(app, 'Beginnen');
+      await net.look('Erste Frage nach „So läuft es ab“', { focus: 'held' });
+      net.none();
+    });
+
     test('Geschützter Link, angefangener Fragebogen', async ({ page }) => {
       const net = await start(page, screen);
       const link = lockedTransferFragment({
@@ -710,6 +771,8 @@ for (const screen of SCREENS) {
         page.getByRole('heading', { name: 'Angefangener Fragebogen gefunden' }),
       ).toBeVisible();
       await net.look('Angefangener Fragebogen');
+      await press(app, newestPublished('sofortmeldung').definition.title);
+      await net.look('Angefangener Fragebogen, ein anderer offen', { focus: 'seen' });
       await press(app, 'Fortsetzen');
       await net.look('Fortgesetzt', { focus: 'seen' });
       net.none();

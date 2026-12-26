@@ -2116,7 +2116,7 @@
         "agRahmenvereinbarung": false,
         "agBefristet": false
       },
-      "hinweis": "Der Arbeitgeber hat hier (fälschlich) „kurzfristige Aushilfe“ gewählt, den Vertrag aber als unbefristet angegeben – der Test prüft, ob die fehlende Befristung erkannt wird (Gruppe A). Ende und Arbeitstage der kurzfristigen Aushilfe sind absichtlich nicht beantwortet."
+      "hinweis": "Der Arbeitgeber hat hier (fälschlich) „kurzfristige Aushilfe“ gewählt, den Vertrag aber als unbefristet angegeben – der Test prüft, ob die fehlende Befristung erkannt wird. Ende und Arbeitstage der kurzfristigen Aushilfe sind absichtlich nicht beantwortet."
     },
     {
       "id": "KK-TK-38",
@@ -3607,7 +3607,7 @@
         "agWochenstunden": "7.50",
         "agVorlesungszeitStunden": "7.50"
       },
-      "hinweis": "Bestätigt ST-FZPMJ mit anderen Daten (4 Monate statt 6, 7,5 statt 15 Std.). Die RV-Befreiung kann die Person im Fragebogen nur bei „Minijob“ äußern; hier keine angenommen. Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit)."
+      "hinweis": "Bestätigt ST-FZPMJ mit anderen Daten (4 Monate statt 6, 7,5 statt 15 Std.). Den Wunsch nach RV-Befreiung fragt der Fragebogen bis 1.3.0 nur bei „Minijob“ oder offener Art aus Sicht der Person, seit 1.4.0 auch hier; der Fall lässt ihn offen, keine Befreiung angenommen. Am 02.11.2026 um die neuen Fragen des Fragebogens ergänzt (Wochenstunden in der Vorlesungszeit)."
     },
     {
       "id": "KK-MKK-01",

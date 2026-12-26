@@ -1,5 +1,5 @@
 // Asks for the password of a protected PDF (Tobias 2026-11-06) while a file is read — on the start
-// page, for a takeover and in the Kanzlei inbox. A modal <dialog>, so it shows wherever the page is
+// page, for a takeover and in the Kanzlei inbox, there of a pasted link too (2026-12-26). A modal <dialog>, so it shows wherever the page is
 // scrolled; Esc or "Abbrechen" leaves the file unopened.
 import { useRef, useState } from 'react';
 import { useModalDialog } from './focus';
@@ -7,10 +7,12 @@ import { useModalDialog } from './focus';
 export function PasswordDialog({
   fileName,
   wrong,
+  link,
   onDone,
 }: {
   fileName: string;
   wrong: boolean;
+  link: boolean;
   onDone: (password: string | undefined) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -32,10 +34,10 @@ export function PasswordDialog({
           onDone(typed);
         }}
       >
-        <h2 id="pdf-password-title">Geschützte PDF</h2>
+        <h2 id="pdf-password-title">{link ? 'Geschützter Link' : 'Geschützte PDF'}</h2>
         <p>
-          „{fileName}“ ist mit einem Kennwort geschützt. Das Kennwort haben Sie getrennt von der
-          Datei bekommen, zum Beispiel am Telefon oder per SMS.
+          „{fileName}“ ist mit einem Kennwort geschützt. Das Kennwort haben Sie getrennt{' '}
+          {link ? 'vom Link' : 'von der Datei'} bekommen, zum Beispiel am Telefon oder per SMS.
         </p>
         <label className="master-question" htmlFor="pdf-password">
           Kennwort
@@ -51,8 +53,8 @@ export function PasswordDialog({
         />
         {wrong && (
           <p className="field-error" role="alert">
-            Das Kennwort passt nicht zu dieser PDF. Bitte prüfen Sie es und geben Sie es noch einmal
-            ein.
+            Das Kennwort passt nicht zu {link ? 'diesem Link' : 'dieser PDF'}. Bitte prüfen Sie es
+            und geben Sie es noch einmal ein.
           </p>
         )}
         <div className="nav">

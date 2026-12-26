@@ -8,7 +8,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import type { Plugin } from 'vite';
 import { withCsp } from './src/build/csp';
 import { readHelpContent, writeHelpPages } from './src/build/helpFiles';
+import { writeLinkTestPage } from './src/build/linkTest';
 import { writeWebAppFiles } from './src/build/webApp';
+import { decoderNotices, withBundledDecoders, WORKER_FILE } from './src/build/pdfDecoders';
 import { privateIssues, readPrivateJson } from './src/build/privateJson';
 import { escapeReplacementChar } from './src/build/replacementChar';
 import { legalLinks, parseAppConfig, type AppConfig } from './src/logic/appConfig';
@@ -40,6 +42,32 @@ function asciiReplacementChar(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type === 'chunk') chunk.code = escapeReplacementChar(chunk.code);
       }
+    },
+  };
+}
+
+/**
+ * Black-and-white and JPEG 2000 scans: the decoders pdf.js would load from an address go into the
+ * file, with their licences (src/build/pdfDecoders.ts, audit 2026-12-26).
+ */
+function pdfPictureDecoders(): Plugin {
+  let bundled = false;
+  return {
+    name: 'pdf-picture-decoders',
+    enforce: 'pre',
+    transform: (code, id) => {
+      // The dev server adds a query to the path.
+      const file = id.replaceAll('\\', '/').replace(/\?.*$/, '');
+      if (!file.endsWith(`/${WORKER_FILE}`)) return null;
+      bundled = true;
+      return { code: withBundledDecoders(code), map: null };
+    },
+    generateBundle: () => {
+      if (!bundled) throw new Error(`The build does not contain ${WORKER_FILE}`);
+    },
+    transformIndexHtml: (html) => {
+      const wasm = new URL('./node_modules/pdfjs-dist/wasm', import.meta.url);
+      return html.replace('</body>', () => `</body>\n  ${decoderNotices(fileURLToPath(wasm))}`);
     },
   };
 }
@@ -123,6 +151,7 @@ const APP_ACCENT = '#1f5fa8';
  */
 function helpPages(config: AppConfig): Plugin {
   let outDir: string | undefined;
+  let linkTest = false;
   return {
     name: 'help-pages',
     apply: 'build',
@@ -130,11 +159,14 @@ function helpPages(config: AppConfig): Plugin {
       outDir = HOSTED_MODES.has(resolved.mode)
         ? resolve(resolved.root, resolved.build.outDir)
         : undefined;
+      // Only for testers: how long a link may be (Tobias 2026-12-26).
+      linkTest = resolved.mode === 'testbereich';
     },
     closeBundle: () => {
       if (outDir === undefined) return;
       const content = readHelpContent(fileURLToPath(new URL('./hilfe', import.meta.url)));
       writeHelpPages(join(outDir, 'hilfe'), content, legalLinks(config));
+      if (linkTest) writeLinkTestPage(join(outDir, 'hilfe'));
     },
   };
 }
@@ -170,6 +202,7 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     asciiReplacementChar(),
+    pdfPictureDecoders(),
     react(),
     viteSingleFile(),
     previewTitle(),
@@ -197,6 +230,8 @@ export default defineConfig(({ mode }) => ({
     modulePreload: { polyfill: false },
     chunkSizeWarningLimit: 5000,
   },
+  // The dev server would bundle the worker before the plugin above sees it.
+  optimizeDeps: { exclude: [WORKER_FILE] },
   // Only the test folder build carries the shared test page (Testumgebung, testrahmen/); every
   // other build gets a stand-in, so neither its code nor its styles reach the live app.
   resolve: {

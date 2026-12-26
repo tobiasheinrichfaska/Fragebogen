@@ -164,7 +164,7 @@ export interface FieldDefinition {
   help?: string;
   /**
    * Help page ("Wo finde ich …?"): path below the configured address (`explainerBase`, e.g.
-   * `sofortmeldung/versicherungsnummer`). Frozen with the form; the host stays configuration.
+   * `versicherungsnummer`). Frozen with the form; the host stays configuration.
    */
   explainer?: string;
   /** Always required while available. Mutually exclusive with `requiredIf`. */
@@ -274,8 +274,9 @@ export interface FieldDefinition {
   /** `text` only: a named format the answer must have, e.g. a German postcode. */
   textFormat?: TextFormat;
   /**
-   * `text` only: at most this many characters — the input field takes no more, and longer text (e.g.
-   * from a file) is refused; e.g. 30 for a name in the DEÜV report.
+   * `text` only: at most this many characters; e.g. 30 for a name in the DEÜV report. The input keeps
+   * a longer text and says by how much (`excessLength`; never an HTML maxlength, which cuts it off
+   * without a word), and normalisation refuses it (`text.tooLong`), also from a file.
    */
   maxLength?: number;
   /**
@@ -614,8 +615,10 @@ export interface SealPayload {
   supersedes?: Sha256Hex;
   /**
    * Per visible field of the role: SHA-256(JCS({f, n: nonce, v})) truncated to 64 bit. Names the
-   * changed fields; integrity itself rests on the 256-bit contentHash. The nonce makes low-entropy
-   * values (tax id, birth date) unguessable from the digest.
+   * changed fields and is all that binds a value: the 256-bit contentHash covers these digests, not
+   * the values. Enough against a change by someone else; a signer working outside the app could
+   * prepare two values with the same digest. The nonce makes low-entropy values (tax id, birth date)
+   * unguessable from the digest.
    */
   fieldHashes: Record<FieldId, string>;
   confirmationText: string;

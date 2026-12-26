@@ -220,7 +220,7 @@
       "titel": "Rente aus dem Ausland: Altersvollrente",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4, § 243 SGB V; § 28 Abs. 1 Nr. 3 SGB III"
       },
       "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (Altersvollrente). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
       "antworten": {
@@ -274,7 +274,7 @@
       "titel": "Rente aus dem Ausland: Rente wegen voller Erwerbsminderung",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4, § 243 SGB V; § 28 Abs. 1 Nr. 3 SGB III"
       },
       "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (volle Erwerbsminderung). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
       "antworten": {
@@ -328,7 +328,7 @@
       "titel": "Rente aus dem Ausland: andere Art",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4, § 243 SGB V; § 28 Abs. 1 Nr. 3 SGB III"
       },
       "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (andere Art). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
       "fassungen": {
@@ -364,7 +364,7 @@
       "titel": "Rente aus dem Ausland: Art unbekannt",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V; § 28 SGB III"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4, § 243 SGB V; § 28 Abs. 1 Nr. 3 SGB III"
       },
       "sachverhalt": "Im Ruhestand, geboren am 01.01.1963, gesetzlich krankenversichert. Bezieht eine Rente aus dem Ausland (Art unbekannt). Versicherungspflichtig vorgesehene Stelle ab 01.03.2026, 2.500 € im Monat, 18 Wochenstunden. Eine Altersvollrente oder eine volle Erwerbsminderungsrente aus dem Ausland kann das Krankengeld ausschließen (KV 3, prüfen); eine andere Rente ändert nichts.",
       "antworten": {
@@ -1244,6 +1244,7 @@
         "arbeitgeber": {
           "wie": "Werkstudententätigkeit, 1.200 €",
           "antworten": {
+            "agWochenstunden": "30.00",
             "agVorlesungszeitStunden": "30.00",
             "agRandzeiten": false
           }
@@ -1303,6 +1304,7 @@
         "arbeitgeber": {
           "wie": "Freiwilliges Praktikum",
           "antworten": {
+            "agWochenstunden": "30.00",
             "agVorlesungszeitStunden": "30.00",
             "agRandzeiten": false
           }
@@ -1363,6 +1365,7 @@
         "arbeitgeber": {
           "wie": "Werkstudententätigkeit, 1.200 €",
           "antworten": {
+            "agWochenstunden": "30.00",
             "agVorlesungszeitStunden": "30.00",
             "agRandzeiten": false
           }
@@ -1869,7 +1872,7 @@
       "titel": "Frage nach der Art der Auslandsrente: Rente aus dem Ausland",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4 SGB V"
       },
       "sachverhalt": "Bezieht eine Rente aus dem Ausland. Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
       "antworten": {
@@ -1889,7 +1892,7 @@
       "titel": "Keine Frage nach der Art der Auslandsrente: deutsche Altersvollrente",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4 SGB V"
       },
       "sachverhalt": "Bezieht eine Altersvollrente. Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
       "antworten": {
@@ -1909,7 +1912,7 @@
       "titel": "Keine Frage nach der Art der Auslandsrente: keine Rente",
       "herkunft": {
         "befund": "2026-12-24",
-        "grundlage": "§ 50 Abs. 2 SGB V"
+        "grundlage": "§ 50 Abs. 1 S. 1 Nr. 4 SGB V"
       },
       "sachverhalt": "Nach der Art der Rente wird nur bei einer Rente aus dem Ausland gefragt.",
       "antworten": {

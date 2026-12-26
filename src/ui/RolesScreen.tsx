@@ -8,15 +8,11 @@ import {
   requirementText,
   transmissionBlockers,
 } from '../logic/requirements';
-import {
-  allPartsDone,
-  roleStates,
-  takeOverOffered,
-  type RoleState,
-  type Session,
-} from '../logic/session';
+import { whatNow } from '../logic/flowGuide';
+import { roleStates, takeOverOffered, type RoleState, type Session } from '../logic/session';
 import type { TransferOffer } from '../logic/transferLink';
 import { Banner, Card, FormScope, READING_TEXT } from './common';
+import { FlowGuideBox, PassOnMessage } from './FlowGuide';
 import { useProtection, type MadePdf } from './useProtection';
 import { TransferLinkSection } from './TransferLinkSection';
 
@@ -89,7 +85,10 @@ export function RolesScreen(props: Props) {
   const protection = useProtection(madePdf, onProtectionChosen);
   const states = roleStates(session);
   const blockers = transmissionBlockers(session.questionnaire, session.form);
-  const gaps = completenessGaps(session.questionnaire, session.form).filter(
+  const missing = completenessGaps(session.questionnaire, session.form);
+  const link = transfer.kind === 'link';
+  const now = whatNow(session, link, blockers, missing);
+  const gaps = missing.filter(
     (gap) => !blockers.some((b) => b.code === gap.code && b.role === gap.role),
   );
   const anySealed = states.some((s) => s.state === 'sealed' || s.state === 'signed');
@@ -97,6 +96,7 @@ export function RolesScreen(props: Props) {
   return (
     <>
       <Card title="Wer füllt jetzt aus?">
+        <FlowGuideBox session={session} link={link} />
         <p className="muted">
           Wählen Sie Ihre Rolle. Einen abgeschlossenen Teil können Sie zurücknehmen, solange ihn
           noch keine andere Stelle bestätigt hat; danach lässt er sich nur noch als neue Fassung
@@ -211,6 +211,7 @@ export function RolesScreen(props: Props) {
             message={{
               tone: 'success',
               text: PASS_ON_TEXTS.complete,
+              detail: now.lines,
             }}
           />
         )}
@@ -238,11 +239,20 @@ export function RolesScreen(props: Props) {
         </div>
         <TransferLinkSection
           transfer={transfer}
-          recipient={allPartsDone(session) ? session.form.definition.recipient.label : undefined}
+          title={session.form.definition.title}
+          recipient={now.to?.label}
           choice={protection.choice}
           onRequest={() => protection.withProtection(() => undefined)}
           onLinkCopied={onLinkCopied}
         />
+        {anySealed && (
+          <PassOnMessage
+            session={session}
+            to={now.to}
+            locked={protection.choice?.password !== undefined}
+            link={link}
+          />
+        )}
         {protection.dialog}
       </Card>
       <Card title="Gültigkeit und Grenzen">

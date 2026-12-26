@@ -82,7 +82,10 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember"
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agArbeitstageProWoche": "3.0"
+          }
         }
       },
       "erwartet": {
@@ -389,6 +392,381 @@
       },
       "erwartet": {
         "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-12",
+      "titel": "Vorgeschriebenes Praktikum im Studium bis August, Zahlung im November",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Der Vorschlag 190 · 0000 hängt an keiner Verdienstgrenze; der Hinweis wäre falsch.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "praktikum"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle, 2.500 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agMonatsentgelt": "1000.00",
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2026-08-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "190",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["einmalzahlungAusserhalb", "einmalzahlungAusserhalbBerufsmaessig"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.4.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Der Hinweis sagt, der Vorschlag rechne die Zahlung mit; hier entscheidet aber keine Verdienstgrenze.",
+          "erwartet": {
+            "hinweise": {
+              "einmalzahlungAusserhalb": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-EZA-13",
+      "titel": "Ferienjob eines Schülers im Juli und August, Zahlung im November",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Kurzfristig ist die Aushilfe gleich mit welchem Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "2008-07-01",
+            "status": "schueler",
+            "schulart": "allgemein",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agKurzfristigBis": "2026-08-12",
+            "agKurzfristigArbeitstage": "30",
+            "agRahmenvereinbarung": false,
+            "agMonatsentgelt": "2400.00",
+            "agBefristetBis": "2026-08-12",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ],
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "0000",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["einmalzahlungAusserhalb", "einmalzahlungAusserhalbBerufsmaessig"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.4.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Der Hinweis sagt, der Vorschlag rechne die Zahlung mit; hier entscheidet aber keine Verdienstgrenze.",
+          "erwartet": {
+            "hinweise": {
+              "einmalzahlungAusserhalb": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-EZA-14",
+      "titel": "Werkstudentenjob von Juli bis September, Zahlung im November",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Höchstens drei Monate: kurzfristig gleich mit welchem Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "werkstudent",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsart": "werkstudent",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agMonatsentgelt": "1000.00",
+            "agNurSemesterferien": false,
+            "agVorlesungszeitStunden": "18.00",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "110",
+            "pruefen": false
+          }
+        },
+        "keineHinweise": ["einmalzahlungAusserhalb", "einmalzahlungAusserhalbBerufsmaessig"]
+      },
+      "frueher": [
+        {
+          "fassungen": {
+            "ab": "1.4.0",
+            "bis": "1.4.0"
+          },
+          "fehler": "Der Hinweis sagt, der Vorschlag rechne die Zahlung mit; hier entscheidet aber keine Verdienstgrenze.",
+          "erwartet": {
+            "hinweise": {
+              "einmalzahlungAusserhalb": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "PF-EZA-15",
+      "titel": "Dieselbe Aushilfe bei jemandem, der Arbeitslosengeld bekommt",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Berufsmäßig: kurzfristig nur bis zur Minijob-Grenze. Der Verdienst entscheidet, der Hinweis gehört hin.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "status": "arbeitslos",
+            "leistungArbeitslos": "arbeitslosengeld",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          },
+          "ohne": ["elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agKurzfristigBis": "2026-08-12",
+            "agKurzfristigArbeitstage": "30",
+            "agRahmenvereinbarung": false,
+            "agMonatsentgelt": "590.00",
+            "agBefristetBis": "2026-08-12",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ],
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalbBerufsmaessig": {
+            "nennt": ["Zahlung im November; Beschäftigung vom 01.07.2026 bis zum 12.08.2026"]
+          }
+        },
+        "keineHinweise": ["einmalzahlungAusserhalb"]
+      }
+    },
+    {
+      "id": "PF-EZA-16",
+      "titel": "Aushilfe über die Zeitgrenze hinaus, Zahlung im Mai",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Vier Monate und 80 Arbeitstage: nicht kurzfristig, also entscheidet der Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin, gesetzlich versichert",
+          "antworten": {
+            "geburtsdatum": "2008-07-01",
+            "status": "schueler",
+            "schulart": "allgemein",
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          },
+          "ohne": ["grundsicherung", "elternzeitAnderswo"]
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agKurzfristigBis": "2026-10-31",
+            "agKurzfristigArbeitstage": "80",
+            "agRahmenvereinbarung": false,
+            "agMonatsentgelt": "590.00",
+            "agBefristetBis": "2026-10-31",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "05",
+                "ezAnspruch": true
+              }
+            ],
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalb": {
+            "nennt": ["Zahlung im Mai"]
+          }
+        },
+        "keineHinweise": ["einmalzahlungAusserhalbBerufsmaessig"]
+      }
+    },
+    {
+      "id": "PF-EZA-17",
+      "titel": "Aushilfe nach mehr als drei Monaten anderer Beschäftigung in diesem Jahr, Zahlung im November",
+      "herkunft": {
+        "befund": "2026-12-26",
+        "grundlage": "§ 8 Abs. 1 Nr. 2 SGB IV; DEÜV Anlage 2 (110, 190)"
+      },
+      "fassungen": {
+        "ab": "1.5.0"
+      },
+      "sachverhalt": "Berufsmäßig wegen der früheren Beschäftigungen: Auch hier entscheidet der Verdienst.",
+      "antworten": {
+        "person": {
+          "wie": "Studentin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": true,
+            "vorbeschaeftigungen": [
+              {
+                "rowId": "r1",
+                "vbArbeitgeber": "Muster GmbH",
+                "vbVon": "2026-01-01",
+                "vbBis": "2026-05-31",
+                "vbArt": "mehr",
+                "vbEntgeltMonat": "2000.00"
+              }
+            ]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle bis 30.9.2026, 1.980 €, Weihnachtsgeld im Dezember",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-07-01",
+            "agKurzfristigBis": "2026-08-12",
+            "agKurzfristigArbeitstage": "30",
+            "agRahmenvereinbarung": false,
+            "agMonatsentgelt": "590.00",
+            "agBefristetBis": "2026-08-12",
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "weihnachtsgeld",
+                "ezBetrag": "300.00",
+                "ezMonat": "11",
+                "ezAnspruch": true
+              }
+            ],
+            "agArbeitszeitform": "vollzeit",
+            "agWochenstunden": "40.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "einmalzahlungAusserhalb": {
+            "nennt": ["Zahlung im November"]
+          }
+        }
       }
     }
   ]

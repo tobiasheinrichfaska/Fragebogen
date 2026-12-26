@@ -46,7 +46,9 @@ export interface WantedHandOver {
   };
   /** Values that must be written; the program's own names only in a local file. */
   schreibt?: { wert: string; maske?: string; feld?: string }[];
-  /** Words of what is left out, noted or to be checked. */
+  /** Values the file must not hold; marked as left out they may stand on the sheet. */
+  schreibtNicht?: string[];
+  /** Words of what is left out, noted, to be checked or ended by hand, and of the safety question. */
   nennt?: string[];
   nenntNicht?: string[];
 }
@@ -159,7 +161,7 @@ function origin(d: Decoder, value: unknown, path: string): Origin | undefined {
 }
 
 function handOver(d: Decoder, value: unknown, path: string, local: boolean) {
-  const o = d.object(value, path, ['angaben', 'schreibt', ...WORDS]);
+  const o = d.object(value, path, ['angaben', 'schreibt', 'schreibtNicht', ...WORDS]);
   if (!o) return;
   const keys = ['mandantennummer', 'mitarbeiternummer', 'mode', 'inputs'];
   const entries = d.object(o.angaben, `${path}.angaben`, keys);
@@ -171,6 +173,9 @@ function handOver(d: Decoder, value: unknown, path: string, local: boolean) {
   }
   if (Object.keys(o).length < 2) d.report(path, 'expects nothing');
   checkWords(d, o, path);
+  if (o.schreibtNicht !== undefined) {
+    d.array(o.schreibtNicht, `${path}.schreibtNicht`, (v, p) => d.string(v, p), 1);
+  }
   if (o.schreibt === undefined) return;
   d.array(
     o.schreibt,

@@ -1,0 +1,960 @@
+{
+  "titel": "Verdienst unter dem gesetzlichen Mindestlohn",
+  "herkunft": {
+    "befund": "2026-12-26",
+    "grundlage": "§ 1, § 22 MiLoG; § 22 Abs. 1 SGB IV"
+  },
+  "fassungen": {
+    "ab": "1.5.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "Vollzeit, 40 Stunden, ab Februar 2027": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2027-02-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2600.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "40.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-ML-01",
+      "titel": "Stundenlohn 1,39 € statt 13,90 €",
+      "sachverhalt": "Ein Tippfehler in einer gewöhnlichen Stelle; der erwartete Verdienst stimmt. Die Schlüssel bleiben.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "1.39",
+            "agErwartetMonat": "2400.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          }
+        },
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 1,39 €; gesetzlicher Mindestlohn 2027: 14,60 €."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-02",
+      "titel": "12,00 € in der Stunde ab Mai 2026",
+      "sachverhalt": "Es zählt der Mindestlohn des Jahres, in dem die Beschäftigung beginnt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "12.00",
+            "agErwartetMonat": "2088.00",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 12,00 €; gesetzlicher Mindestlohn 2026: 13,90 €."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-03",
+      "titel": "Festes Monatsentgelt von 2.100 € für 40 Stunden",
+      "sachverhalt": "Umgerechnet mit 13 : 3 Wochen im Monat.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agMonatsentgelt": "2100.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": [
+              "2.100,00 € im Monat für 40 Wochenstunden sind rund 12,12 € je Stunde",
+              "gesetzlicher Mindestlohn 2027: 14,60 €.",
+              "Zulagen",
+              "Jugendliche unter 18"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-04",
+      "titel": "Genau der Mindestlohn, ab Dezember 2026",
+      "sachverhalt": "Im Dezember 2026 gelten 13,90 €; dass der Mindestlohn im Januar steigt, ist keine Frage an diesen Fragebogen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "13.90",
+            "agErwartetMonat": "2409.33",
+            "agBeschaeftigungsbeginn": "2026-12-01"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-05",
+      "titel": "Ein Cent darunter",
+      "sachverhalt": "13,89 € sind weniger als 13,90 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "13.89",
+            "agErwartetMonat": "2407.60",
+            "agBeschaeftigungsbeginn": "2026-12-01"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 13,89 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-06",
+      "titel": "13,90 € ab dem 1. Januar 2027",
+      "sachverhalt": "Ab 2027 sind es 14,60 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "13.90",
+            "agErwartetMonat": "2409.33",
+            "agBeschaeftigungsbeginn": "2027-01-01"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 13,90 €; gesetzlicher Mindestlohn 2027: 14,60 €."]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-07",
+      "titel": "Monatsentgelt genau zum Mindestlohn, mit 13 : 3 gerechnet",
+      "sachverhalt": "40 × 13 : 3 × 13,90 € = 2.409,33 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agMonatsentgelt": "2409.33",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-08",
+      "titel": "Monatsentgelt genau zum Mindestlohn, mit 173 Stunden gerechnet",
+      "sachverhalt": "Auch wer die 173,33 Stunden im Monat rundet, zahlt den Mindestlohn: 173 × 13,90 € = 2.404,70 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agMonatsentgelt": "2404.70",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-09",
+      "titel": "Einen Cent weniger",
+      "sachverhalt": "2.404,69 € erreichen den Mindestlohn auf keinem der üblichen Rechenwege.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agMonatsentgelt": "2404.69",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["sind rund 13,87 € je Stunde"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-10",
+      "titel": "38,5 Stunden, mit 4,33 Wochen im Monat gerechnet",
+      "sachverhalt": "38,5 × 4,33 × 13,90 € = 2.317,19 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agWochenstunden": "38.50",
+            "agMonatsentgelt": "2317.19",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-11",
+      "titel": "38,5 Stunden, einen Cent weniger",
+      "sachverhalt": "Darunter reicht es nicht mehr.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agWochenstunden": "38.50",
+            "agMonatsentgelt": "2317.18",
+            "agBeschaeftigungsbeginn": "2026-05-01"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["für 38,5 Wochenstunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-12",
+      "titel": "Stunden nicht bekannt",
+      "sachverhalt": "Ohne Wochenstunden lässt sich ein Monatsentgelt nicht umrechnen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agArbeitszeitmodell": "anderes",
+            "agMonatsentgelt": "1000.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-13",
+      "titel": "Stunden nicht bekannt, aber Stundenlohn",
+      "sachverhalt": "Der Stundenlohn sagt es allein.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "12.00",
+            "agErwartetMonat": "2088.00",
+            "agArbeitszeitmodell": "anderes"
+          },
+          "ohne": ["agMonatsentgelt", "agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 12,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-14",
+      "titel": "Minijob mit 8 Stunden zu 12 €",
+      "sachverhalt": "Auch mit dem Mindestlohn bliebe es ein Minijob; darum sagt es kein anderer Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "12.00",
+            "agErwartetMonat": "416.00",
+            "agBeschaeftigungsart": "minijob",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "8.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 12,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-15",
+      "titel": "Aushilfe mit 12 € in der Stunde",
+      "sachverhalt": "Der Mindestlohn gilt auch in einer kurzfristigen Beschäftigung.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "12.00",
+            "agErwartetMonat": "2088.00",
+            "agBeschaeftigungsart": "kurzfristig",
+            "agKurzfristigBis": "2027-03-31",
+            "agKurzfristigArbeitstage": "40",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2027-03-31"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["Stundenlohn 12,00 €"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-16",
+      "titel": "Der Hinweis zum Übergangsbereich sagt es schon",
+      "sachverhalt": "10,00 € für 40 Stunden, 1.740 € erwartet: Er nennt Stunden, Mindestlohn und Anspruch; zweimal dasselbe hilft niemandem.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agEntgeltArt": "stundenlohn",
+            "agStundenlohn": "10.00",
+            "agErwartetMonat": "1740.00"
+          },
+          "ohne": ["agMonatsentgelt"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "entgeltAnspruchUeberUebergangsbereich": {
+            "nennt": ["14,60 € (gesetzlicher Mindestlohn)"]
+          }
+        },
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-17",
+      "titel": "Der Hinweis zur Minijob-Grenze sagt es schon",
+      "sachverhalt": "600 € für 15 Stunden.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "15.00",
+            "agMonatsentgelt": "600.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAnspruchUeberGrenze": true
+        },
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-18",
+      "titel": "Der Hinweis zur Arbeit auf Abruf sagt es schon",
+      "sachverhalt": "600 € für 15 Stunden auf Abruf.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agArbeitszeitform": "teilzeit",
+            "agArbeitszeitmodell": "abruf",
+            "agAbrufWochenstunden": "15.00",
+            "agMonatsentgelt": "600.00"
+          },
+          "ohne": ["agWochenstunden"]
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "minijobAbruf": true
+        },
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-19",
+      "titel": "Ausbildung mit 900 € für 40 Stunden",
+      "sachverhalt": "Für Auszubildende gilt die Mindestvergütung des Berufsbildungsgesetzes, nicht der Mindestlohn.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "ausbildung",
+            "agAusserbetrieblich": false,
+            "agMonatsentgelt": "900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-20",
+      "titel": "Duales Studium mit 900 €",
+      "sachverhalt": "Vom Mindestlohn ausgenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "dualesStudium",
+            "agMonatsentgelt": "900.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-21",
+      "titel": "Vorgeschriebenes Praktikum im Studium mit 500 €",
+      "sachverhalt": "Vom Mindestlohn ausgenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2027-07-31",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-22",
+      "titel": "Vorgeschriebenes Vorpraktikum mit 500 €",
+      "sachverhalt": "Vom Mindestlohn ausgenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtVorNach",
+            "agPraktikumBis": "2027-07-31",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-23",
+      "titel": "Orientierungspraktikum von genau drei Monaten mit 1.000 €",
+      "sachverhalt": "Bis zu drei Monate ist es vom Mindestlohn ausgenommen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "orientierung",
+            "agPraktikumBis": "2027-04-30",
+            "agMonatsentgelt": "1000.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-24",
+      "titel": "Studienbegleitendes Praktikum, einen Tag länger als drei Monate, mit 600 € für 10 Stunden",
+      "sachverhalt": "Länger als drei Monate gilt der Mindestlohn, und zwar für die ganze Zeit; 600 € für 10 Stunden sind zu wenig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "begleitend",
+            "agPraktikumBis": "2027-05-01",
+            "agMonatsentgelt": "600.00",
+            "agWochenstunden": "10.00",
+            "agArbeitszeitform": "teilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["600,00 € im Monat für 10 Wochenstunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-25",
+      "titel": "Anderes freiwilliges Praktikum von zwei Monaten mit 600 € für 10 Stunden",
+      "sachverhalt": "Weder zur Orientierung noch neben Ausbildung oder Studium: keine Ausnahme.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2027-03-31",
+            "agMonatsentgelt": "600.00",
+            "agWochenstunden": "10.00",
+            "agArbeitszeitform": "teilzeit"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["600,00 € im Monat für 10 Wochenstunden"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-26",
+      "titel": "Freiwilligendienst mit 500 € Taschengeld",
+      "sachverhalt": "Kein Arbeitsverhältnis, kein Mindestlohn.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "freiwilligendienst",
+            "agMonatsentgelt": "500.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-27",
+      "titel": "Vorruhestandsgeld",
+      "sachverhalt": "Keine Arbeit, kein Mindestlohn.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "vorruhestand",
+            "agEntgeltArt": "keines",
+            "agVorruhestandBetrag": "1500.00"
+          },
+          "ohne": [
+            "agMonatsentgelt",
+            "agWochenstunden",
+            "agArbeitszeitform",
+            "agArbeitszeitmodell",
+            "agBefristet",
+            "agBav"
+          ]
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-28",
+      "titel": "Aushilfe vom 1. bis 20. August, 800 € für 14 Wochenstunden",
+      "sachverhalt": "Angaben des Beispiels 4a der Geringfügigkeits-Richtlinien 2026: Die 800 € sind der Lohn für die ganze Zeit, nicht für einen vollen Monat. Vorher kam der Hinweis mit „rund 13,19 € je Stunde“.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-20",
+            "agKurzfristigArbeitstage": "10",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-20",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-29",
+      "titel": "Dieselbe Aushilfe mit 80 € statt 800 €",
+      "sachverhalt": "Ein Tippfehler: Auch für die zwei ganzen Wochen ist das zu wenig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-20",
+            "agKurzfristigArbeitstage": "10",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-20",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "80.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": [
+              "80,00 € für 14 Wochenstunden vom 01.08.2026 bis 20.08.2026 sind höchstens rund 2,86 € je Stunde; gesetzlicher Mindestlohn 2026: 13,90 €."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-30",
+      "titel": "Fünf Tage mit 18 Wochenstunden und 300 €",
+      "sachverhalt": "Unter einer Woche sagt das Entgelt nichts über den Stundenlohn.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-03",
+            "agKurzfristigBis": "2026-08-07",
+            "agKurzfristigArbeitstage": "5",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-07",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "18.00",
+            "agMonatsentgelt": "300.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-31",
+      "titel": "Genau ein Monat: 800 € für 14 Wochenstunden",
+      "sachverhalt": "Vom 1. bis 31. August ist es ein voller Monat, dann sind 800 € zu wenig.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-08-01",
+            "agKurzfristigBis": "2026-08-31",
+            "agKurzfristigArbeitstage": "14",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-08-31",
+            "agArbeitszeitform": "teilzeit",
+            "agWochenstunden": "14.00",
+            "agMonatsentgelt": "800.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": [
+              "800,00 € für 14 Wochenstunden vom 01.08.2026 bis 31.08.2026 sind höchstens rund 13,61 € je Stunde"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-ML-32",
+      "titel": "Genau der Februar mit 40 Wochenstunden und 2.224 €",
+      "sachverhalt": "20 Arbeitstage mit 8 Stunden zu 13,90 € sind genau der Mindestlohn. Die durchschnittlichen Monatsstunden gelten für eine Beschäftigung von genau einem Monat nicht.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-02-01",
+            "agKurzfristigBis": "2026-02-28",
+            "agKurzfristigArbeitstage": "20",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-02-28",
+            "agMonatsentgelt": "2224.00"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-33",
+      "titel": "Genau der November mit 40 Wochenstunden und 2.335,20 €",
+      "sachverhalt": "21 Arbeitstage mit 8 Stunden zu 13,90 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-11-01",
+            "agKurzfristigBis": "2026-11-30",
+            "agKurzfristigArbeitstage": "21",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-11-30",
+            "agMonatsentgelt": "2335.20"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["mindestlohnUnterschritten"]
+      }
+    },
+    {
+      "id": "PF-ML-34",
+      "titel": "Genau der Februar mit 40 Wochenstunden und 2.223 €",
+      "sachverhalt": "Einen Euro unter dem Mindestlohn der 20 Arbeitstage.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "artLautVereinbarung": "aushilfe",
+            "vorbeschJahr": false
+          }
+        },
+        "arbeitgeber": {
+          "wie": "Vollzeit, 40 Stunden, ab Februar 2027",
+          "antworten": {
+            "agBeschaeftigungsart": "kurzfristig",
+            "agBeschaeftigungsbeginn": "2026-02-01",
+            "agKurzfristigBis": "2026-02-28",
+            "agKurzfristigArbeitstage": "20",
+            "agRahmenvereinbarung": false,
+            "agBefristet": true,
+            "agBefristetBis": "2026-02-28",
+            "agMonatsentgelt": "2223.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "mindestlohnUnterschritten": {
+            "nennt": ["2.223,00 €"]
+          }
+        }
+      }
+    }
+  ]
+}

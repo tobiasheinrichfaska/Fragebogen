@@ -97,6 +97,7 @@
         "arbeitgeber": {
           "wie": "unbefristete Teilzeitstelle",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agMonatsentgelt": "400.00",
             "agBeschaeftigungsart": "freiwilligendienst",
             "agArbeitszeitform": "vollzeit"
@@ -123,6 +124,7 @@
         "arbeitgeber": {
           "wie": "unbefristete Teilzeitstelle",
           "antworten": {
+            "agWochenstunden": "38.00",
             "agMonatsentgelt": "400.00",
             "agBeschaeftigungsart": "freiwilligendienst",
             "agBefristet": true,

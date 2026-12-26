@@ -24,8 +24,8 @@ endgültige Umsetzung mit Tests folgt in Schritt 8. Hier stehen die Entscheidung
    („Fake Worker“ über `globalThis.pdfjsWorker`). Chromium verweigert dort Worker aus `blob:`-URLs:
    „Refused to cross-origin redirects of the top-level worker script“. pdf.js wartet sonst endlos.
    Derselbe Weg gilt auch für die gehostete Fassung; so gibt es nur einen Codepfad.
-3. **Schriften:** **Noto Sans** (Regular, SemiBold) und **Noto Sans Mono**, verkleinert auf etwa 23 kB
-   je Datei, siehe [`assets/fonts/README.md`](../assets/fonts/README.md). Source Sans/Code Pro sind
+3. **Schriften:** **Noto Sans** (Regular, SemiBold) und **Noto Sans Mono**, verkleinert (damals etwa
+   23 kB je Datei; heutiger Umfang und Zeichen: [`assets/fonts/README.md`](../assets/fonts/README.md)). Source Sans/Code Pro sind
    verworfen, weil sie den Reserved Font Name „Source“ tragen.
 4. **Ohne Ligaturen und Kerning** (beim Verkleinern entfernt): Jede Glyphe entspricht genau einem
    Zeichen.
@@ -74,8 +74,9 @@ Gut 70 % des komprimierten Blocks entfallen auf **Unterschriftsstriche (2,0 kB)*
 (2,0 kB)**. Zwei Maßnahmen bringen den Beispielbogen voraussichtlich auf **eine** Datenseite:
 
 - Striche delta-kodiert und kompakt speichern, statt als JSON-Zahlenarrays.
-- Feld-Hashes auf 64 Bit kürzen. Die Integrität sichert der 256-Bit-`contentHash`; die Feld-Hashes
-  dienen nur dazu, geänderte Felder zu benennen.
+- Feld-Hashes auf 64 Bit kürzen. Sie benennen geänderte Felder. (Berichtigt am 26.12.2026: Sie sind
+  auch das Einzige, was einen Wert an das Siegel bindet, also mit 64 Bit – der 256-Bit-`contentHash`
+  deckt die Feld-Hashes, nicht die Werte.)
 
 ## Offene Gegenproben – verschoben und anders abgebildet (Stand 29.10.2026)
 

@@ -43,6 +43,8 @@ test.describe('part 2 B1: a link that leaves a step keeps what was typed there',
     await employerAtFirstQuestion(app);
     await field(app).fill('Beispiel Bau GmbH');
     await app.locator('.card .nav button.primary').click();
+    await expect.poll(() => heading(app)).toBe('Haben Sie schon eine Betriebsnummer?');
+    await app.locator('.card .nav button.primary').click();
     await expect.poll(() => heading(app)).toBe(BETRIEBSNUMMER);
     await field(app).fill('123');
     await app.getByRole('button', { name: SUMMARY_LINK }).click();

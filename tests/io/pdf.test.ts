@@ -138,6 +138,23 @@ describe('questionnaire PDF', () => {
     expect(decoded.origin).toBe('published');
   }, 60_000);
 
+  // Audit 2026-12-26: two PDFs joined with an ordinary PDF program.
+  it('is refused joined with another state or questionnaire, and read joined with itself', async () => {
+    const other = await write(employerOnly());
+    const joined = async (...files: Uint8Array[]) => {
+      const doc = await PDFDocument.create();
+      for (const bytes of files) {
+        const from = await PDFDocument.load(bytes);
+        for (const page of await doc.copyPages(from, from.getPageIndices())) doc.addPage(page);
+      }
+      return decodeDataLines((await readPdfText(PDFJS, await doc.save())).lines);
+    };
+    const mixed = { ok: false, issue: 'mixed' };
+    expect(await joined(written.bytes, other.bytes)).toMatchObject(mixed);
+    expect(await joined(other.bytes, written.bytes)).toMatchObject(mixed);
+    expect(await joined(written.bytes, written.bytes)).toMatchObject({ ok: true });
+  }, 120_000);
+
   // Audit 2026-12-24: above 99 QR codes the whole PDF failed („Die PDF ließ sich nicht erstellen.“),
   // reached by a few corrected versions, each with its drawn signature.
   it('is written with more than 99 QR codes after many corrected versions', async () => {
@@ -243,7 +260,7 @@ describe('questionnaire PDF — handover', () => {
     expect(written.fileName).toBe('Sofortmeldung_3f2b8c1e_Weitergabe.pdf');
     const { text, decoded } = await readBack(written.bytes);
     expect(decoded.ok).toBe(true);
-    expect(text.lines.join('\n')).toContain('Zur Weitergabe an die nächste Station.');
+    expect(text.lines.join('\n')).toMatch(/Noch nicht vollständig\. Als Nächstes ist dran: /);
   }, 60_000);
 });
 

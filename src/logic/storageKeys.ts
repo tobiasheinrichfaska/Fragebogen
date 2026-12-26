@@ -1,7 +1,8 @@
-// Browser storage per folder of the site (found 2026-11-13): the test folder at /test/ shares its
-// origin, and so its localStorage, with the public app at /. Each folder keeps its own entries, so
-// neither app offers or deletes the other's interrupted questionnaire. At the root the keys stay as
-// they were: a questionnaire begun in the public app before keeps being found.
+// Browser storage per folder of the site (found 2026-11-13). Until the move on 2026-11-15 the test
+// folder at /test/ shared its origin, and so its localStorage, with the public app at /; the test zone
+// now has an address of its own. Each folder still keeps its own entries, so two builds served from
+// one origin never offer or delete each other's interrupted questionnaire. At the root the keys stay
+// as they were: a questionnaire begun in the public app before keeps being found.
 
 /** Everything the questionnaire app keeps in the browser, by name (the tester's run is not the app's). */
 export const APP_STORAGE = {

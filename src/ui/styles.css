@@ -206,7 +206,7 @@ button {
 /* aria-disabled: locked while its work runs, so it keeps the focus. */
 button:disabled,
 button[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
@@ -241,6 +241,7 @@ button.wide {
 
 /* A heading the interview focuses on a new step is no control: no ring (audit 2026-12-23). */
 h2[tabindex='-1']:focus,
+.master-link-form h3[tabindex='-1']:focus,
 .master-question[tabindex='-1']:focus {
   outline: none;
 }
@@ -504,16 +505,31 @@ textarea {
   gap: 0.5rem;
 }
 
-.master-link input {
-  flex: 1;
+.master-link {
+  flex-wrap: wrap;
+}
+
+.master-link input,
+.master-link textarea {
+  flex: 1 1 12rem;
   min-width: 0;
+}
+
+.paste-link {
+  margin-top: 1rem;
+}
+
+.paste-link label {
+  display: block;
+  margin: 0 0 0.4rem;
 }
 
 .master-entry {
   margin: 0 0 1.25rem;
 }
 
-.master-entry label,
+/* Only its own label: the calendar button and the boxes of a multiple choice are labels, too. */
+.master-entry > label,
 .master-question {
   display: block;
   margin: 0 0 0.4rem;
@@ -545,6 +561,67 @@ textarea {
   list-style: none;
 }
 
+/* „So läuft es ab“ and „Was jetzt zu tun ist“ (2026-12-26) */
+.guide,
+.what-now {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.guide h3,
+.what-now h3 {
+  margin: 0 0 0.5rem;
+}
+
+.what-now ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.guide p:last-child,
+.what-now p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.guide-steps li {
+  margin: 0.25rem 0;
+}
+
+.guide-steps li.guide-later {
+  color: var(--muted);
+}
+
+.guide-steps .guide-state {
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.guide-steps .guide-state::before {
+  content: '– ';
+}
+
+.pass-on-message {
+  margin: 1rem 0;
+}
+
+.pass-on-message summary {
+  cursor: pointer;
+}
+
+.pass-on-message textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
 .roles {
   display: grid;
   gap: 0.75rem;
@@ -562,6 +639,28 @@ textarea {
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
+}
+
+/* The Kanzlei's other questionnaires for a missing part: names and file names are one long word. */
+.join-offer {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.join-offer details {
+  margin-top: 0.75rem;
+}
+
+.join-offer details .roles {
+  margin-top: 0.75rem;
+}
+
+.join-offer .role > div {
+  min-width: 0;
+}
+
+.join-offer .role p {
+  margin-bottom: 0;
 }
 
 .role .state {
@@ -1047,10 +1146,6 @@ table.sheet tr.sheet-mask th {
   /* All 14 characters of a proposed password, the padding and the border; on a phone the button goes
      below it (audit 2026-12-25). */
   min-width: calc(14 * (1ch + 0.05em) + 1.5rem + 2px);
-}
-
-.password-field .master-link {
-  flex-wrap: wrap;
 }
 
 .password-option {

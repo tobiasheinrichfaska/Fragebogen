@@ -1,10 +1,10 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-25T16:36",
+  "revised": "2026-12-26T02:02",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
-  "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Die Kündigung selbst und ein Aufhebungsvertrag brauchen dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB); dafür genügt diese Unterschrift nicht.",
+  "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht.",
   "roles": [
     {
       "id": "arbeitgeber",
@@ -565,13 +565,16 @@
           "type": "choice",
           "label": "Form des Aufhebungsvertrags",
           "question": "In welcher Form wurde der Aufhebungsvertrag geschlossen?",
-          "help": "Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle.",
+          "help": "Auch ein Aufhebungsvertrag ist nur auf Papier mit den eigenhändigen Unterschriften beider Seiten wirksam (§ 623 BGB); ein gerichtlicher Vergleich genügt auch (§ 127a BGB). Ist das nicht so, sprechen Sie bitte vor der Abrechnung mit Ihrer lohnabrechnenden Stelle.",
           "required": true,
           "showIf": { "field": "agBeendigungsart", "equals": "aufhebungsvertrag" },
           "because": "Nur bei einem Aufhebungsvertrag; er bedarf der Schriftform (§ 623 BGB).",
           "purpose": "Wirksamkeit des Aufhebungsvertrags (§ 623 BGB)",
           "options": [
-            { "id": "papier", "label": "Auf Papier, von beiden Seiten eigenhändig unterschrieben" },
+            {
+              "id": "papier",
+              "label": "Auf Papier, von beiden Seiten eigenhändig unterschrieben, oder in einem gerichtlichen Vergleich"
+            },
             {
               "id": "anders",
               "label": "Anders, z. B. per E-Mail, als Scan, elektronisch signiert oder mündlich"
@@ -1508,8 +1511,8 @@
       "id": "hinweisSchriftform",
       "role": "arbeitgeber",
       "title": "Kündigung und Aufhebungsvertrag nur auf Papier",
-      "text": "Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
-      "asOf": "2026-11-03",
+      "text": "Eine Kündigung und ein Aufhebungsvertrag sind nur auf Papier mit eigenhändiger Unterschrift wirksam (§ 623 BGB); beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB). E-Mail, Fax, ein eingescanntes Schreiben, eine Nachricht im Messenger und jede elektronische Signatur genügen nicht – auch nicht, wenn die beschäftigte Person kündigt. Fehlt diese Form, besteht das Arbeitsverhältnis fort, und der Lohn ist weiter zu zahlen. Dieser Fragebogen und die Unterschrift in der App ersetzen die Kündigung nicht.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
+      "asOf": "2026-12-26",
       "acknowledgement": "read",
       "showIf": {
         "field": "agBeendigungsart",
@@ -1547,8 +1550,8 @@
       "id": "hinweisBesondererSchutz",
       "role": "arbeitgeber",
       "title": "Besonderer Kündigungsschutz",
-      "text": "Bei manchen Beschäftigten braucht eine Kündigung durch Sie vorher die Zustimmung einer Behörde, oder sie ist zeitweise verboten. Das betrifft vor allem schwerbehinderte und ihnen gleichgestellte Menschen nach sechs Monaten Beschäftigung (vorherige Zustimmung des Integrationsamts, Beteiligung der Schwerbehindertenvertretung; §§ 151, 168, 173, 178 SGB IX), die Zeit ab dem Verlangen von Elternzeit und während der Elternzeit (§ 18 BEEG), Pflegezeit (§ 5 PflegeZG), Schwangerschaft und die Zeit nach einer Entbindung (§ 17 MuSchG) sowie Mitglieder eines Betriebsrats oder Wahlvorstands (§ 15 KSchG). Dieser Fragebogen fragt nicht, ob einer dieser Fälle vorliegt. Klären Sie das bitte vor einer Kündigung.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
-      "asOf": "2026-11-03",
+      "text": "Bei manchen Beschäftigten braucht eine Kündigung durch Sie vorher die Zustimmung einer Behörde, oder sie ist zeitweise verboten. Das betrifft vor allem schwerbehinderte und ihnen gleichgestellte Menschen (§ 151 SGB IX), die Zeit ab dem Verlangen von Elternzeit und während der Elternzeit (§ 18 BEEG), Pflegezeit (§ 5 PflegeZG), Schwangerschaft und die Zeit nach einer Entbindung (§ 17 MuSchG) sowie Mitglieder eines Betriebsrats oder Wahlvorstands (§ 15 KSchG).\n\nFür schwerbehinderte und gleichgestellte Menschen gilt: Hat Ihr Betrieb eine Schwerbehindertenvertretung, ist diese vorher zu beteiligen, auch in den ersten sechs Monaten; sonst ist die Kündigung unwirksam (§ 178 Abs. 2 SGB IX). Nach sechs Monaten Beschäftigung braucht die Kündigung außerdem vorher die Zustimmung des Integrationsamts (§§ 168, 173 SGB IX).\n\nDieser Fragebogen fragt nicht, ob einer dieser Fälle vorliegt. Klären Sie das bitte vor einer Kündigung.\n\nDas ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.",
+      "asOf": "2026-12-26",
       "acknowledgement": "read",
       "showIf": { "field": "agBeendigungsart", "equals": "kuendigungArbeitgeber" },
       "because": "Der besondere Kündigungsschutz betrifft nur eine Kündigung durch den Arbeitgeber."
@@ -1597,7 +1600,7 @@
   "consistencyRules": [],
   "matchKeys": [],
   "legalNotes": [
-    "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB).",
+    "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB), beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB).",
     "Der Fragebogen ersetzt keine Rechtsberatung und prüft nicht, ob eine Kündigung, eine Befristung oder ein Aufhebungsvertrag wirksam ist.",
     "Die Angaben dienen der Abmeldung zur Sozialversicherung (§ 28a SGB IV), der Mitteilung des Endes an das Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG), der Arbeitsbescheinigung (§§ 312, 313a SGB III), der Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG) und der letzten Abrechnung. Die beschäftigte Person erhält von der Agentur für Arbeit einen Nachweis über die bescheinigten Angaben (§ 313a Abs. 1 SGB III).",
     "Fehlzeiten, Entgelte und Sozialversicherungsdaten der letzten Jahre nimmt die lohnabrechnende Stelle aus der Lohnabrechnung. Der Fragebogen fragt weder nach Gesundheit oder Schwangerschaft noch nach einer Schwerbehinderung oder den Gründen eines besonderen Kündigungsschutzes.",
@@ -1613,8 +1616,8 @@
     {
       "id": "aufhebungNichtSchriftlich",
       "when": { "field": "agAufhebungsvertragForm", "equals": "anders" },
-      "message": "Der Aufhebungsvertrag wurde nicht auf Papier mit den eigenhändigen Unterschriften beider Seiten geschlossen. Ohne Schriftform ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.",
-      "source": "§ 623 BGB"
+      "message": "Der Aufhebungsvertrag wurde weder auf Papier mit den eigenhändigen Unterschriften beider Seiten noch in einem gerichtlichen Vergleich geschlossen. Ohne diese Form ist er unwirksam, und das Arbeitsverhältnis besteht fort. Vor der Abmeldung mit dem Arbeitgeber klären.",
+      "source": "§ 623, § 126 Abs. 5, § 127a BGB"
     },
     {
       "id": "befristungNichtSchriftlich",

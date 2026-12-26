@@ -70,7 +70,7 @@
         "agBav": "keine"
       }
     },
-    "Aushilfe, zwei Monate, 62 Arbeitstage": {
+    "Aushilfe, zwei Monate, 42 Arbeitstage": {
       "rolle": "arbeitgeber",
       "antworten": {
         "agAnlass": "neueinstellung",
@@ -85,7 +85,7 @@
         "agWochenstunden": "18.00",
         "agBav": "keine",
         "agKurzfristigBis": "2026-04-30",
-        "agKurzfristigArbeitstage": "62",
+        "agKurzfristigArbeitstage": "42",
         "agRahmenvereinbarung": false,
         "agBefristetBis": "2026-04-30"
       }
@@ -176,7 +176,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "pauschal2"
           }
@@ -233,7 +233,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "pauschal20"
           }
@@ -283,14 +283,14 @@
     },
     {
       "id": "PF-PSL-04",
-      "titel": "Aushilfe mit 25 % und 62 Arbeitstagen",
+      "titel": "Aushilfe mit 25 % und 42 Arbeitstagen",
       "sachverhalt": "Die 25 % gelten nur bis 18 zusammenhängende Arbeitstage.",
       "antworten": {
         "person": {
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "pauschal25"
           }
@@ -347,7 +347,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agKurzfristigArbeitstage": "19",
             "agBesteuerung": "pauschal25"
@@ -408,7 +408,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agKurzfristigArbeitstage": "18",
             "agBesteuerung": "pauschal25"
@@ -440,7 +440,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agEntgeltArt": "stundenlohn",
             "agKurzfristigArbeitstage": "18",
@@ -504,7 +504,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agEntgeltArt": "stundenlohn",
             "agKurzfristigArbeitstage": "18",
@@ -539,7 +539,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "pauschal5",
             "agLandwirtschaft": false
@@ -600,7 +600,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "pauschal5",
             "agLandwirtschaft": true
@@ -659,7 +659,7 @@
     },
     {
       "id": "PF-PSL-12",
-      "titel": "Aushilfe nach Lohnsteuermerkmalen, 62 Arbeitstage",
+      "titel": "Aushilfe nach Lohnsteuermerkmalen, 42 Arbeitstage",
       "sachverhalt": "Ohne Pauschalsteuer gibt es nichts zu prüfen.",
       "fassungen": {
         "ab": "1.3.0"
@@ -669,7 +669,7 @@
           "wie": "Arbeitnehmerin, gesetzlich versichert"
         },
         "arbeitgeber": {
-          "wie": "Aushilfe, zwei Monate, 62 Arbeitstage",
+          "wie": "Aushilfe, zwei Monate, 42 Arbeitstage",
           "antworten": {
             "agBesteuerung": "elstam"
           }

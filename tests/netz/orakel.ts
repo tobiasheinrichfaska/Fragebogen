@@ -350,6 +350,24 @@ export function linkKey(
   return field.masterDataCases?.find((c) => holds(c.when, read));
 }
 
+const holdsKey = (field: FieldDefinition) =>
+  field.masterData !== undefined || field.masterDataCases !== undefined;
+
+/**
+ * The key under which a link for this form preselects any other single answer (Tobias 2026-12-26): of a
+ * station that prepares the questionnaire, nothing that comes from another station.
+ */
+export function singleKey(definition: FormDefinition, field: FieldDefinition): string | undefined {
+  if (holdsKey(field) || field.fromRole || field.computed) return undefined;
+  if (['repeatGroup', 'calendar', 'file'].includes(field.type)) return undefined;
+  const role = definition.roles.find((r) => r.id === field.role);
+  const prepares =
+    definition.roles.length === 1 ||
+    role?.prefills === true ||
+    fieldsOf(definition, field.role).some(holdsKey);
+  return prepares ? `feld.${field.id}` : undefined;
+}
+
 /** The link's value as the field would hold it; undefined where the form cannot take it. */
 export function linkAnswer(
   field: FieldDefinition,
@@ -386,16 +404,21 @@ export function otherFirm(q: Questionnaire, definition: FormDefinition, record: 
   });
 }
 
-/** „Fortsetzen“ with a link of this visit: its data beside the kept ones, nothing if they differ. */
+/**
+ * „Fortsetzen“ with a link of this visit: its data beside the kept ones, nothing if they differ. A
+ * single answer that differs says nothing about the firm: the link opened now holds.
+ */
 export function joined(
   q: Questionnaire,
   definition: FormDefinition,
   kept: LinkData,
   visit: LinkData,
 ): Record<string, FieldValue> | undefined {
-  const added = Object.entries(visit).filter(([key]) => !Object.hasOwn(kept, key));
+  const news = ([key]: [string, FieldValue]) =>
+    key.startsWith('feld.') || !Object.hasOwn(kept, key);
+  const added = Object.entries(visit).filter(news);
   const differs = Object.entries(visit).some(
-    ([key, value]) => Object.hasOwn(kept, key) && !same(kept[key], value),
+    ([key, value]) => !news([key, value]) && !same(kept[key], value),
   );
   return differs || otherFirm(q, definition, Object.fromEntries(added))
     ? undefined
