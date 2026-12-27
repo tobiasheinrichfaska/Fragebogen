@@ -19,7 +19,7 @@ import type {
 import { MAX_ROWS } from './model';
 import { listOptionFor, optionsOf, REFERENCE_LISTS, suggestionsOf } from './options';
 import { normalizePayroll, type PayrollResult } from './payrollInput';
-import { readPayroll } from './payrollTable';
+import { readPayroll, type CellField } from './payrollTable';
 import {
   checkBetriebsnummer,
   checkGlaeubigerId,
@@ -532,10 +532,16 @@ export function normalizeRows(field: FieldDefinition, raw: unknown): RowsResult 
 export function normalizePayrollTable(field: FieldDefinition, raw: unknown): PayrollResult {
   return normalizePayroll(raw, maxRowsOf(field), {
     text: normalizeText,
-    cell: (typed, cell) =>
-      cell.type === 'money' ? normalizeMoney(typed) : normalizeNumber(typed, cell),
+    cell: normalizeTyped,
     rowId: ROW_ID,
   });
+}
+
+/** A typed or pasted number or amount: like in every other field, its invisible characters go first. */
+export function normalizeTyped(typed: string, field: CellField): Checked<string> {
+  const text = normalizeText(typed);
+  if (!text.ok) return text;
+  return field.type === 'money' ? normalizeMoney(text.value) : normalizeNumber(text.value, field);
 }
 
 /** Whether a column is asked in this row: its row condition (earlier cells) holds, if it has one. */

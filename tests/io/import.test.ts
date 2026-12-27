@@ -281,12 +281,16 @@ describe('a PDF with more pages than are read', () => {
     ['QR codes of two questionnaires', 'error', [], [...codes, ...others]],
     ['nothing of this app', 'error', [], []],
   ])('says so with %s', async (_, kind, lines, payloads) => {
-    Object.assign(pdf, { lines, codes: payloads, pages: 81 });
+    // The text of many more pages is read than are drawn for the codes (audit 2026-12-27).
+    const drawn = payloads.length > 0 || lines.length === 0 || kind === 'error';
+    Object.assign(pdf, { lines, codes: payloads, pages: 301 });
     const bytes = new Uint8Array(1);
     const file = new File([bytes], 'scan.pdf', { type: 'application/pdf' });
     const result = await openPdfOrImage(file, bytes, published, ARRIVAL, []);
     expect(result.kind).toBe(kind);
-    expect(result.message.detail).toContain('Gelesen wurden nur die ersten 80 von 81 Seiten.');
+    expect(result.message.detail).toContain(
+      `Gelesen wurden nur die ersten ${drawn ? 80 : 300} von 301 Seiten.`,
+    );
   });
 });
 
@@ -352,7 +356,7 @@ it('refuses a PDF with the data pages of two questionnaires, whatever its QR cod
   const own = encodeDataLines(text(), id);
   const other = encodeDataLines(text().replaceAll('Beispiel', 'Muster'), id.replace('3f', '4f'));
   const lines = [own, other].flatMap((block) => [...block.header, ...block.lines]);
-  Object.assign(pdf, { lines, codes: qrPayloads(own.compressed, id, own.sha256), pages: 81 });
+  Object.assign(pdf, { lines, codes: qrPayloads(own.compressed, id, own.sha256), pages: 301 });
   const bytes = new Uint8Array(1);
   const file = new File([bytes], 'beide.pdf', { type: 'application/pdf' });
   expect(await openPdfOrImage(file, bytes, published, ARRIVAL, [])).toEqual({
@@ -360,7 +364,7 @@ it('refuses a PDF with the data pages of two questionnaires, whatever its QR cod
     message: {
       tone: 'error',
       text: DATA_LINES_MESSAGES.mixed,
-      detail: ['Gelesen wurden nur die ersten 80 von 81 Seiten.'],
+      detail: ['Gelesen wurden nur die ersten 300 von 301 Seiten.'],
     },
   });
 });

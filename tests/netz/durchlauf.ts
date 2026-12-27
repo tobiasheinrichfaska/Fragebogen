@@ -798,7 +798,7 @@ function payrollWork(watch: Watch, field: FieldDefinition, value: FieldValue): v
     wider.rows.forEach((row) => payroll.hasTypedValue(row));
     payroll.columnInUse(wider, id);
     payroll.holdsLastMonth(wider, id);
-    payroll.rawOf(payroll.lateValuesOnly(payroll.removeColumn(wider, id), table));
+    payroll.rawOf(payroll.lateValuesOnly(payroll.removeColumn(wider, id), own.rows));
     payroll.draftCells(columns).forEach(({ target }) => cellField(target));
     supplementOf(table, readPayroll(null));
     return wider;

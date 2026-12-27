@@ -27,6 +27,14 @@ describe('stamping the revision of a draft', () => {
     expect(needsStamp(committed.replace('Beispiel"\n', 'Neu"\n'), committed)).toBe(true);
   });
 
+  // 2026-12-27: the Monatsmeldung 1.1.0 kept the stamp of 1.0.0, from which it had been copied.
+  it('stamps a new draft that still carries the stamp of a published version', () => {
+    const published = stamped(DRAFT, '2026-11-01T08:00');
+    const copy = published.replace('0.1.0', '0.2.0');
+    expect(needsStamp(copy, undefined, [published])).toBe(true);
+    expect(needsStamp(stamped(copy, '2026-11-04T17:20'), undefined, [published])).toBe(false);
+  });
+
   it('ignores a change of the stamp alone and of the key order', () => {
     const committed = stamped(DRAFT, '2026-11-01T08:00');
     expect(needsStamp(stamped(DRAFT, '2026-11-04T17:20'), committed)).toBe(false);

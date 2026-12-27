@@ -58,7 +58,11 @@ interface Props {
   /** The form that link opens. */
   initialForm?: string;
   /** „Vorlage erstellen“: the entries come from a questionnaire; what of it stays out, by label. */
-  template?: { personal: readonly string[]; tables: readonly string[] };
+  template?: {
+    personal: readonly string[];
+    tables: readonly string[];
+    otherCase: readonly string[];
+  };
   /** Whether it holds entries that are in no copied link yet (stable: a state setter). */
   onTyped: (typed: boolean) => void;
 }
@@ -308,6 +312,12 @@ export function MasterDataLinkForm({ registry, initial, initialForm, template, o
             <p className="muted">
               Nicht übernommen, weil ein Link keine Tabellen aufnehmen kann:{' '}
               {template.tables.join(', ')}.
+            </p>
+          )}
+          {template.otherCase.length > 0 && (
+            <p className="muted">
+              Nicht übernommen, weil ein Link diese Antwort bei der gewählten Art der Beschäftigung
+              nicht aufnehmen kann; danach wird jedes Mal gefragt: {template.otherCase.join(', ')}.
             </p>
           )}
         </>

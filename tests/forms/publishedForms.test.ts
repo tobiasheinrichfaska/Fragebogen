@@ -2,7 +2,7 @@
 // filed under forms/<id>/<version>.json, and no field id changes meaning between versions.
 import { join } from 'node:path';
 import { FORM_ID, SEMVER } from '../../src/logic/formDefinition';
-import { buildFormRegistry, type FormSource } from '../../src/logic/formRegistry';
+import { buildFormRegistry, compareVersions, type FormSource } from '../../src/logic/formRegistry';
 import { FORMS_DIR, definitionFiles, looseFiles, readJson } from '../support/formFiles';
 
 describe('forms/', () => {
@@ -27,5 +27,22 @@ describe('forms/', () => {
 
   it('contains nothing but definition folders, published.json and README.md', () => {
     expect(looseFiles(FORMS_DIR)).toEqual(['README.md', 'published.json']);
+  });
+
+  // Audit 2026-12-27: a version made by hand kept „zuletzt überarbeitet am …“ of the one before.
+  it('says of every version when it was revised, not when the one before was', () => {
+    const COPIED = ['dienstwagen 1.1.0', 'personalfragebogen 1.6.0'];
+    const copied: string[] = [];
+    const last = new Map<string, string>();
+    const versions = definitionFiles(FORMS_DIR)
+      .map(({ path }) => readJson(path) as { id: string; version: string; revised?: string })
+      .sort((a, b) => compareVersions(a.version, b.version));
+    for (const { id, version, revised } of versions) {
+      if (revised === undefined) continue;
+      if (revised <= (last.get(id) ?? '')) copied.push(`${id} ${version}`);
+      last.set(id, revised);
+    }
+    // Frozen as they are.
+    expect(copied.sort()).toEqual([...COPIED, 'sofortmeldung 1.4.0', 'sofortmeldung 1.5.0']);
   });
 });

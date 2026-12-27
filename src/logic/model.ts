@@ -9,6 +9,8 @@ export type IsoDate = string;
  * a new, partly prefilled questionnaire); reserved, never a master-data key.
  */
 export const MASTER_DATA_FORM_KEY = 'formular';
+/** The last key of a link that preselects single questions: how many values it holds. Reserved, too. */
+export const MASTER_DATA_END_KEY = 'ende';
 /** A fixed day or `today`: the device's calendar day when a value is entered or sealed. */
 export type DateBound = IsoDate | 'today';
 /** Lower-case hex SHA-256 digest. */

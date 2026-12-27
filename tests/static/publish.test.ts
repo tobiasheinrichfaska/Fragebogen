@@ -1,6 +1,6 @@
 // Guards the publishing: what may go online, the upload itself (offline, fake storage) and the
 // separation of secrets in the workflow.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   buildProblems,
@@ -361,6 +361,18 @@ describe('workflow', () => {
     expect(job('checks')).toContain('name: Typen, Lint, Format, Unit-Tests\n');
     expect(job('e2e')).toContain('name: E2E in Chromium, Firefox und WebKit\n');
     expect(job('pdfa')).toContain('name: PDF/A-2u mit veraPDF\n');
+  });
+
+  // Audit 2026-12-27: the PDF of the monthly report was kept by its test, but never validated.
+  it('validates every PDF a test keeps for it', () => {
+    const files = ['io', 'forms'].flatMap((folder) =>
+      readdirSync(`tests/${folder}`)
+        .filter((name) => name.endsWith('.test.ts'))
+        .map((name) => `tests/${folder}/${name}`),
+    );
+    const keeping = files.filter((file) => read(file).includes('keepForPdfa('));
+    expect(keeping.length).toBeGreaterThan(5);
+    for (const file of keeping) expect(job('pdfa'), file).toContain(file);
   });
 
   it('leaves no test out, neither tested nor measured', () => {

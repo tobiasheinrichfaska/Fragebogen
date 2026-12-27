@@ -48,7 +48,7 @@ import {
   type SessionResult,
 } from '../logic/session';
 import { outsideValidityAdviceFor } from '../logic/validity';
-import { Banner, Card, Explainer, NoticeText, type BannerMessage } from './common';
+import { Banner, Card, Explainer, NoticeText, PassedOver, type BannerMessage } from './common';
 import { JointStep } from './JointStep';
 import { MasterDataLink } from './MasterDataLink';
 import { Nav } from './Nav';
@@ -333,7 +333,8 @@ function QuestionStep({
   const locked = step.required && empty && step.state !== 'deferred';
   // Every question can be put back, one with a preselected answer too, which then goes
   // (Tobias 2026-12-26); an answer somebody gave is taken out first.
-  const untouched = presetOf(part, field.id) !== undefined && !typedSince(first.text, text);
+  const untouched =
+    (presetOf(part, field.id) !== undefined || first.suggested) && !typedSince(first.text, text);
   const canPutBack = (empty || untouched) && step.state !== 'deferred';
 
   const commit = (raw: unknown): Session | undefined => take(answer(session, field.id, raw));
@@ -432,6 +433,7 @@ function QuestionStep({
           {said(field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
+        <PassedOver session={session} step={step} />
         {field.help !== undefined && <p className="help">{said(field.help)}</p>}
         {filledFromLink(session, field.id) && (
           <p className="link-note">Vorbelegt aus Ihrem Stammdaten-Link – bitte prüfen.</p>
@@ -569,8 +571,15 @@ function SummaryStep({
       : undefined;
   const ownLabels = fieldsOfRole(definition, role).flatMap((field) => {
     const key = masterDataKeyFor(field, (id) => part.data[id] ?? null);
-    return key !== undefined && Object.hasOwn(own, key.key) ? [key.label] : [];
+    return key !== undefined && Object.hasOwn(own, key.key) && field.type !== 'payrollTable'
+      ? [key.label]
+      : [];
   });
+  // Of a payroll table the link holds the wage types only.
+  const linksColumns = fieldsOfRole(definition, role).some(
+    ({ type, masterData: key }) =>
+      type === 'payrollTable' && key !== undefined && Object.hasOwn(own, key),
+  );
   const fromOthers = Object.keys(masterData).filter((key) => !Object.hasOwn(own, key)).length;
   const partLabel = roleLabel(definition, role);
   // Missing required answers stand at the top with their link; "Übersprungen" keeps the rest.
@@ -788,6 +797,8 @@ function SummaryStep({
                 neuen Fragebogen „{definition.title}“.
                 {ownLabels.length > 0 &&
                   ` Diese Angaben sind dann schon eingetragen und werden nicht mehr gefragt: ${ownLabels.join(', ')}.`}
+                {linksColumns &&
+                  ' Die Lohnarten der Lohntabelle stehen auch schon da; nach den Personen und Werten wird gefragt.'}
                 {fromOthers === 1
                   ? ' Eine weitere Angabe aus Ihrem bisherigen Link bleibt erhalten.'
                   : fromOthers > 0

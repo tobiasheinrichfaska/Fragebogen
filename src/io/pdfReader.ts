@@ -5,13 +5,14 @@
 import { MAX_IMAGE_PIXELS } from '../logic/imageSize';
 import type { RgbaImage } from './qr';
 
-export const MAX_PDF_PAGES = 80;
+/** Pages whose text is read: the data pages come last, and a monthly report of 100 people has over 100. */
+export const MAX_PDF_PAGES = 300;
+/** Pages drawn to look for QR codes: each takes a second or so. */
+export const MAX_SCAN_PAGES = 80;
 
 /** What the import says when a PDF has more pages than are read; undefined when all were read. */
-export function pageLimitNote(pages: number): string | undefined {
-  return pages > MAX_PDF_PAGES
-    ? `Gelesen wurden nur die ersten ${MAX_PDF_PAGES} von ${pages} Seiten.`
-    : undefined;
+export function pageLimitNote(pages: number, limit = MAX_PDF_PAGES): string | undefined {
+  return pages > limit ? `Gelesen wurden nur die ersten ${limit} von ${pages} Seiten.` : undefined;
 }
 const APP_PRODUCER = /^Fragebogen \d+\.\d+\.\d+/;
 
@@ -203,7 +204,7 @@ export async function renderPdfPages<T>(
   try {
     const pdf = await task.promise;
     const results: T[] = [];
-    for (let n = 1; n <= Math.min(pdf.numPages, MAX_PDF_PAGES); n++) {
+    for (let n = 1; n <= Math.min(pdf.numPages, MAX_SCAN_PAGES); n++) {
       drawn = n;
       const page = await pdf.getPage(n);
       const base = page.getViewport({ scale: 1 });
