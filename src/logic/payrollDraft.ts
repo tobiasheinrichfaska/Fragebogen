@@ -29,6 +29,7 @@ import {
   unitOf,
   usualRate,
   withoutCalendar,
+  withUnit,
   type AbsenceId,
   type PayrollColumn,
   type PayrollKind,
@@ -391,11 +392,23 @@ export function usualRateOf(
   return usualRate(columns.map(columnOf), readable(row));
 }
 
-/** A tap on a day: Urlaub → halber Urlaubstag → krank → empty. */
-export function tapDay(row: DraftRow, date: IsoDate): DraftRow {
+/** What a tap on a day enters: always the same mark, or one after the other. */
+export const TAP_CHOICES = [...DAY_MARKS, 'reihum'] as const;
+export type TapChoice = (typeof TAP_CHOICES)[number];
+
+/**
+ * A tap on a day gives it the chosen mark, and the same mark again empties it; `reihum` goes on with each
+ * tap: Urlaub → halber Urlaubstag → krank → empty.
+ */
+export function tapDay(row: DraftRow, date: IsoDate, choice: TapChoice): DraftRow {
   const current = row.days.find((entry) => entry.date === date)?.what;
-  const next = DAY_MARKS[current === undefined ? 0 : DAY_MARKS.findIndex((m) => m === current) + 1];
   const others = row.days.filter((entry) => entry.date !== date);
+  const next =
+    choice === 'reihum'
+      ? DAY_MARKS[DAY_MARKS.findIndex((mark) => mark === current) + 1]
+      : current === choice
+        ? undefined
+        : choice;
   return {
     ...row,
     days: next === undefined ? others : [...others, { date, what: next, hours: '' }],
@@ -446,7 +459,7 @@ export function calendarTotals(columns: readonly DraftColumn[], row: DraftRow): 
   return draftCells(columns).flatMap(({ kind, target, label }) => {
     if (kind === 'rate') return [];
     const text = linkedText(read, target);
-    return text === undefined ? [] : [`${label} ${text} ${unitOf(target)}`];
+    return text === undefined ? [] : [`${label} ${withUnit(text, unitOf(target))}`];
   });
 }
 

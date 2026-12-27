@@ -807,6 +807,33 @@ textarea {
   font-weight: 700;
 }
 
+/* What a tap on a day enters: beside each other where there is room. */
+.payroll-marks {
+  grid-template-columns: repeat(4, minmax(0, auto));
+  margin-bottom: 0.75rem;
+}
+
+.payroll-marks .day-mark {
+  flex: none;
+  min-width: 1.75rem;
+  padding: 0.15rem 0;
+  border: 1px solid;
+  border-radius: 0.35rem;
+  text-align: center;
+}
+
+/* On a phone the choice and the month are in sight together. */
+@media (max-width: 600px) {
+  .payroll-marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .payroll-marks .choice {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
 .calendar .mark-0 {
   border-color: var(--success-border);
   background: var(--success-bg);

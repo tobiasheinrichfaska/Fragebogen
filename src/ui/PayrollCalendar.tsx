@@ -1,7 +1,8 @@
 // The calendar of one person in the monthly report (Tobias 2026-12-26): hours per day, several entries
-// a day, Enter goes on to the next one; with a salary a tap on the day is enough. What it holds are the
+// a day, Enter goes on to the next one; with a salary a tap on the day is enough: it enters what is
+// chosen above the month, holidays, half a day of them or sickness (Tobias 2026-12-27). What it holds are the
 // sums of the table, computed by the logic layer.
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { monthWeeks } from '../logic/calendar';
 import { formatGermanDate } from '../logic/dates';
 import { issueMessage } from '../logic/issues';
@@ -19,6 +20,7 @@ import {
   firstHours,
   monthTitle,
   readable,
+  TAP_CHOICES,
   tapDay,
   tapsOnly,
   typedBesideCalendar,
@@ -28,6 +30,7 @@ import {
   type DraftColumn,
   type DraftEntry,
   type DraftRow,
+  type TapChoice,
 } from '../logic/payrollDraft';
 import { absenceWithoutHours } from '../logic/payrollHints';
 import {
@@ -37,6 +40,7 @@ import {
   isLostKind,
   personName,
 } from '../logic/payrollTable';
+import { RadioButtons } from './RadioButtons';
 import { contentMoved } from './strayClicks';
 
 interface Props {
@@ -45,6 +49,8 @@ interface Props {
   row: DraftRow;
   index: number;
   month: string;
+  /** What a tap on a day enters at first. */
+  firstTap: TapChoice;
   onChange: (row: DraftRow) => void;
   onDone: () => void;
   /** Shows a refusal at the box of an entry. */
@@ -72,8 +78,8 @@ export function PayrollCalendar(props: Props) {
         </h2>
         <p className="help">
           {!taps
-            ? 'Tragen Sie je Tag die Stunden ein; die Eingabetaste springt zum nächsten Tag. „Weiterer Eintrag“ trennt zum Beispiel halb gearbeitet und halb krank. Bei Urlaub und Krankheit gehören die ausgefallenen Stunden dazu, wenn nach Stunden bezahlt wird.'
-            : 'Tippen Sie auf einen Tag: U Urlaub → H halber Urlaubstag → K krank → leer.'}
+            ? 'Tragen Sie je Tag die Stunden ein; die Eingabetaste springt zum nächsten Tag. „Weiterer Eintrag“ trennt zum Beispiel halb gearbeitet und halb krank. Für einen halben Tag Urlaub wählen Sie „halber Urlaubstag“. Bei Urlaub und Krankheit gehören die ausgefallenen Stunden dazu, wenn nach Stunden bezahlt wird.'
+            : 'Wählen Sie, was ein Tipp auf einen Tag einträgt; ein zweiter Tipp leert den Tag wieder. „Der Reihe nach“ wechselt mit jedem Tipp: Urlaub, halber Urlaubstag, krank, leer.'}
         </p>
         {beside.length > 0 && (
           <p className="link-note">
@@ -178,10 +184,30 @@ function LostRates({ id, columns, row, onChange }: Props) {
   );
 }
 
-function TapGrid({ row, month, onChange }: Props) {
+function TapGrid({ row, month, firstTap, onChange }: Props) {
+  const [chosen, setChosen] = useState<TapChoice>(firstTap);
   const marks = new Map(row.days.map(({ date, what }) => [date, what]));
   return (
     <div className="calendar">
+      <RadioButtons
+        className="choices payroll-marks"
+        aria-label="Was tragen Sie ein?"
+        options={TAP_CHOICES.map((choice, i) => ({
+          key: choice,
+          label:
+            choice === 'reihum' ? (
+              'der Reihe nach'
+            ) : (
+              <>
+                <span className={`day-mark mark-${i}`}>{LETTERS[choice]}</span>{' '}
+                {DAY_MARK_LABELS[choice]}
+              </>
+            ),
+        }))}
+        chosen={chosen}
+        onChoose={(key) => setChosen(TAP_CHOICES.find((choice) => choice === key) ?? chosen)}
+        selectOnArrow
+      />
       <table>
         <caption>{monthTitle(month)}</caption>
         <thead>
@@ -207,7 +233,7 @@ function TapGrid({ row, month, onChange }: Props) {
                       className={mark ? `day mark-${DAY_MARKS.indexOf(mark)}` : 'day'}
                       aria-label={`${formatGermanDate(day)}: ${mark ? DAY_MARK_LABELS[mark] : 'leer'}`}
                       aria-pressed={mark !== undefined}
-                      onClick={() => onChange(tapDay(row, day))}
+                      onClick={() => onChange(tapDay(row, day, chosen))}
                     >
                       <span className="day-number">{Number(day.slice(8))}</span>
                       <span className="day-mark">{mark ? LETTERS[mark] : ''}</span>
@@ -350,7 +376,7 @@ function DayList({ id, columns, row, month, onChange, error }: Props) {
                     onChange(
                       withDay(columns, row, day, [
                         ...entries,
-                        { date: day, what: usual ?? 'urlaub', hours: '' },
+                        { date: day, what: usual ?? '', hours: '' },
                       ]),
                     );
                   }}

@@ -815,7 +815,7 @@ function payrollWork(watch: Watch, field: FieldDefinition, value: FieldValue): v
       payroll.typedBesideCalendar(columns, row);
       payroll.unreadableEntry(columns, row);
       payroll.entriesOutsideMonth(row, '2026-11');
-      payroll.calendarToTable(columns, payroll.tapDay(row, '2026-11-30'));
+      payroll.calendarToTable(columns, payroll.tapDay(row, '2026-11-30', 'krank'));
       payroll.firstHours(columns);
       // The page shows every day of the month.
       for (let day = 1; day <= 30; day++) {
