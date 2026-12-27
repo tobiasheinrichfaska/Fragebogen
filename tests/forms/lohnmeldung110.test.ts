@@ -9,8 +9,10 @@ const notice = (definition: typeof now, id: string) =>
   definition.infoBlocks.find((block) => block.id === id)?.text ?? '';
 
 it('changes three texts and nothing else', () => {
-  expect(now.sections).toEqual(old.sections);
-  expect(now.roles).toEqual(old.roles);
+  const TEXTS = ['version', 'revised', 'infoBlocks', 'limits', 'legalNotes'];
+  const rest = (definition: typeof now) =>
+    Object.entries(definition).filter(([key]) => !TEXTS.includes(key));
+  expect(rest(now)).toEqual(rest(old));
   for (const id of ['abgabe', 'arbeitszeit']) expect(notice(now, id)).toBe(notice(old, id));
   expect(now.limits?.filter((limit) => !old.limits?.includes(limit))).toHaveLength(1);
   expect(now.legalNotes.filter((text) => !old.legalNotes.includes(text))).toHaveLength(1);

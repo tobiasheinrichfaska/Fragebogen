@@ -40,6 +40,11 @@
     "definitionHash": "4f1b1d727c56d518c7b5c49e1e5d4e9d0afd1e6eed3b77072e3440bf63e0614d"
   },
   {
+    "id": "lohnmeldung",
+    "version": "1.1.0",
+    "definitionHash": "1c066509775245b8c26346aa46eef964b09331d742fe47954c925cbda9d30443"
+  },
+  {
     "id": "personalfragebogen",
     "version": "1.0.0",
     "definitionHash": "456b4da4c22f7b88307e683c84ade032b50ea07fecbaa7d448dbb61836f7864a"
