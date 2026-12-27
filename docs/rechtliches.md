@@ -154,7 +154,8 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
 - **Nachweisgesetz:** Seit 2025 ist Textform möglich, außer in den Branchen nach § 2a SchwarzArbG
   (§ 2 Abs. 1 S. 2 NachwG). Der Fragebogen ist nicht der Nachweis.
   - Geprüft am 27.12.2026 an der Fassung von lxgesetze.de (letzte dort genannte Änderung: 23.10.2024);
-    die amtliche Seite war nicht erreichbar. Ob 2026 etwas geändert wurde, ist offen.
+    die amtliche Seite war nicht erreichbar. §§ 2 und 3 am selben Tag mit dejure.org verglichen: gleiche
+    Fristen, gleiche letzte Änderung. Ob 2026 etwas geändert wurde, ist offen.
   - **Form:** Den Nachweis gibt der Arbeitgeber der Person, der Fragebogen geht an die Lohnabrechnung.
     Textform genügt nur mit der Aufforderung zu einem Empfangsnachweis.
   - **Inhalt:** Im Personalfragebogen fehlen Anschrift des Arbeitgebers, genauer Arbeitsort, Fälligkeit
@@ -164,7 +165,7 @@ BVV). Ab 01.01.2027 sind die Unterlagen ausnahmslos elektronisch zu führen.
     und 10 bis zum siebten Kalendertag nach dem vereinbarten Beginn; das Übrige binnen eines Monats.
     Praktikum: vor dem Beginn (Abs. 1a). Änderung: spätestens am Tag, ab dem sie gilt (§ 3).
     Ausbildung: vor dem Beginn, in Textform (§ 11 BBiG). Bußgeld bis 2.000 € (§ 4).
-  - Der Entwurf 1.7.0 weist darauf hin, wenn bei den Arbeitspapieren kein Vertrag angekreuzt ist.
+  - Die Fassung 1.7.0 weist darauf hin, wenn bei den Arbeitspapieren kein Vertrag angekreuzt ist.
 - **Befristung:** Sie bedarf der Schriftform (§ 14 Abs. 4 TzBfG). Das Feld „befristet bis“ im
   Fragebogen ist **nicht** die Befristungsabrede.
 - **Aufbewahrung:**
