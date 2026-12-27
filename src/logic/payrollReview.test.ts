@@ -11,6 +11,8 @@ import {
   draftOf,
   holdsLastMonth,
   lateValuesOnly,
+  calendarTotals,
+  tapDay,
   tapsOnly,
   unreadableEntry,
   usualRateOf,
@@ -175,6 +177,24 @@ describe('the calendar', () => {
     expect(tapsOnly(columns, { ...tobias, days: one })).toBe(true);
     const two = [...one, entry('2026-11-02', 'krank', '')];
     expect(tapsOnly(columns, { ...tobias, days: two })).toBe(false);
+  });
+
+  // Tobias 2026-12-27: „kennzeichnet Krankheit im Kalender als Urlaub“.
+  it('enters with a tap what was chosen, and the same tap empties the day', () => {
+    const [tobias] = draftOf(readPayroll(stored([TOBIAS]))).rows as [DraftRow];
+    const sick = tapDay(tobias, '2026-11-02', 'krank');
+    expect(sick.days).toEqual([entry('2026-11-02', 'krank', '')]);
+    expect(tapDay(sick, '2026-11-02', 'krank').days).toEqual([]);
+    const half = tapDay(sick, '2026-11-02', 'halberUrlaub');
+    expect(half.days).toEqual([entry('2026-11-02', 'halberUrlaub', '')]);
+    let day = tobias;
+    const seen = Array.from({ length: 4 }, () => {
+      day = tapDay(day, '2026-11-02', 'reihum');
+      return day.days[0]?.what;
+    });
+    expect(seen).toEqual(['urlaub', 'halberUrlaub', 'krank', undefined]);
+    expect(calendarTotals(columns, half)).toEqual(['Urlaub 0,5 Tage']);
+    expect(calendarTotals(columns, sick)).toEqual(['Krank 1 Tag']);
   });
 
   it('counts for the question before a column of absence goes', () => {

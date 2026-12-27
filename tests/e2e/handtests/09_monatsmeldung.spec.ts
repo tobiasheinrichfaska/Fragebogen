@@ -299,11 +299,37 @@ test('with a salary only days count, tapped in the calendar', async ({ page }) =
   await app.locator('button[data-column="amount-krank"]').click();
   await expect.poll(() => heading(app)).toBe('Kalender: Tobias, November 2026');
   await expect(app.locator('.payroll-calendar input')).toHaveCount(0);
-  const day = app.getByRole('button', { name: /^05\.11\.2026: / });
-  for (let i = 0; i < 3; i++) await day.click();
-  await expect(day).toHaveAccessibleName('05.11.2026: krank');
+  const day = (date: string) =>
+    app.getByRole('button', { name: new RegExp(`^${date}\\.11\\.2026: `) });
+  const kind = (name: string) => app.getByRole('radio', { name, exact: true });
+  // Opened at "Krank" a tap is a day of sickness, never one of holidays (Tobias 2026-12-27).
+  await expect(kind('K krank')).toHaveAttribute('aria-checked', 'true');
+  await day('05').click();
+  await expect(day('05')).toHaveAccessibleName('05.11.2026: krank');
+  await day('06').click();
+  // The same tap again empties the day.
+  await day('06').click();
+  await expect(day('06')).toHaveAccessibleName('06.11.2026: leer');
+  await kind('H halber Urlaubstag').click();
+  await day('09').click();
+  await expect(day('09')).toHaveAccessibleName('09.11.2026: halber Urlaubstag');
+  await kind('U Urlaub').click();
+  await day('10').click();
+  await expect(app.locator('.calendar-summary')).toHaveText('Summe: Urlaub 1,5 Tage, Krank 1 Tag');
   await press(app, 'Fertig');
   await expect(app.locator('button[data-column="amount-krank"]')).toContainText('1');
+  await expect(app.locator('button[data-column="amount-urlaub"]')).toContainText('1,5');
+  await app.locator('button[data-column="amount-urlaub"]').click();
+  await expect(kind('U Urlaub')).toHaveAttribute('aria-checked', 'true');
+  await press(app, 'Fertig');
+  // Opened for no column a tap goes through everything a day can hold.
+  await at(app, 1, 'kalender').click();
+  await expect(kind('der Reihe nach')).toHaveAttribute('aria-checked', 'true');
+  for (const what of ['Urlaub', 'halber Urlaubstag', 'krank', 'leer']) {
+    await day('12').click();
+    await expect(day('12')).toHaveAccessibleName(`12.11.2026: ${what}`);
+  }
+  await press(app, 'Fertig');
   await expectQuiet(page, found);
 });
 
