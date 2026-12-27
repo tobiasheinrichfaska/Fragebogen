@@ -1,0 +1,313 @@
+{
+  "titel": "Arbeitsvertrag oder Nachweis der Vertragsbedingungen nicht angekreuzt",
+  "herkunft": {
+    "befund": "2026-12-27",
+    "grundlage": "§ 2 Abs. 1 NachwG"
+  },
+  "fassungen": {
+    "ab": "1.7.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-NW-01",
+      "titel": "Feste Stelle, kein Papier angekreuzt",
+      "sachverhalt": "Der Arbeitgeber muss die wesentlichen Bedingungen nachweisen, die ersten am ersten Arbeitstag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitsvertragFehlt": {
+            "nennt": ["am ersten Arbeitstag"]
+          }
+        },
+        "keineHinweise": [
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-02",
+      "titel": "Feste Stelle, nur ein anderes Papier angekreuzt",
+      "sachverhalt": "Ein anderes Papier ist kein Vertrag.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agUnterlagen": ["steuerId"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitsvertragFehlt": {
+            "nennt": ["ersetzt ihn nicht"]
+          }
+        },
+        "keineHinweise": [
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-03",
+      "titel": "Feste Stelle, Vertrag angekreuzt",
+      "sachverhalt": "Der Vertrag liegt vor: nichts zu sagen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agUnterlagen": ["arbeitsvertrag"]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-04",
+      "titel": "Minijob ohne Vertrag",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 1, § 2 Abs. 1 NachwG"
+      },
+      "sachverhalt": "Das Nachweisgesetz gilt auch im Minijob.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agBeschaeftigungsart": "minijob",
+            "agMonatsentgelt": "400.00",
+            "agWochenstunden": "6.00"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitsvertragFehlt": true
+        },
+        "keineHinweise": [
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-05",
+      "titel": "Änderung ohne neues Papier",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 3 NachwG"
+      },
+      "sachverhalt": "Eine Änderung ist spätestens an dem Tag mitzuteilen, ab dem sie gilt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2020-01-01",
+            "agAenderungWas": "Arbeitszeit"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "aenderungNichtNachgewiesen": {
+            "nennt": ["spätestens an dem Tag"]
+          }
+        },
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-06",
+      "titel": "Freiwilliges Praktikum ohne Vertrag",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 2 Abs. 1a NachwG"
+      },
+      "sachverhalt": "Für Praktika gilt eine eigene, frühere Frist.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "freiwillig",
+            "agPraktikumBis": "2026-06-30"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "praktikumsvertragFehlt": {
+            "nennt": ["vor dem ersten Tag des Praktikums"]
+          }
+        },
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-07",
+      "titel": "Pflichtpraktikum während des Studiums",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 1 NachwG; § 22 Abs. 1 MiLoG"
+      },
+      "sachverhalt": "Es ist kein Arbeitsverhältnis nach dem Mindestlohngesetz; das Nachweisgesetz verweist darauf.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agBeschaeftigungsart": "praktikum",
+            "agPraktikumArt": "pflichtStudium",
+            "agPraktikumBis": "2026-06-30"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-08",
+      "titel": "Ausbildung ohne Vertrag",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 11 BBiG"
+      },
+      "sachverhalt": "Der Ausbildungsvertrag hat eine eigene Vorschrift.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agBeschaeftigungsart": "ausbildung",
+            "agMonatsentgelt": "1000.00",
+            "agAusbildungEnde": "2029-02-28"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "ausbildungsvertragFehlt": {
+            "nennt": ["vor dem ersten Tag der Ausbildung"]
+          }
+        },
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "praktikumsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    },
+    {
+      "id": "PF-NW-09",
+      "titel": "Geschäftsführende Gesellschafterin einer GmbH",
+      "herkunft": {
+        "befund": "2026-12-27",
+        "grundlage": "§ 1 NachwG"
+      },
+      "sachverhalt": "In der Regel keine Arbeitnehmerin: kein Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agBeziehung": "ggf"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": [
+          "arbeitsvertragFehlt",
+          "praktikumsvertragFehlt",
+          "ausbildungsvertragFehlt",
+          "aenderungNichtNachgewiesen"
+        ]
+      }
+    }
+  ]
+}

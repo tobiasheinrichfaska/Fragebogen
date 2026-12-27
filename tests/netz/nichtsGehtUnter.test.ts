@@ -388,6 +388,17 @@ const gridCases = (form: RegisteredForm, kinds: readonly CaseName[]): GridCase[]
         name: `${versionName(form)} ${kind}`,
         cast: CASES[kind](),
       }));
+/** The last version that asked a payroll field neither of the two newest asks: still in circulation. */
+const lastAsking = (id: string): RegisteredForm[] => {
+  const asked = (form: RegisteredForm) =>
+    new Set(form.definition.sections.flatMap((section) => section.fields).map((f) => f.id));
+  const now = [newest(id), previous(id) ?? newest(id)].map(asked);
+  const gone = Object.keys(PAYROLL_NEEDS).filter((field) => !now.some((ids) => ids.has(field)));
+  const last = allForms
+    .filter((form) => form.definition.id === id && gone.some((field) => asked(form).has(field)))
+    .sort((a, b) => compareVersions(b.definition.version, a.definition.version))[0];
+  return last === undefined ? [] : [last];
+};
 const GRID: GridCase[] = MAPPED.flatMap((id) => {
   if (WIDE) {
     return allForms
@@ -398,6 +409,7 @@ const GRID: GridCase[] = MAPPED.flatMap((id) => {
   return [
     ...gridCases(newest(id), COMMON),
     ...(frozen !== undefined && frozen !== newest(id) ? gridCases(frozen, COMMON_PREVIOUS) : []),
+    ...lastAsking(id).flatMap((form) => gridCases(form, COMMON_PREVIOUS)),
   ];
 }).filter((_, i) => i % parts === part - 1);
 
