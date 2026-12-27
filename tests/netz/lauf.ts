@@ -1162,7 +1162,8 @@ export class Walk {
     const { role } = this;
     const from = this.session.stepKey;
     const steps = device.stepsFor(this.session);
-    const seen = new Set(Walk.of(this.left, role));
+    // With the page at hand: a joint page shows all its questions, not only the one it is named after.
+    const seen = new Set([...Walk.of(this.left, role), ...this.onScreen(from)]);
     const fromSummary = this.session.editing !== undefined;
     this.jumped.add(role);
     this.shown = undefined;

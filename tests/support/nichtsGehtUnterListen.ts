@@ -61,7 +61,7 @@ const PERSONALFRAGEBOGEN: ReadByPeople = {
 };
 
 const UNTERLAGEN =
-  'agUnterlagen[arbeitsvertrag,lstbVorarbeitgeber,steuerId,svAusweis,kvNachweis,pkvBescheinigung,schulbescheinigung,immatrikulation,rentenbescheid,pensionsbescheid,schwerbehindertenausweis,kinderNachweise,a1,aufenthaltstitel,jarbschg,vwlVertrag,bav,elternzeitZustimmung,kirchensteuer,versorgungswerkBefreiung,sozialkasse]';
+  'agUnterlagen[lstbVorarbeitgeber,steuerId,svAusweis,kvNachweis,pkvBescheinigung,schulbescheinigung,immatrikulation,rentenbescheid,pensionsbescheid,schwerbehindertenausweis,kinderNachweise,a1,aufenthaltstitel,jarbschg,vwlVertrag,bav,elternzeitZustimmung,kirchensteuer,versorgungswerkBefreiung,sozialkasse]';
 
 /** Per form; the newest version, a draft included, must agree with it exactly. */
 export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
@@ -595,6 +595,8 @@ export const PREVIOUS_UNREAD: Readonly<Record<string, readonly string[]>> = {
   'dienstwagen 1.2.0': ['agPauschal15'],
   // Firm data the Kanzlei has; the next version does not ask for them any more.
   'personalfragebogen 1.5.0': ['agBetriebsnummer', 'agSteuernummer', 'agTarif'],
+  // The same list with the contract, about which 1.7.0 has hints.
+  'personalfragebogen 1.6.0': [UNTERLAGEN.replace('[', '[arbeitsvertrag,')],
 };
 
 /** Contradictions the version before does not name; the newest does. Keyed like above. */
@@ -609,6 +611,7 @@ export const PREVIOUS_SILENT: Readonly<Record<string, readonly string[]>> = {
     "employer's share of the VL above the whole savings rate",
     '40 hours a week on one day',
   ],
+  'personalfragebogen 1.6.0': ['no contract, nor a proof of its terms'],
   'sepa-mandat 1.3.0': ['direct debit from an account outside SEPA'],
 };
 
@@ -618,7 +621,7 @@ const OPEN = 'not ticked it counts as open, as the question tells the employer; 
  * Either a pair of part (c) shows that the app asks for it, or the reason why its lack is enough.
  */
 export const MISSING_PAPER: Readonly<Record<string, string | { pair: string }>> = {
-  arbeitsvertrag: OPEN + 'no answer depends on it',
+  arbeitsvertrag: { pair: 'no contract, nor a proof of its terms' },
   lstbVorarbeitgeber: OPEN + 'only the yearly tax of the payroll needs it',
   steuerId: OPEN + 'the number itself is asked, and a hint names it when it is missing',
   svAusweis: OPEN + 'the number itself is asked, with a hint when it does not fit the person',
