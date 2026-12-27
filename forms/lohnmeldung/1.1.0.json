@@ -1,7 +1,7 @@
 {
   "id": "lohnmeldung",
   "version": "1.1.0",
-  "revised": "2026-12-26T19:16",
+  "revised": "2026-12-27T09:19",
   "title": "Monatsmeldung: Lohn- und Gehaltsdaten",
   "signaturePolicy": "electronic",
   "roles": [

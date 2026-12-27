@@ -6,10 +6,10 @@
 | Angabe | Wert |
 | --- | --- |
 | Formular | lohnmeldung, Version 1.1.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Abrechnungsmonat“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 26.12.2026 um 19:16 |
-| Definition (SHA-256) | e28278d3b715832b4ddc058163cd2c8faf9400167ac30897bedc4dc690cf2a42 |
+| Stand | zuletzt überarbeitet am 27.12.2026 um 09:19 |
+| Definition (SHA-256) | 1c066509775245b8c26346aa46eef964b09331d742fe47954c925cbda9d30443 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für die Monatsmeldung schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name mit dem Namen der meldenden Person (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Daten gemeldet hat. |
 | Empfänger | Lohnabrechnende Stelle |

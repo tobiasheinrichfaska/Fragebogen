@@ -4,7 +4,7 @@
 // forms/ are frozen and never touched.
 //   node deploy/stampRevised.ts
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,12 +37,20 @@ const REVISED_LINE = /^ {2}"revised": "[^"]*"/m;
 const VERSION_LINE = /^( {2}"version": "[^"]*",)$/m;
 
 /**
- * Whether a draft needs a new stamp: it has none, or its content differs from the committed file
- * (`committed` undefined: not committed yet — then only a missing stamp counts).
+ * Whether a draft needs a new stamp: it has none, or its content differs from the committed file.
+ * Not committed yet (`committed` undefined), its stamp must be its own: a draft begun as a copy of a
+ * published version still carries the one of that version (2026-12-27, four versions went out so).
  */
-export function needsStamp(text: string, committed: string | undefined): boolean {
-  if (!REVISED_LINE.test(text)) return true;
-  return committed !== undefined && content(committed) !== content(text);
+export function needsStamp(
+  text: string,
+  committed: string | undefined,
+  published: readonly string[] = [],
+): boolean {
+  const own = REVISED_LINE.exec(text)?.[0];
+  if (own === undefined) return true;
+  if (committed === undefined)
+    return published.some((version) => REVISED_LINE.exec(version)?.[0] === own);
+  return content(committed) !== content(text);
 }
 
 /** The draft text with `revised` set to the stamp: the line replaced, or added after "version". */
@@ -66,6 +74,15 @@ function committedText(root: string, path: string): string | undefined {
   }
 }
 
+/** The published versions of a form, as text. */
+function publishedTexts(root: string, id: string): string[] {
+  const folder = join(root, 'forms', id);
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => readFileSync(join(folder, file), 'utf8'));
+}
+
 function run(root: string, now: Date): string[] {
   const drafts = join(root, 'form-drafts');
   const changed: string[] = [];
@@ -75,7 +92,7 @@ function run(root: string, now: Date): string[] {
       if (!file.endsWith('.json')) continue;
       const path = join(drafts, id.name, file);
       const text = readFileSync(path, 'utf8');
-      if (!needsStamp(text, committedText(root, path))) continue;
+      if (!needsStamp(text, committedText(root, path), publishedTexts(root, id.name))) continue;
       writeFileSync(path, stamped(text, localStamp(now)));
       changed.push(`${id.name}/${file}`);
     }
