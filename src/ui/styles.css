@@ -1591,8 +1591,10 @@ table.sheet tr.sheet-mask th {
 .payroll-view .payroll-scroll tbody th {
   position: sticky;
   left: 0;
+  min-width: 5.5rem;
   max-width: 14rem;
-  overflow-wrap: anywhere;
+  /* Between words; only a word longer than the column is broken. */
+  overflow-wrap: break-word;
   background: var(--surface);
 }
 
