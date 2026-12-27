@@ -227,12 +227,17 @@ export function PayrollStep({
   };
   const first = steps[0]?.key === session.stepKey;
   const refusedColumn = error?.at?.startsWith('spalte/') === true;
-  /** Whether a cell of the table is a box to type in, not a sum of the calendar or left empty. */
-  const isBox = (row: DraftRow, head: (typeof heads)[number]) => {
-    if (head.kind === 'amount' && linkedText(readable(row), head.target) !== undefined)
-      return false;
-    const way = cellWay(columns, row, head);
-    return way !== 'none' && (way !== 'calendar' || month === undefined);
+  const typedByHand = (way: ReturnType<typeof cellWay>) =>
+    way !== 'none' && (way !== 'calendar' || month === undefined);
+  /** The cells of a row that are boxes to type in, not a sum of the calendar or left empty. */
+  const boxesOf = (row: DraftRow) => {
+    // Read once per row: a full calendar takes its time.
+    const read = readable(row);
+    return heads.filter(
+      (head) =>
+        !(head.kind === 'amount' && linkedText(read, head.target) !== undefined) &&
+        typedByHand(cellWay(columns, row, head)),
+    );
   };
   const keyOf = (row: DraftRow, head: (typeof heads)[number]) =>
     PAYROLL_KEYS[head.kind === 'rate' ? 'rate' : 'cell'](row.rowId, head.id);
@@ -243,7 +248,7 @@ export function PayrollStep({
       [
         PAYROLL_KEYS.person(row.rowId, 'number'),
         PAYROLL_KEYS.person(row.rowId, 'name'),
-        ...heads.filter((head) => isBox(row, head)).map((head) => keyOf(row, head)),
+        ...boxesOf(row).map((head) => keyOf(row, head)),
       ].includes(error.at ?? ''),
     );
   const message = (key?: string) =>
@@ -380,10 +385,11 @@ export function PayrollStep({
                             </td>
                           );
                         }
-                        if (cellWay(columns, row, head) === 'none') {
+                        const way = cellWay(columns, row, head);
+                        if (way === 'none') {
                           return <td key={column} className="payroll-none" />;
                         }
-                        if (!isBox(row, head)) {
+                        if (!typedByHand(way)) {
                           return (
                             <td key={column}>
                               {label}
