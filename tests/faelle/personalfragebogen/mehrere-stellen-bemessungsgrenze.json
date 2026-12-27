@@ -159,7 +159,7 @@
         "agArbeitszeitmodell": "wechselnd",
         "agWochenstunden": "18.00",
         "agBav": "keine",
-        "agUnterlagen": ["rvBefreiung"],
+        "agUnterlagen": ["arbeitsvertrag", "rvBefreiung"],
         "agRvBefreiungEingang": "2026-03-01"
       }
     }

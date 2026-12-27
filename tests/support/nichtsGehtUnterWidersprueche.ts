@@ -222,6 +222,13 @@ export const PERSONALFRAGEBOGEN: Contradiction[] = [
   ]),
   // The other way round: an answer that calls for a paper nobody has (MISSING_PAPER)
   pf(
+    'no contract, nor a proof of its terms',
+    'feste',
+    /Kein Arbeitsvertrag oder Nachweis der Vertragsbedingungen angekreuzt/,
+    [{}, {}],
+    [{}, { agUnterlagen: ['arbeitsvertrag'] }],
+  ),
+  pf(
     'private insurance, its certificate still to come',
     'ueberJaegPrivat',
     /Die Bescheinigung der privaten Krankenversicherung folgt/,

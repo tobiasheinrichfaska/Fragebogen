@@ -55,7 +55,8 @@
         "agArbeitszeitform": "teilzeit",
         "agArbeitszeitmodell": "wechselnd",
         "agWochenstunden": "18.00",
-        "agBav": "keine"
+        "agBav": "keine",
+        "agUnterlagen": ["arbeitsvertrag"]
       }
     },
     "Aushilfe, fünf Monate, 90 Arbeitstage, 1.200 €": {
@@ -75,7 +76,8 @@
         "agKurzfristigBis": "2026-07-31",
         "agKurzfristigArbeitstage": "90",
         "agRahmenvereinbarung": false,
-        "agBefristetBis": "2026-07-31"
+        "agBefristetBis": "2026-07-31",
+        "agUnterlagen": ["arbeitsvertrag"]
       }
     }
   },

@@ -29,6 +29,7 @@ import {
   usualRateOf,
   type DraftRow,
   type PayrollDraft,
+  type TapChoice,
 } from '../logic/payrollDraft';
 import { isCompared } from '../logic/payrollGrid';
 import { PAYROLL_KEYS } from '../logic/payrollInput';
@@ -97,6 +98,8 @@ export function PayrollStep({
   const [proposed] = useState(() => draft.rows.slice(readPayroll(data[field.id]).rows.length));
   const [error, setError] = useState<{ at?: string; text: string } | undefined>();
   const [calendarOf, setCalendarOf] = useState<string | undefined>();
+  // What a tap on a day enters at first: that of the column the calendar was opened from, else one after the other.
+  const [firstTap, setFirstTap] = useState<TapChoice>('reihum');
   const [columnsOpen, setColumnsOpen] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const focusAfterChange = useRef<string | undefined>(undefined);
@@ -206,6 +209,7 @@ export function PayrollStep({
           row={shown}
           index={person}
           month={month}
+          firstTap={firstTap}
           error={error?.at === undefined ? undefined : { at: error.at, text: error.text }}
           onChange={(row) => change(changeRow(draft, shown.rowId, () => row))}
           onRefuse={refuse}
@@ -219,7 +223,8 @@ export function PayrollStep({
     );
   }
 
-  const openCalendar = (rowId: string) => {
+  const openCalendar = (rowId: string, from?: string) => {
+    setFirstTap(from === 'krank' || from === 'urlaub' ? from : 'reihum');
     contentMoved();
     focusAfterChange.current = 'kalender';
     setError(undefined);
@@ -378,7 +383,7 @@ export function PayrollStep({
                                 className="payroll-linked"
                                 data-column={column}
                                 aria-label={`${head.name}, ${name}: ${linked} bearbeiten, aus dem Kalender`}
-                                onClick={() => openCalendar(row.rowId)}
+                                onClick={() => openCalendar(row.rowId, head.id)}
                               >
                                 {linked} <span>bearbeiten</span>
                               </button>
@@ -398,7 +403,7 @@ export function PayrollStep({
                                 className="payroll-linked"
                                 data-column={column}
                                 aria-label={`${head.name}, ${name}: im Kalender eintragen`}
-                                onClick={() => openCalendar(row.rowId)}
+                                onClick={() => openCalendar(row.rowId, head.id)}
                               >
                                 <span>Kalender</span>
                               </button>

@@ -17,7 +17,10 @@ Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Impo
 - **Satz bei Urlaub und Krankheit** (Tobias, 26.12.2026): der Stundenlohn der Lohnart 1000 (gibt es die Nummer
   nicht, der ersten Stundenspalte) oder ein eigener Satz, einzutragen in der Tabelle oder im Kalender. Er bleibt
   für den nächsten Monat stehen und sagt dann „unverändert“ oder „geändert, bisher …“.
-- **Gehalt:** Urlaub und Krankheit nur als Tage im Kalender, ohne Lohnart, Stunden und Satz.
+- **Gehalt:** Urlaub und Krankheit nur als Tage im Kalender, ohne Lohnart, Stunden und Satz. Oben wählt man
+  „Urlaub“, „halber Urlaubstag“ oder „krank“, ein Tipp trägt es ein, derselbe Tipp noch einmal leert den Tag;
+  aus den Spalten „Urlaub“ und „Krank“ geöffnet, ist das schon gewählt. Über „Kalender“ in der Zeile gilt „der
+  Reihe nach“: jeder Tipp wechselt, Urlaub, halber Urlaubstag, krank, leer (27.12.2026).
 - **Lohnarten:** Die Kanzlei gibt sie je Mandant im Stammdaten-Link vor; der Arbeitgeber kann
   Spalten ergänzen, auch ohne Nummer.
 - **Vergleich mit dem Vormonat:** Bei Gehalt und Stundensatz, die im Lohnprogramm hinterlegt sind, steht
