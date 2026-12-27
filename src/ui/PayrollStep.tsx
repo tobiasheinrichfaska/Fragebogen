@@ -93,6 +93,8 @@ export function PayrollStep({
   });
   // What the step began with: every change makes a new draft.
   const [untouched] = useState(draft);
+  // Of the late values the rows behind the stored ones are proposals of the report.
+  const [proposed] = useState(() => draft.rows.slice(readPayroll(data[field.id]).rows.length));
   const [error, setError] = useState<{ at?: string; text: string } | undefined>();
   const [calendarOf, setCalendarOf] = useState<string | undefined>();
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -111,9 +113,14 @@ export function PayrollStep({
     focusAfterChange.current = undefined;
     const element = document.getElementById(boxId(target));
     if (element) element.focus();
-    else card.current?.closest('.card')?.querySelector('h2')?.focus({ preventScroll: true });
+    else {
+      const heading = card.current?.closest('.card')?.querySelector('h2');
+      // A calendar opened from a row further down begins at its heading: whose it is, and how.
+      if (target === 'kalender') heading?.scrollIntoView({ block: 'start' });
+      heading?.focus({ preventScroll: true });
+    }
   }, [draft, calendarOf]);
-  // A refused box is brought into sight and takes the focus; its message stands above the table.
+  // A refused box is brought into sight and takes the focus; its message stands in its cell.
   useEffect(() => {
     if (error === undefined) return;
     contentMoved();
@@ -139,10 +146,7 @@ export function PayrollStep({
 
   const mustAnswer = step.required && step.state !== 'deferred';
   // Of the late values whoever stands there as proposed is left out: nobody has said anything yet.
-  const kept =
-    field.supplements === undefined
-      ? draft
-      : lateValuesOnly(draft, readPayroll(data[field.supplements]));
+  const kept = field.supplements === undefined ? draft : lateValuesOnly(draft, proposed);
   const nobody = !hasPeople(kept);
 
   /** The table checked and answered; undefined when refused (the table shows where). */
@@ -223,6 +227,32 @@ export function PayrollStep({
   };
   const first = steps[0]?.key === session.stepKey;
   const refusedColumn = error?.at?.startsWith('spalte/') === true;
+  /** Whether a cell of the table is a box to type in, not a sum of the calendar or left empty. */
+  const isBox = (row: DraftRow, head: (typeof heads)[number]) => {
+    if (head.kind === 'amount' && linkedText(readable(row), head.target) !== undefined)
+      return false;
+    const way = cellWay(columns, row, head);
+    return way !== 'none' && (way !== 'calendar' || month === undefined);
+  };
+  const keyOf = (row: DraftRow, head: (typeof heads)[number]) =>
+    PAYROLL_KEYS[head.kind === 'rate' ? 'rate' : 'cell'](row.rowId, head.id);
+  // The message stands at its box; what belongs to none stands above the table.
+  const inTable =
+    error?.at !== undefined &&
+    rows.some((row) =>
+      [
+        PAYROLL_KEYS.person(row.rowId, 'number'),
+        PAYROLL_KEYS.person(row.rowId, 'name'),
+        ...heads.filter((head) => isBox(row, head)).map((head) => keyOf(row, head)),
+      ].includes(error.at ?? ''),
+    );
+  const message = (key?: string) =>
+    error !== undefined &&
+    error.at === (key ?? error.at) && (
+      <p className="field-error" role="alert" id={`${ID}-error`}>
+        {error.text}
+      </p>
+    );
   return (
     <Card>
       <div className="question payroll" ref={card}>
@@ -269,11 +299,7 @@ export function PayrollStep({
             }}
           />
         </details>
-        {error && !refusedColumn && (
-          <p className="field-error" role="alert" id={`${ID}-error`}>
-            {error.text}
-          </p>
-        )}
+        {!refusedColumn && !inTable && message()}
         {rows.length === 0 && <p className="muted">Noch niemand eingetragen.</p>}
         {rows.length > 0 && (
           <div className="payroll-scroll">
@@ -309,6 +335,7 @@ export function PayrollStep({
                         <span className="payroll-label" aria-hidden="true">
                           {label}
                         </span>
+                        {message(key)}
                         <input
                           id={boxId(key)}
                           data-column={part}
@@ -353,9 +380,10 @@ export function PayrollStep({
                             </td>
                           );
                         }
-                        const way = cellWay(columns, row, head);
-                        if (way === 'none') return <td key={column} className="payroll-none" />;
-                        if (way === 'calendar' && month !== undefined) {
+                        if (cellWay(columns, row, head) === 'none') {
+                          return <td key={column} className="payroll-none" />;
+                        }
+                        if (!isBox(row, head)) {
                           return (
                             <td key={column}>
                               {label}
@@ -373,10 +401,7 @@ export function PayrollStep({
                         }
                         const usual = usualRateOf(columns, row, head);
                         const texts = head.kind === 'rate' ? row.rates : row.cells;
-                        const key = PAYROLL_KEYS[head.kind === 'rate' ? 'rate' : 'cell'](
-                          row.rowId,
-                          head.id,
-                        );
+                        const key = keyOf(row, head);
                         const text = texts[head.id] ?? '';
                         const stays =
                           head.kind === 'rate' ||
@@ -390,6 +415,7 @@ export function PayrollStep({
                         return (
                           <td key={column}>
                             {label}
+                            {message(key)}
                             <input
                               id={boxId(key)}
                               data-column={column}

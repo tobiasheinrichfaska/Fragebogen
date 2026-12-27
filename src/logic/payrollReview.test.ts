@@ -73,7 +73,7 @@ describe('last month’s amounts', () => {
     // Without a report of last month nothing is known to be new; a late amount is no new salary.
     expect(payrollText(stored([TOBIAS]))).not.toContain('neu');
     expect(payrollText(added, true)).not.toContain('neu');
-    const value = stored([{ ...tobias, cells: { krank: '2' } }]);
+    const value = stored([{ ...tobias, cells: { urlaub: '2' } }]);
     expect(payrollText(value)).toContain('– (entfallen, bisher 1.500,00 €)');
     const hints = payrollHints(field, value, '2026-12');
     expect(hints.map(({ id }) => id)).toEqual(['payrollSalary:lohntabelle']);
@@ -95,7 +95,7 @@ describe('late values', () => {
   const report = readPayroll(stored([MAX, { rowId: 'r2', name: 'Erika', rates: { c2: '20' } }]));
   const late = draftOf(supplementOf(report, { columns: [], rows: [] }));
   const names = (rows: readonly DraftRow[]) =>
-    lateValuesOnly({ ...late, rows }, report).rows.map(({ name }) => name);
+    lateValuesOnly({ ...late, rows }, late.rows).rows.map(({ name }) => name);
 
   it('keep a corrected rate and an added person, and nobody untouched', () => {
     const [max, erika] = late.rows as [DraftRow, DraftRow];
@@ -112,7 +112,7 @@ describe('late values', () => {
     const { columns, rows } = draftOf(supplementOf(second, { columns: [], rows: [] }));
     const kept = lateValuesOnly(
       { columns, rows: rows.map((row) => ({ ...row, rates: { c2: '16' } })) },
-      second,
+      rows,
     );
     expect(kept.rows[0]?.before).toEqual({ c2: '15.00' });
   });
@@ -149,7 +149,9 @@ describe('wage types of the same name', () => {
       { ...SALARY, id: 'c1', number: null, label: 'Zulage' },
       { ...SALARY, id: 'c2', number: '5', label: 'Zulage' },
     ];
-    const joined = joinColumns(own, [{ ...SALARY, id: 'c1', number: '5', label: 'Zulage' }]);
+    const { columns: joined } = joinColumns(own, [
+      { ...SALARY, id: 'c1', number: '5', label: 'Zulage' },
+    ]);
     expect(joined.map(({ number }) => number)).toEqual([null, '5']);
   });
 });
@@ -331,8 +333,9 @@ describe('before going live', () => {
     for (const report of [readPayroll(stored([both])), nextMonth([both])]) {
       const [late] = supplementOf(report, { columns: [], rows: [] }).rows;
       expect(late?.rates).toEqual({});
-      const sick = stored([{ ...late, cells: { krank: '2' } }]);
-      expect(payrollHints(field, sick, '2026-11')).toEqual([]);
+      const sick = stored([{ ...late, days: ['2026-11-03:krank', '2026-11-04:krank'] }]);
+      const supplement = { ...field, supplements: 'lohntabelle' };
+      expect(payrollHints(supplement, sick, '2026-11')).toEqual([]);
     }
     // The salary is new this month: last month hours were paid.
     const [max] = nextMonth([MAX]).rows;

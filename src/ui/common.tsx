@@ -3,7 +3,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { APP_CONFIG } from '../config';
 import { downloadFile, shareFile, type OutFile } from '../io/files';
 import { explainerUrl } from '../logic/appConfig';
+import type { InterviewStep } from '../logic/interview';
 import type { FormDefinition, Questionnaire } from '../logic/model';
+import { passedOverBefore, type Session } from '../logic/session';
 import { describeValidity } from '../logic/validity';
 import { keyedLines } from './fieldKinds';
 import { focusHeading } from './focus';
@@ -117,6 +119,12 @@ export function Explainer({ path }: { path: string | undefined }) {
       <span className="muted">(Hilfe, öffnet eine neue Seite)</span>
     </p>
   );
+}
+
+/** The answer of the link right before this question, which nobody was asked for. */
+export function PassedOver({ session, step }: { session: Session; step: InterviewStep }) {
+  const text = passedOverBefore(session, step);
+  return text === undefined ? null : <p className="link-note">Aus Ihrem Link – {text}</p>;
 }
 
 /** Notice text: blank lines separate paragraphs, lines starting with "- " form a list. */

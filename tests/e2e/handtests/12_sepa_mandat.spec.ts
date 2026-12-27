@@ -941,6 +941,10 @@ test('a proposal nobody touched is not answered by leaving the step', async ({ p
   await at(app, date);
   await expect(input(app)).toHaveValue('07.11.2026');
   await expect(note(app)).toHaveText(proposed);
+  // A proposal is no answer: the question can wait like every other (audit 2026-12-27).
+  await expect(
+    app.locator('.nav button:not(.slot)', { hasText: 'Vorerst überspringen' }),
+  ).toBeEnabled();
 
   await press(app, 'Zur Zusammenfassung');
   await at(app, 'Zusammenfassung');

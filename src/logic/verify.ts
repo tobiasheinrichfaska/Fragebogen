@@ -9,6 +9,7 @@ import {
   activeInfoBlocks,
   fieldLabelIn,
   fieldsById,
+  fieldsOfRole,
   noticeHash,
   roleOf,
   sealableData,
@@ -25,6 +26,7 @@ import type {
   RoleId,
   Sha256Hex,
 } from './model';
+import { normalizePayrollTable } from './normalize';
 import { contentHashOf, diffFieldHashes, isEmptyDiff, strokesHashOf, type FieldDiff } from './seal';
 import { linkedQuestionnaireIds, mergeHashOf } from './mergeRecord';
 import { decodeStrokes, signatureShapeProblem } from './strokes';
@@ -56,6 +58,7 @@ export type FindingCode =
   | 'confirmationTextChanged'
   | 'noticeMismatch'
   | 'olderVersionsUnchecked'
+  | 'tableUnusual'
   | 'timeInconsistent'
   | 'timeImplausible'
   | 'staleAtReceipt'
@@ -82,6 +85,7 @@ export const FINDING_SEVERITY: Readonly<Record<FindingCode, Severity>> = {
   confirmationTextChanged: 'warning',
   noticeMismatch: 'warning',
   olderVersionsUnchecked: 'warning',
+  tableUnusual: 'warning',
   timeInconsistent: 'warning',
   timeImplausible: 'warning',
   staleAtReceipt: 'warning',
@@ -111,6 +115,8 @@ export const FINDING_MESSAGES: Readonly<Record<FindingCode, string>> = {
   noticeMismatch: 'Die Kenntnisnahmen passen nicht zu den Hinweisen des Formulars.',
   olderVersionsUnchecked:
     'Ungewöhnlich viele Fassungen: Felder und Hinweise der ältesten wurden nicht gegen das Formular geprüft.',
+  tableUnusual:
+    'Eine Lohntabelle steht anders in der Datei, als die App sie schreibt. Einträge können fehlen oder falsch summiert sein.',
   timeInconsistent: 'Ortszeit und UTC-Zeit einer Zeitangabe widersprechen sich.',
   timeImplausible: 'Die Zeitangaben sind nicht plausibel.',
   staleAtReceipt: 'Der Teil war beim Eingang ungewöhnlich alt.',
@@ -243,7 +249,15 @@ export function verifyQuestionnaire(
     );
     checkChain(versions, verdicts);
     const current = verdicts.filter((v) => v.contentHash !== undefined).at(-1);
-    if (current) current.current = true;
+    if (current) {
+      current.current = true;
+      const tables = definition
+        ? unusualTables(definition, role, versions[current.position]?.data ?? {})
+        : [];
+      if (tables.length > 0) {
+        current.findings.push(finding('tableUnusual', tables, role, current.version));
+      }
+    }
     verdicts.forEach((verdict, i) => {
       const part = versions[i];
       if (part?.seal) sealedParts.set(verdict, part);
@@ -263,6 +277,19 @@ export function verifyQuestionnaire(
   const all = [...global, ...parts.flatMap((v) => v.findings)];
   const level = hasErrors(all) ? 'invalid' : all.length > 0 ? 'warnings' : 'ok';
   return { level, parts, findings: global };
+}
+
+/**
+ * The payroll tables a file holds in another form than the app stores: what does not fit is left out on
+ * screen and in the sums, so a table made elsewhere could hide a value (audit 2026-12-27).
+ */
+function unusualTables(definition: FormDefinition, role: RoleId, data: Part['data']): string[] {
+  return fieldsOfRole(definition, role).flatMap((field) => {
+    const value = data[field.id] ?? null;
+    if (field.type !== 'payrollTable' || value === null) return [];
+    const stored = normalizePayrollTable(field, value);
+    return stored.ok && canonicalize(stored.value) === canonicalize(value) ? [] : [field.label];
+  });
 }
 
 function resolveDefinition(

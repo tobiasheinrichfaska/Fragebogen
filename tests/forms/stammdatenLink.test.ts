@@ -694,8 +694,8 @@ describe('any other question of the form as a preselection', () => {
     const other = { ...LINK, firma: 'Andere GmbH' };
     expect(holdsOtherMasterData(s.questionnaire, current, other)).toBe(true);
     const visit = { ...LINK, [fieldKey('agUrlaubstage')]: '26' };
-    // The link opened now holds.
-    expect(joinedMasterData(LINK, visit, s.questionnaire, current)).toEqual(visit);
+    // Another template (audit 2026-12-27): nobody would be asked about its answers, so this one's stay.
+    expect(joinedMasterData(LINK, visit, s.questionnaire, current)).toEqual(LINK);
     expect(joinedMasterData(LINK, other, s.questionnaire, current)).toBeUndefined();
   });
 

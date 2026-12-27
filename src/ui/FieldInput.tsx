@@ -23,6 +23,7 @@ import {
 } from '../logic/options';
 import { CalendarInput } from './CalendarInput';
 import { DateEntry } from './DateEntry';
+import { showAboveButtons } from './focus';
 import { errorLink, INPUT_MODE, isTextLike, suggestionOptions } from './fieldKinds';
 import { RadioButtons } from './RadioButtons';
 import { SearchSelect, type SearchOption } from './SearchSelect';
@@ -257,7 +258,15 @@ export function FieldInput({
   if (field.multiline) {
     return (
       <>
-        <textarea {...common} rows={4} />
+        <textarea
+          {...common}
+          rows={4}
+          // Reached by Tab: Chromium leaves it behind the button row, the scroll margin of a box with
+          // several lines does nothing there (audit 2026-12-27).
+          onKeyUp={(event) => {
+            if (event.key === 'Tab') showAboveButtons(event.currentTarget);
+          }}
+        />
         {tooLong}
       </>
     );

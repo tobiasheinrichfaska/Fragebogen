@@ -1,0 +1,231 @@
+{
+  "id": "lohnmeldung",
+  "version": "1.1.0",
+  "revised": "2026-12-26T19:16",
+  "title": "Monatsmeldung: Lohn- und Gehaltsdaten",
+  "signaturePolicy": "electronic",
+  "roles": [
+    {
+      "id": "arbeitgeber",
+      "label": "Arbeitgeber",
+      "stationHeading": "Monatsmeldung des Arbeitgebers",
+      "confirmationText": "Ich bestätige, dass diese Meldung für den Abrechnungsmonat vollständig und richtig ist.",
+      "signature": "required",
+      "signerNameField": "ansprechpartner"
+    }
+  ],
+  "recipient": {
+    "label": "Lohnabrechnende Stelle"
+  },
+  "sections": [
+    {
+      "id": "meldung",
+      "title": "Meldung",
+      "fields": [
+        {
+          "id": "abrechnungsmonat",
+          "role": "arbeitgeber",
+          "type": "month",
+          "label": "Abrechnungsmonat",
+          "required": true,
+          "purpose": "Lohnzahlungszeitraum (§ 4 Abs. 2 Nr. 1 LStDV)",
+          "help": "Der Monat, für den abgerechnet werden soll, zum Beispiel 11.2026. Haben Sie die Meldung des Vormonats eingelesen, ist er schon eingetragen.",
+          "carryOver": "nextMonth"
+        },
+        {
+          "id": "agFirma",
+          "role": "arbeitgeber",
+          "type": "text",
+          "label": "Firma des Arbeitgebers",
+          "required": true,
+          "purpose": "Zuordnung",
+          "masterData": "firma"
+        },
+        {
+          "id": "mandantennummer",
+          "role": "arbeitgeber",
+          "type": "text",
+          "textFormat": "ziffern",
+          "label": "Mandantennummer",
+          "required": true,
+          "purpose": "Zuordnung bei der lohnabrechnenden Stelle",
+          "help": "Steht auf Schreiben und Abrechnungen Ihrer lohnabrechnenden Stelle und im Stammdaten-Link.",
+          "masterData": "mandantennummer"
+        },
+        {
+          "id": "abgabetag",
+          "role": "arbeitgeber",
+          "type": "number",
+          "label": "Abgabe bis zum … des Monats",
+          "required": false,
+          "purpose": "Termin der lohnabrechnenden Stelle für die Monatsmeldung",
+          "question": "Bis zu welchem Tag des Monats braucht Ihre lohnabrechnende Stelle die Meldung?",
+          "help": "Den Tag nennt Ihnen Ihre lohnabrechnende Stelle. Steht er in Ihrem Stammdaten-Link, ist er schon eingetragen.",
+          "masterData": "abgabetag",
+          "decimals": 0,
+          "min": 1,
+          "max": 31
+        },
+        {
+          "id": "ansprechpartner",
+          "role": "arbeitgeber",
+          "type": "text",
+          "label": "Meldende Person",
+          "required": true,
+          "purpose": "Rückfragen; Unterschrift mit Namen",
+          "question": "Wer gibt die Meldung ab und ist Ansprechperson für Rückfragen?",
+          "help": "Ihr Vor- und Familienname.",
+          "masterData": "ansprechpartner"
+        },
+        {
+          "id": "ansprechpartnerTelefon",
+          "role": "arbeitgeber",
+          "type": "text",
+          "label": "Telefon",
+          "required": false,
+          "purpose": "Rückfragen",
+          "requiredIf": {
+            "field": "ansprechpartnerEmail",
+            "answered": false
+          },
+          "because": "Für Rückfragen genügt ein Weg: Ohne E-Mail ist das Telefon Pflicht.",
+          "textFormat": "telefon",
+          "masterData": "ansprechpartnerTelefon"
+        },
+        {
+          "id": "ansprechpartnerEmail",
+          "role": "arbeitgeber",
+          "type": "text",
+          "label": "E-Mail",
+          "required": false,
+          "purpose": "Rückfragen",
+          "requiredIf": {
+            "field": "ansprechpartnerTelefon",
+            "answered": false
+          },
+          "because": "Für Rückfragen genügt ein Weg: Ohne Telefon ist die E-Mail Pflicht.",
+          "textFormat": "email",
+          "masterData": "ansprechpartnerEmail"
+        }
+      ]
+    },
+    {
+      "id": "lohntabelle",
+      "title": "Lohntabelle",
+      "fields": [
+        {
+          "id": "lohntabelle",
+          "role": "arbeitgeber",
+          "type": "payrollTable",
+          "label": "Lohntabelle",
+          "maxRows": 100,
+          "required": true,
+          "purpose": "Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV); Urlaubskonto und Entgeltfortzahlung (§ 11 BUrlG, § 3 EFZG), nur die Art der Fehlzeit, keine Diagnose",
+          "question": "Was soll für diesen Monat abgerechnet werden?",
+          "help": "Eine Zeile je Person, auch Neue und Ausscheidende; eine Spalte je Lohnart. Haben Sie die Meldung des Vormonats eingelesen, stehen Personen, Gehälter und Stundensätze schon da. Tragen Sie Stunden, Urlaub und Krankheit als Summe ein, oder öffnen Sie bei der Person den Kalender: Dann rechnet die App die Summen aus. Bei Stundenlohn zählen Urlaub und Krankheit mit dem Stundenlohn, außer Sie tragen dort einen eigenen Satz ein. Bei Gehalt genügen die Tage im Kalender. Bei Krankheit bitte nur die Tage, nie eine Diagnose.",
+          "monthFrom": "abrechnungsmonat",
+          "masterData": "lohnarten"
+        }
+      ]
+    },
+    {
+      "id": "vormonat",
+      "title": "Nachträge für den Vormonat",
+      "fields": [
+        {
+          "id": "fragVormonat",
+          "role": "arbeitgeber",
+          "type": "boolean",
+          "label": "Nachträge für den Vormonat",
+          "required": true,
+          "purpose": "Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV)",
+          "question": "Gibt es Werte, die noch für den Vormonat abgerechnet werden sollen, zum Beispiel vergessene Stunden oder Zuschläge?",
+          "initial": false,
+          "carryOver": false
+        },
+        {
+          "id": "lohntabelleVormonat",
+          "role": "arbeitgeber",
+          "type": "payrollTable",
+          "label": "Nachträge für den Vormonat",
+          "maxRows": 100,
+          "required": true,
+          "purpose": "Nachträgliche Abrechnung des Vormonats (§ 41 EStG, § 28f SGB IV)",
+          "question": "Was soll noch für den Vormonat abgerechnet werden?",
+          "help": "Dieselbe Tabelle für den Vormonat. Tragen Sie nur ein, was in der letzten Meldung fehlte; wer keinen Nachtrag hat, bleibt leer. Eine falsch gemeldete Angabe beschreiben Sie bitte bei den Besonderheiten.",
+          "showIf": {
+            "field": "fragVormonat",
+            "equals": true
+          },
+          "because": "Nur wenn es Nachträge für den Vormonat gibt, kommt diese Seite.",
+          "monthFrom": "abrechnungsmonat",
+          "supplements": "lohntabelle",
+          "carryOver": false
+        }
+      ]
+    },
+    {
+      "id": "besonderheiten",
+      "title": "Besonderheiten",
+      "fields": [
+        {
+          "id": "besonderheiten",
+          "role": "arbeitgeber",
+          "type": "text",
+          "label": "Besonderheiten",
+          "required": false,
+          "purpose": "Lohnabrechnung des Abrechnungsmonats (§ 41 EStG, § 28f SGB IV)",
+          "question": "Gibt es Besonderheiten in diesem Monat?",
+          "help": "Neue Beschäftigte melden Sie bitte vor dem ersten Arbeitstag mit dem Personalfragebogen, in Branchen mit Sofortmeldepflicht mit der Sofortmeldung – nicht erst mit dieser Meldung. Hierher gehören zum Beispiel der letzte Arbeitstag beim Austritt, ab wann ein neues Gehalt oder ein neuer Stundensatz gilt, eine neue Anschrift oder Bankverbindung, weitere Fehlzeiten (Kind krank, unbezahlter Urlaub, Mutterschutz, Elternzeit), ein Arbeitsunfall, eine von Dritten verursachte Krankheit oder am ersten Krankheitstag noch gearbeitet. Bitte keine Diagnosen. Eine Pfändung oder Abtretung schicken Sie bitte sofort an die lohnabrechnende Stelle, nicht erst mit dieser Meldung; bei einer Pfändung ist die Erklärung als Drittschuldner binnen zwei Wochen fällig (§ 840 ZPO).",
+          "multiline": true,
+          "carryOver": false
+        }
+      ]
+    }
+  ],
+  "infoBlocks": [
+    {
+      "id": "abgabe",
+      "role": "arbeitgeber",
+      "title": "Bis wann die Meldung gebraucht wird",
+      "text": "Die Beiträge zur Sozialversicherung sind am drittletzten Bankarbeitstag des Monats fällig; der Beitragsnachweis muss zwei Arbeitstage vorher bei den Krankenkassen sein (§ 23 Abs. 1, § 28f Abs. 3 SGB IV). Bitte geben Sie die Meldung deshalb bis zu dem Tag ab, den Ihre lohnabrechnende Stelle Ihnen nennt.",
+      "asOf": "2026-11-01",
+      "acknowledgement": "read"
+    },
+    {
+      "id": "arbeitszeit",
+      "role": "arbeitgeber",
+      "title": "Arbeitszeit aufzeichnen",
+      "text": "Für Minijobs (nicht im Privathaushalt) und in den Branchen nach § 2a SchwarzArbG müssen Beginn, Ende und Dauer der täglichen Arbeitszeit spätestens bis zum siebten Tag nach dem Arbeitstag aufgezeichnet und zwei Jahre aufbewahrt werden (§ 17 MiLoG). Arbeitszeit über acht Stunden je Werktag ist immer aufzuzeichnen (§ 16 Abs. 2 ArbZG); nach der Rechtsprechung des Bundesarbeitsgerichts ist die gesamte Arbeitszeit aller Beschäftigten zu erfassen (Beschluss vom 13.09.2022 – 1 ABR 22/21). Diese Meldung ersetzt die Aufzeichnungen nicht.",
+      "asOf": "2026-11-13",
+      "acknowledgement": "read"
+    },
+    {
+      "id": "datenschutz",
+      "role": "arbeitgeber",
+      "title": "Datenschutz",
+      "text": "Die Meldung enthält Angaben über Ihre Beschäftigten, auch Krankheitstage. Verantwortlich dafür ist der Arbeitgeber; er gibt sie an die lohnabrechnende Stelle, damit Lohnsteuer und Sozialversicherungsbeiträge richtig abgerechnet werden (Art. 6 Abs. 1 Buchst. b und c, für Krankheitstage Art. 9 Abs. 2 Buchst. b DSGVO). Tragen Sie bitte nur ein, was für die Abrechnung nötig ist, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.\n\nIhre eigenen Kontaktdaten dienen den Rückfragen zu dieser Meldung. Verantwortlich dafür ist Ihr Arbeitgeber; sind Sie selbst der Arbeitgeber, ist es die lohnabrechnende Stelle. Rechtsgrundlage ist Ihr Arbeitsvertrag oder der Vertrag über die Lohnabrechnung (Art. 6 Abs. 1 Buchst. b DSGVO), sonst das berechtigte Interesse, Rückfragen klären zu können (Art. 6 Abs. 1 Buchst. f DSGVO). Die Kontaktdaten der Verantwortlichen stehen in deren Datenschutzinformation. Die Meldung wird aufbewahrt, solange gesetzliche Fristen es verlangen (unter anderem § 28f SGB IV, § 41 EStG). Sie haben die Rechte nach Art. 15 bis 18, 21 und 77 DSGVO und, soweit die Verarbeitung auf einem Vertrag mit Ihnen beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO).\n\nDiese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "asOf": "2026-12-27",
+      "acknowledgement": "read"
+    }
+  ],
+  "consistencyRules": [],
+  "matchKeys": [],
+  "legalNotes": [
+    "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung).",
+    "Die Monatsmeldung ist keine Arbeitszeitaufzeichnung nach § 17 MiLoG oder § 16 ArbZG; die Aufzeichnungen bleiben beim Arbeitgeber.",
+    "Steuerklasse, Kinderfreibeträge und Kirchensteuermerkmal ruft die lohnabrechnende Stelle elektronisch ab (§ 39e EStG); Arbeitsunfähigkeitszeiten gesetzlich Versicherter ruft sie bei der Krankenkasse ab (§ 109 SGB IV).",
+    "Krankheitstage sind Gesundheitsdaten (Art. 9 DSGVO); gemeldet werden nur die Tage oder ausgefallenen Stunden, nie eine Diagnose."
+  ],
+  "signatureBasis": "Für die Monatsmeldung schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name mit dem Namen der meldenden Person (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Daten gemeldet hat.",
+  "validity": {
+    "field": "abrechnungsmonat",
+    "from": "2026-01-01"
+  },
+  "limits": [
+    "Die Meldung ersetzt keine Arbeitszeitaufzeichnung (z. B. § 17 MiLoG); sie fasst nur zusammen, was abgerechnet werden soll.",
+    "Neue und ausscheidende Personen und geänderte Gehälter und Stundensätze zeigt die Lohntabelle; Einzelheiten wie der letzte Arbeitstag gehören zu den Besonderheiten. Pfändungen gehen sofort und gesondert an die lohnabrechnende Stelle; die Fragebögen für neue Beschäftigte und die Bescheinigungen beim Austritt kommen gesondert.",
+    "Zu Urlaub und Krankheit meldet sie die Tage, bei Stundenlohn auch die ausgefallenen Stunden; Durchschnitte und Entgeltfortzahlung berechnet die Lohnabrechnung.",
+    "Die Lohntabelle fasst höchstens 100 Personen und 20 Lohnarten; weitere Werte kommen gesondert."
+  ]
+}

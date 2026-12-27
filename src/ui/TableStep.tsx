@@ -29,7 +29,7 @@ import {
   skipToMissing,
   type Session,
 } from '../logic/session';
-import { Card, Explainer } from './common';
+import { Card, Explainer, PassedOver } from './common';
 import { isTextLike, rowAfterRemoval, suggestionOptions } from './fieldKinds';
 import { FieldInput } from './FieldInput';
 import { usePendingCommit, useTyped, type PendingRef } from './pendingCommit';
@@ -234,6 +234,7 @@ export function TableStep({
           {page ? page.question : (field.question ?? field.label)}
           {step.required ? '' : <span className="muted"> (freiwillig)</span>}
         </h2>
+        <PassedOver session={session} step={step} />
         {page
           ? page.help !== undefined && <p className="help">{page.help}</p>
           : field.help !== undefined && <p className="help">{field.help}</p>}

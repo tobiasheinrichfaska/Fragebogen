@@ -6,7 +6,7 @@ import { formatGermanDate, MONTH_NAMES } from './dates';
 import { germanNumber, money } from './germanNumbers';
 import type { IssueBounds, IssueCode } from './issues';
 import type { IsoDate } from './model';
-import { nextRowId, normalizeMoney, normalizeNumber } from './normalize';
+import { nextRowId, normalizeTyped } from './normalize';
 import { amountChange, type AmountChange } from './payrollGrid';
 import { PAYROLL_KEYS } from './payrollInput';
 import {
@@ -25,7 +25,7 @@ import {
   isSalaried,
   isWorked,
   nextColumnId,
-  supplementOf,
+  RATE_FIELD,
   unitOf,
   usualRate,
   withoutCalendar,
@@ -168,7 +168,7 @@ export function readable(row: DraftRow): PayrollRow {
     cells: Object.fromEntries(Object.entries(row.cells).filter(([, text]) => !blank(text))),
     rates: Object.fromEntries(Object.entries(row.rates).filter(([, text]) => !blank(text))),
     days: row.days.flatMap(({ date, what, hours }) => {
-      const checked = blank(hours) ? undefined : normalizeNumber(hours, ENTRY_HOURS_FIELD);
+      const checked = blank(hours) ? undefined : normalizeTyped(hours, ENTRY_HOURS_FIELD);
       const known = checked?.ok === true ? checked.value : null;
       // Hours of a wage that cannot be read yet are nothing to add.
       return known === null && !isDayMark(what) ? [] : [{ date, what, hours: known }];
@@ -183,7 +183,7 @@ export function typedChange(
   typed: string,
   table: { compared: boolean; late: boolean },
 ): AmountChange | undefined {
-  const read = blank(typed) ? undefined : normalizeMoney(typed);
+  const read = blank(typed) ? undefined : normalizeTyped(typed, RATE_FIELD);
   return amountChange(row.before[columnId], read?.ok === true ? read.value : read && typed, table);
 }
 
@@ -477,7 +477,7 @@ export function unreadableEntry(
         if (!isDayMark(entry.what)) return { at, issue: 'payroll.entryHours' };
         continue;
       }
-      const checked = normalizeNumber(entry.hours, ENTRY_HOURS_FIELD);
+      const checked = normalizeTyped(entry.hours, ENTRY_HOURS_FIELD);
       if (!checked.ok) return { at, issue: checked.issue, bounds: ENTRY_HOURS_FIELD };
     }
   }
@@ -508,23 +508,21 @@ export const monthTitle = (month: string): string =>
 
 /**
  * Kept for the late values: people with something to be paid, a corrected rate or not in the report.
- * Whoever stands there as the report proposed them is left out.
+ * Whoever stands there as the report proposed them (`proposed`, the rows as the step began) is left out,
+ * also after a column was renamed, added or removed.
  */
-export function lateValuesOnly(draft: PayrollDraft, report: PayrollTable): PayrollDraft {
+export function lateValuesOnly(draft: PayrollDraft, proposed: readonly DraftRow[]): PayrollDraft {
   const rates = (row: DraftRow) =>
     draft.columns.map(({ id }) => {
       const typed = row.rates[id];
-      const read = blank(typed) ? undefined : normalizeMoney(typed ?? '');
+      const read = blank(typed) ? undefined : normalizeTyped(typed ?? '', RATE_FIELD);
       return read?.ok === true ? read.value : (typed ?? '').trim();
     });
   const asText = (row: DraftRow) =>
     JSON.stringify([row.number.trim(), row.name.trim(), row.leaves, rates(row)]);
-  const own = draft.columns.map(columnOf);
-  const proposed = new Set(
-    draftOf(supplementOf(report, { columns: own, rows: [] })).rows.map(asText),
-  );
+  const untouched = new Set(proposed.map(asText));
   return {
     ...draft,
-    rows: draft.rows.filter((row) => hasTypedValue(row) || !proposed.has(asText(row))),
+    rows: draft.rows.filter((row) => hasTypedValue(row) || !untouched.has(asText(row))),
   };
 }

@@ -38,6 +38,10 @@ import {
   takeOver,
   type Session,
 } from '../../src/logic/session';
+import { registryOf } from '../../src/logic/formRegistry';
+import { verifyQuestionnaire } from '../../src/logic/verify';
+import { resealed } from '../netz/verdrehteDateien';
+import { completeForm } from '../support/completeForm';
 import { formVersion } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
@@ -407,5 +411,101 @@ describe('definition rules', () => {
     ],
   ])('want %s', (_what, change, message) => {
     expect(problems(change).join('\n')).toContain(message);
+  });
+});
+
+describe('quality audit 2026-12-27: the link beside last month’s report', () => {
+  const OTHER = '11111111-1111-4111-8111-111111111111';
+  const report = (values: Record<string, unknown> = {}) => ({
+    questionnaire: filled({ ...HEAD, lohntabelle: TABLE, ...values }),
+    form,
+    altered: false,
+  });
+  const taken = (source = report()): Session => {
+    const result = takeOver(startSession(form, OTHER), source);
+    if (!result.ok) throw new Error(result.message);
+    return result.session;
+  };
+  const enter = (session: Session): Session => {
+    const entered = enterRole(session, ROLE);
+    if (!entered.ok) throw new Error(entered.message);
+    return entered.session;
+  };
+  const link = { ...LINK, mandantennummer: '77777' };
+
+  it('another value of the link is named once: the report holds', () => {
+    const first = fillMasterData(enter(taken()), link);
+    if (!first.ok) throw new Error('not filled');
+    const label = form.definition.sections
+      .flatMap(({ fields }) => fields)
+      .find(({ id }) => id === 'mandantennummer')?.label;
+    expect(first.differing).toEqual([label]);
+    expect(currentPart(first.session.questionnaire, ROLE)?.data.mandantennummer).toBe('99999');
+    const again = fillMasterData(first.session, link);
+    expect(again.ok && again.differing).toEqual([]);
+    // Without a report nothing is another file's.
+    const own = fillMasterData(enter(startSession(form, OTHER)), link);
+    expect(own.ok && own.differing).toEqual([]);
+  });
+
+  it('a wage type without room is named, and the people come over', () => {
+    const columns = Array.from({ length: 20 }, (_, i) => ({
+      id: `c${i + 1}`,
+      kind: 'betrag',
+      number: String(3000 + i),
+      label: `Zulage ${i + 1}`,
+    }));
+    const full = report({
+      lohntabelle: { columns, rows: [{ rowId: 'r1', name: 'Max', cells: { c1: '100' } }] },
+    });
+    const more = { ...LINK, lohnarten: '4000 Neue Zulage; Betrag' };
+    // The report first, then the link.
+    const later = fillMasterData(enter(taken(full)), more);
+    expect(later.ok && later.skipped.join()).toContain('„Neue Zulage (4000)“ passt nicht mehr');
+    // The link first, then the report.
+    const begun = fillMasterData(enter(startSession(form, OTHER)), more);
+    if (!begun.ok) throw new Error('not filled');
+    const joined = takeOver(leaveRole(begun.session), full);
+    if (!joined.ok) throw new Error(joined.message);
+    expect(joined.lines.join()).toContain('„Neue Zulage (4000)“ passt nicht mehr');
+    const table = currentPart(joined.session.questionnaire, ROLE)?.data.lohntabelle;
+    expect(readPayroll(table).rows.map(({ name }) => name)).toEqual(['Max']);
+  });
+
+  it('a link never holds the month of the report', () => {
+    expect(presettableFields(form.definition).map(({ id }) => id)).not.toContain(
+      'abrechnungsmonat',
+    );
+  });
+});
+
+// A file made elsewhere: the screen and the sums leave out what they cannot read.
+describe('quality audit 2026-12-27: a table the app does not write', () => {
+  const complete = completeForm(form, 'first');
+  const findings = (value: FieldValue) => {
+    const own = complete.parts[ROLE] ?? [];
+    const parts = own.map((part) => ({ ...part, data: { ...part.data, lohntabelle: value } }));
+    const file = resealed({ ...complete, parts: { [ROLE]: parts } });
+    return verifyQuestionnaire(file, { registry: registryOf([form]) }).parts.flatMap(
+      (part) => part.findings,
+    );
+  };
+  const [gehalt] = COLUMNS;
+  const row = (rowId: string, cells: Record<string, string>) => ({
+    ...{ rowId, number: null, name: rowId, leaves: false, cells, rates: {}, before: {}, days: [] },
+  });
+
+  it('is named, the app’s own is not', () => {
+    const own = dataOf(complete).lohntabelle ?? null;
+    expect(findings(own)).toEqual([]);
+    for (const rows of [
+      [row('r1', { c1: '1000.00' }), row('r1', { c1: '2000.00' })],
+      [row('r1', { c1: '1000.00', c9: '500.00' })],
+      [row('r1', { c1: '-1000.00' })],
+      [row('r1', { c1: '1000.00' }), 'Muster 5000'],
+    ]) {
+      const value = { columns: [gehalt], rows } as unknown as FieldValue;
+      expect(findings(value).map(({ code }) => code)).toEqual(['tableUnusual']);
+    }
   });
 });

@@ -179,3 +179,22 @@ test('the Sofortmeldung begins with the person, who confirms the notice on ident
   await expect(app).not.toContainText('Ausweispapieren');
   await quiet();
 });
+
+// Quality audit 2026-12-27: „Auf wie viele Arbeitstage pro Woche bezieht sich diese Zahl?“ — which one?
+test('a question that refers to one the link answered shows that answer', async ({ page }) => {
+  const { app, quiet } = await openHosted(
+    page,
+    APP,
+    '/#stammdaten=1&formular=personalfragebogen&feld.agUrlaubstage=30&ende=1',
+  );
+  await press(app, 'Ich bin: Arbeitgeber');
+  for (let i = 0; i < 60 && !(await heading(app)).includes('diese Zahl'); i++) {
+    const skip = app.locator('.nav button:not(.slot)', { hasText: 'Vorerst überspringen' });
+    const before = await heading(app);
+    if ((await skip.count()) > 0) await skip.click();
+    else await next(app).click();
+    await expect.poll(() => heading(app)).not.toBe(before);
+  }
+  await expect(app.locator('.question')).toContainText('Aus Ihrem Link – Urlaubstage im Jahr: 30');
+  await quiet();
+});

@@ -9,6 +9,7 @@ import type { IsoDate } from '../logic/model';
 import {
   calendarToTable,
   calendarTotals,
+  columnOf,
   dayName,
   draftCells,
   entriesOf,
@@ -28,6 +29,7 @@ import {
   type DraftEntry,
   type DraftRow,
 } from '../logic/payrollDraft';
+import { absenceWithoutHours } from '../logic/payrollHints';
 import {
   DAY_MARK_LABELS,
   DAY_MARKS,
@@ -114,9 +116,17 @@ export function PayrollCalendar(props: Props) {
               const unread = unreadableEntry(columns, row);
               if (unread) return onRefuse(issueMessage(unread.issue, unread.bounds), unread.at);
               const kept = totals.join(', ');
+              const open = absenceWithoutHours(
+                { columns: columns.map(columnOf), rows: [] },
+                readable(row),
+              );
+              const lost =
+                open.length === 0
+                  ? ''
+                  : ` Ohne Stunden stehen noch: ${open.join(', ')}. Tragen Sie sie besser vorher ein, sonst fehlt dafür der Lohn.`;
               if (
                 !confirm(
-                  `Die Tage gehen verloren, die Summen bleiben und lassen sich dann in der Tabelle ändern${kept === '' ? '' : ` (${kept})`}. Kalender leeren?`,
+                  `Die Tage gehen verloren, die Summen bleiben und lassen sich dann in der Tabelle ändern${kept === '' ? '' : ` (${kept})`}.${lost} Kalender leeren?`,
                 )
               ) {
                 return;
@@ -221,7 +231,10 @@ function DayList({ id, columns, row, month, onChange, error }: Props) {
     const target = focusAfterChange.current;
     if (target === undefined) return;
     focusAfterChange.current = undefined;
-    list.current?.querySelector<HTMLElement>(`[data-entry="${target}"]`)?.focus();
+    const box = list.current?.querySelector<HTMLInputElement>(`[data-entry="${target}"]`);
+    // Without a wage by the hour an empty day has no hours yet: its kind comes first.
+    if (box?.disabled) box.closest('.payroll-entry')?.querySelector('select')?.focus();
+    else box?.focus();
   }, [row]);
   const kinds = entryKinds(columns);
   const usual = firstHours(columns);

@@ -6,6 +6,8 @@ import {
   templateOf,
   type MasterData,
   type Template,
+  unusableFieldKeys,
+  withoutOtherTemplate,
 } from '../../src/logic/masterData';
 import { masterDataFragment, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
@@ -22,6 +24,7 @@ import {
   previousStep,
   startSession,
   stepBack,
+  passedOverBefore,
   stepsFor,
   type Session,
 } from '../../src/logic/session';
@@ -247,4 +250,118 @@ it('never takes in names, dates, numbers of one person, bank details or document
   expect(named.length).toBeGreaterThan(5);
   const open = named.filter((field) => field.personal !== true).map((field) => field.id);
   expect(open).toEqual([]);
+});
+
+describe('quality audit 2026-12-27', () => {
+  const HELPER = {
+    agFirma: 'Beispiel Bau GmbH',
+    agBeschaeftigungsbeginn: '01.12.2026',
+    agEntgeltArt: 'stundenlohn',
+    agStundenlohn: '15,50',
+    agBeschaeftigungsart: 'kurzfristig',
+    agKurzfristigBis: '31.12.2026',
+    agKurzfristigArbeitstage: '20',
+  };
+  const DAYS = fieldKey('agKurzfristigArbeitstage');
+
+  it('the working days of one helper are asked for the next one', () => {
+    const source = filled(HELPER);
+    const { data, personal } = made(source, { [DAYS]: '30' });
+    expect(Object.keys(data)).not.toContain(DAYS);
+    expect(personal).toContain('agKurzfristigArbeitstage');
+    const { opened } = begunWith(source);
+    expect(stepsFor(opened).map(({ key }) => key)).toContain('question:agKurzfristigArbeitstage');
+    // A template made before asks for them, too, and says so.
+    const entered = enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber');
+    if (!entered.ok) throw new Error(entered.message);
+    const old = fillMasterData(entered.session, { ...data, [DAYS]: '20' });
+    if (!old.ok) throw new Error('not filled');
+    const part = currentPart(old.session.questionnaire, 'arbeitgeber');
+    expect(part?.data.agKurzfristigArbeitstage ?? null).toBeNull();
+    expect(unusableFieldKeys(form.definition, { [DAYS]: '20' })).toEqual([
+      'agKurzfristigArbeitstage',
+    ]);
+  });
+
+  it('a wage tax the link has no key for in this case is named', () => {
+    const intern = {
+      ...AUSHILFE,
+      agBeschaeftigungsart: 'werkstudent',
+      agBesteuerung: 'pauschal20',
+    };
+    const { otherCase, data } = made(filled({ ...intern, agErwartetMonat: '600' }));
+    expect(otherCase).toContain('agBesteuerung');
+    expect(Object.values(data)).not.toContain('pauschal20');
+    expect(made(filled(AUSHILFE)).otherCase).toEqual([]);
+  });
+
+  it('what was changed or taken out does not come back from the former link', () => {
+    const link = { betriebsstaette: 'Filiale Nord', lohnsteuerMinijob: 'pauschal2' };
+    const entered = enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber');
+    if (!entered.ok) throw new Error(entered.message);
+    const begun = fillMasterData(entered.session, link);
+    if (!begun.ok) throw new Error('not filled');
+    const changed = Object.entries({
+      ...AUSHILFE,
+      agBetriebsstaette: null,
+      agBesteuerung: 'pauschal20',
+    }).reduce((s, [id, raw]) => {
+      const result = answer(s, id, raw);
+      if (!result.ok) throw new Error(`${id}: ${result.message}`);
+      return result.session;
+    }, begun.session);
+    const { data } = made(changed, link);
+    expect(data.lohnsteuerMinijob).not.toBe('pauschal2');
+    expect(Object.keys(data)).not.toContain('betriebsstaette');
+    // What does not come up in this questionnaire stays.
+    expect(made(filled({ agFirma: 'Beispiel Bau GmbH' }), link).data.lohnsteuerMinijob).toBe(
+      'pauschal2',
+    );
+  });
+
+  it('another template says nothing in a questionnaire begun before', () => {
+    const begun = filled(AUSHILFE).questionnaire;
+    const other = {
+      firma: 'Beispiel Bau GmbH',
+      [fieldKey('agBeschaeftigungsart')]: 'svpflichtig',
+      [fieldKey('agTaetigkeit')]: 'Bauleitung',
+    };
+    expect(withoutOtherTemplate(begun, form, other)).toEqual({ firma: 'Beispiel Bau GmbH' });
+    const same = { ...other, [fieldKey('agBeschaeftigungsart')]: 'minijob' };
+    expect(withoutOtherTemplate(begun, form, same)).toEqual(same);
+  });
+
+  it('a link cut off is refused, one without its end is marked', () => {
+    const { data } = made(filled(AUSHILFE));
+    const link = masterDataFragment(data, 'personalfragebogen');
+    if (!link.ok) throw new Error('no link');
+    const { fragment } = link;
+    expect(parseMasterDataFragment(fragment)).toEqual({
+      ok: true,
+      data,
+      form: 'personalfragebogen',
+    });
+    for (let end = fragment.length - 1; end > fragment.indexOf('&feld.') + 7; end--) {
+      const read = parseMasterDataFragment(fragment.slice(0, end));
+      expect(read.ok && read.endMissing !== true, fragment.slice(end - 12, end)).toBe(false);
+    }
+    // Master data alone stay as they are: every link made so far is one of those.
+    const firm = masterDataFragment({ firma: 'Beispiel' }, 'personalfragebogen');
+    expect(firm).toEqual({
+      ok: true,
+      fragment: '#stammdaten=1&formular=personalfragebogen&firma=Beispiel',
+    });
+  });
+
+  it('a question right after one the link answered says what stands there', () => {
+    const { opened } = begunWith(filled({ ...AUSHILFE, agUrlaubstage: '30' }));
+    const text = (id: string) => {
+      const step = stepsFor(opened).find(({ key }) => key === `question:${id}`);
+      return step && passedOverBefore(opened, step);
+    };
+    expect(text('agUrlaubBezug')).toMatch(/^Urlaubstage im Jahr: 30/);
+    // Nobody passed over the notices or a question that is asked.
+    const [first] = stepsFor(opened);
+    expect(first && passedOverBefore(opened, first)).toBeUndefined();
+  });
 });

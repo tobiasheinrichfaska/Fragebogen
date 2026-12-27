@@ -1283,6 +1283,12 @@ table.sheet tr.sheet-mask th {
   border-color: var(--danger);
 }
 
+.payroll-table .field-error {
+  min-width: 9rem;
+  margin: 0 0 0.25rem;
+  text-align: left;
+}
+
 .payroll-label {
   display: none;
 }
@@ -1372,7 +1378,8 @@ table.sheet tr.sheet-mask th {
   .payroll-table input[type='text'],
   .payroll-table .payroll-number input,
   .payroll-table .payroll-name input,
-  .payroll-linked {
+  .payroll-linked,
+  .payroll-table .field-error {
     min-width: 0;
   }
 
@@ -1543,6 +1550,21 @@ table.sheet tr.sheet-mask th {
   }
 }
 
+/* On a narrow phone the kind of an entry gets a row of its own: its beginning alone says too little. */
+@media (max-width: 400px) {
+  .payroll-entry {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .payroll-entry > select {
+    grid-column: 1 / -1;
+  }
+
+  .payroll-entry > button {
+    grid-column: auto;
+  }
+}
+
 /* Read only: the table takes the whole row of the summary. */
 .summary-row:has(.payroll-answer) {
   grid-template-columns: minmax(0, 1fr) fit-content(45%);
@@ -1562,6 +1584,40 @@ table.sheet tr.sheet-mask th {
 .payroll-view th,
 .payroll-view td {
   overflow-wrap: normal;
+}
+
+/* Whose value it is stays in sight in a wide table, and what it is in a long one. */
+.payroll-view .payroll-scroll thead th:nth-child(2),
+.payroll-view .payroll-scroll tbody th {
+  position: sticky;
+  left: 0;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+@media (min-width: 700px) {
+  .payroll-view .payroll-scroll {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .payroll-view .payroll-scroll thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+  }
+
+  .payroll-view .payroll-scroll thead th:nth-child(2) {
+    z-index: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .payroll-view .payroll-scroll thead th:nth-child(2),
+  .payroll-view .payroll-scroll tbody th {
+    max-width: 7.5rem;
+  }
 }
 
 .payroll-view .amount {

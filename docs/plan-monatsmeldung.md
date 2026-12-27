@@ -2,7 +2,7 @@
 
 Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Erprobt als Entwurf 0.2.0 im
 Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
-`form-drafts/lohnmeldung/0.1.0.json`; Kopf, Unterschrift und „Besonderheiten“ bleiben.
+0.1.0 (heute `tests/fixtures/forms/lohnmeldung/0.1.0.json`); Kopf, Unterschrift und „Besonderheiten“ bleiben.
 
 ## Entschieden
 

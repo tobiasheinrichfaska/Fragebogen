@@ -1170,7 +1170,21 @@ export class Walk {
     const step = this.step();
     if (step?.key !== choice.skip.key)
       this.fail('Knopf führt woandershin', choice.skip.key, `versprochen ${choice.skip.key}`);
-    if (step?.kind === 'question' && step.state === 'answered' && !this.neverSeen(step, role, seen))
+    // The month of last month's report moved on by itself: looked at like the table.
+    const waits = book
+      .fieldsOf(this.def, role)
+      .some(
+        (field) =>
+          step?.kind === 'question' &&
+          [field.id, field.monthFrom].includes(step.fieldId) &&
+          book.onlyLastMonth(field, this.data()[field.id]),
+      );
+    if (
+      step?.kind === 'question' &&
+      step.state === 'answered' &&
+      !waits &&
+      !this.neverSeen(step, role, seen)
+    )
       this.fail('fehlende Angabe nicht fehlend', step.key, `von ${from ?? ''} nach ${step.key}`);
     if (step?.kind === 'question' && step.state === 'answered')
       this.count('preselection stopped at');

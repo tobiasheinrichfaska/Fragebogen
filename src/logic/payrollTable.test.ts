@@ -249,7 +249,9 @@ describe('wage types in the bookmark link', () => {
       { id: 'c5', kind: 'gehalt', number: null, label: 'gehalt' },
       { id: 'c7', kind: 'betrag', number: '3000', label: 'Prämie' },
     ];
-    expect(joinColumns(own, COLUMNS).map(({ id, number, label }) => [id, number, label])).toEqual([
+    expect(
+      joinColumns(own, COLUMNS).columns.map(({ id, number, label }) => [id, number, label]),
+    ).toEqual([
       ['c5', '2000', 'gehalt'],
       ['c7', '3000', 'Prämie'],
       ['c8', '1000', 'Stundenlohn'],
@@ -257,7 +259,7 @@ describe('wage types in the bookmark link', () => {
       ['urlaubslohn', '1200', 'Urlaubslohn'],
       ['krankheitslohn', '1300', 'Krankheitslohn'],
     ]);
-    expect(joinColumns(COLUMNS, COLUMNS)).toEqual(COLUMNS);
+    expect(joinColumns(COLUMNS, COLUMNS).columns).toEqual(COLUMNS);
   });
 });
 
@@ -360,7 +362,8 @@ describe('what looks wrong', () => {
     ['days of another month', [{ ...TOBIAS, days: ['2026-10-30:krank'] }], 'payrollOutside'],
     ['a person twice', [TOBIAS, { ...TOBIAS, rowId: 'r9', cells: { c4: '5' } }], 'payrollTwice'],
   ])('names %s', (_what, rows, id) => {
-    expect(hintIds(rows)).toEqual([id]);
+    // Sickness typed as a sum has a hint of its own (payrollAudit.test.ts).
+    expect(hintIds(rows).filter((hint) => hint !== 'payrollSickDate')).toEqual([id]);
   });
 
   it('counts a surcharge within the hours worked', () => {

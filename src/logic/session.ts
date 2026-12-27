@@ -16,7 +16,7 @@ import {
   roleLabel,
   sealableData,
 } from './form';
-import { awaitsMonth } from './payrollTable';
+import { awaitsMonth, columnsLeftOut } from './payrollTable';
 import type { RegisteredForm } from './formRegistry';
 import {
   fieldsOnPage,
@@ -34,7 +34,7 @@ import {
 import { ISSUE_MESSAGES, issueMessage, type IssueCode } from './issues';
 import { canonicalize } from './jcs';
 import { applyMasterData, type MasterData, type MasterDataFills } from './masterData';
-import { displayValue } from './display';
+import { displayValue, quotedValue } from './display';
 import { activeExclusions, fillingHints } from './hints';
 import type {
   FieldId,
@@ -127,6 +127,11 @@ export interface Session {
    * moment the draft is entered (never saved: `withKnownUnseen` for a draft from a file).
    */
   unseen?: Readonly<Record<RoleId, readonly FieldId[]>>;
+  /**
+   * Answers came from another file and the link has not been looked at since: where the two differ the
+   * file's holds, and that is said once (audit 2026-12-27; never saved).
+   */
+  tookOver?: true;
   /** Origin of the drafts begun or reopened on this device, per role (never saved). */
   drafts?: Readonly<Record<RoleId, DraftOrigin>>;
   /** The master-data link of this visit and what it filled per role (in no file, only resume.ts). */
@@ -278,6 +283,7 @@ export function takeOver(
       ...begun,
       questionnaire,
       acknowledged,
+      ...(applied > 0 ? { tookOver: true as const } : {}),
       ...(unseen === undefined ? {} : { unseen }),
       // Ending a preselection or confirming a notice changes the file as well (audit 2026-12-23).
       dirty:
@@ -772,6 +778,21 @@ export function askedSteps(
   );
 }
 
+/**
+ * The question right before this one, when the link answered it and it was passed over: its label and
+ * answer. „Auf wie viele Arbeitstage pro Woche bezieht sich diese Zahl?“ says nothing without it (audit
+ * 2026-12-27).
+ */
+export function passedOverBefore(session: Session, step: InterviewStep): string | undefined {
+  const all = stepsFor(session);
+  const before = all[all.findIndex(({ key }) => key === step.key) - 1];
+  if (before?.kind !== 'question' || askedSteps(session, all).includes(before)) return undefined;
+  const field = fieldsById(session.form.definition).get(before.fieldId);
+  const part =
+    session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
+  return field && `${field.label}: ${quotedValue(field, part?.data[field.id])}`;
+}
+
 /** `steps`: the session's `stepsFor`, where the caller has them already (one render, one list). */
 export function currentStep(
   session: Session,
@@ -1185,7 +1206,15 @@ export function markSaved(session: Session): Session {
 }
 
 type LinkFill =
-  { ok: true; session: Session; applied: string[]; skipped: string[] } | { ok: false };
+  | {
+      ok: true;
+      session: Session;
+      applied: string[];
+      skipped: string[];
+      /** Labels of the questions a file taken over answers otherwise than the link; said once. */
+      differing: string[];
+    }
+  | { ok: false };
 
 /**
  * Fills remembered master data (bookmark link) into the draft of the role that was just taken to the
@@ -1220,11 +1249,15 @@ function fillFromLink(session: Session, stored: MasterData): LinkFill {
     });
     return `${detail[0] ?? skip.fieldId}: ${message}`;
   });
+  const left = columnsLeftOut(result.columnsLeft);
+  if (left !== undefined) skipped.push(left);
   const changed = result.applied.length > 0 || result.cleared.length > 0;
+  const { tookOver, ...before } = session;
+  const labels = fieldsById(session.form.definition);
   const filled = withNewPresets(
     session,
     {
-      ...session,
+      ...before,
       questionnaire: result.questionnaire,
       dirty: changed || session.dirty,
       masterData: { record: stored, fills: { ...fills, [role]: result.fills } },
@@ -1238,6 +1271,7 @@ function fillFromLink(session: Session, stored: MasterData): LinkFill {
     session: stepGone ? { ...filled, ...atResume(filled, role) } : filled,
     applied: result.applied,
     skipped,
+    differing: tookOver ? result.differing.map((id) => fieldLabelIn(labels, id)) : [],
   };
 }
 

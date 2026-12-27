@@ -392,3 +392,46 @@ test('wage types from the link are the columns; the employer adds one', async ({
   await expect(heads).toContainText('Homeoffice');
   await quiet();
 });
+
+// Quality audit 2026-12-27: further down, the calendar opened below its heading and the message of a
+// refused box stood above the table, both out of sight.
+test('on a small phone a lower row shows its message and its calendar from the top', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const { found, app } = await openTestApp(page);
+  await toTable(app);
+  for (const [i, name] of ['Tobias', 'Erika', 'Max'].entries()) {
+    if (i > 0) await press(app, 'Person hinzufügen');
+    await at(app, i + 1, 'name').fill(name);
+  }
+  await at(app, 3, 'satz/c2').fill('viel');
+  await app.locator('.nav .primary').click();
+  await expect(at(app, 3, 'satz/c2')).toBeFocused();
+  await expect(app.locator('.field-error')).toHaveCount(1);
+  await expect(app.locator('.field-error')).toBeInViewport({ ratio: 1 });
+  await at(app, 3, 'satz/c2').fill('15');
+  await at(app, 3, 'kalender').click();
+  const title = app.getByRole('heading', { name: 'Kalender: Max, November 2026' });
+  await expect(title).toBeInViewport({ ratio: 1 });
+  await expect(title).toBeFocused();
+  // The kind of an entry can be read: it has the row for itself.
+  const kind = app.locator('.payroll-days select').first();
+  expect((await kind.boundingBox())?.width).toBeGreaterThan(160);
+  await press(app, 'Fertig');
+  await expect(at(app, 3, 'kalender')).toBeInViewport();
+  await expectQuiet(page, found);
+});
+
+test('the summary says what the link for next month holds of the table', async ({ page }) => {
+  const { found, app } = await openTestApp(page);
+  await toTable(app);
+  await at(app, 1, 'name').fill('Tobias');
+  await at(app, 1, 'wert/c1').fill('1500');
+  await next(app);
+  await answerUntil(app, FIELDS, { fragVormonat: 'Nein' });
+  const link = app.locator('.summary-section', { hasText: 'Stammdaten für das nächste Mal' });
+  await expect(link).toContainText('nach den Personen und Werten wird gefragt');
+  await expect(link).not.toContainText(/nicht mehr gefragt: [^.]*Lohntabelle/);
+  await expectQuiet(page, found);
+});
