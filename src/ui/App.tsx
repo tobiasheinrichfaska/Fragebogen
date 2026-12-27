@@ -24,7 +24,7 @@ import { buildPackage, packageText } from '../logic/dataPackage';
 import type { Inbox } from '../logic/kanzlei';
 import { fileNameFor } from '../logic/fileNames';
 import { inTurn } from '../logic/inTurn';
-import { fieldLabel, roleOf } from '../logic/form';
+import { fieldLabel, fieldsById, roleOf } from '../logic/form';
 import type { Questionnaire } from '../logic/model';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
 import {
@@ -90,6 +90,7 @@ import {
   masterDataRolesText,
   offersTemplate,
   templateOf,
+  withoutOtherTemplate,
   unusableFieldKeys,
   type MasterData,
   type Template,
@@ -243,9 +244,9 @@ function LinkGate({ registry }: { registry: FormRegistry }) {
  * silently (2026-12-26). Another version of the form made the link, or somebody typed it.
  */
 function unusableText({ definition }: RegisteredForm, record: MasterData): string | undefined {
-  const ids = unusableFieldKeys(definition, record);
+  const ids = unusableFieldKeys(definition, record).map((id) => fieldLabel(definition, id));
   if (ids.length === 0) return undefined;
-  return `Ihr Link belegt auch Fragen vor, die sich in dieser Fassung des Formulars nicht vorbelegen lassen: ${ids.join(', ')}. Bitte prüfen Sie den Link unter „Stammdaten-Link erstellen oder ändern“.`;
+  return `Ihr Link belegt auch Fragen vor, die sich in dieser Fassung des Formulars nicht vorbelegen lassen: ${ids.join(', ')}. Danach wird gefragt.`;
 }
 
 /** The banner a fresh start shows: start point, bookmark link that opened a form, or a link error. */
@@ -275,11 +276,19 @@ function startBanner(
       ? ''
       : ` Die Angaben aus dem Link werden eingetragen, sobald der Teil ${roles} geöffnet wird.`;
   const unusable = linked && unusableText(linked, remembered.data ?? {});
+  const detail = [
+    ...(unusable === undefined ? [] : [unusable]),
+    ...(remembered.endMissing
+      ? [
+          'Der Link sagt nicht, wo er endet: Er ist älter als der 27.12.2026 oder wurde abgeschnitten. Bitte prüfen Sie die Angaben in der Zusammenfassung, und erstellen Sie ihn bei Gelegenheit neu.',
+        ]
+      : []),
+  ];
   return linked
     ? {
-        tone: unusable === undefined ? 'info' : 'warning',
+        tone: detail.length === 0 ? 'info' : 'warning',
         text: `Neuer Fragebogen „${linked.definition.title}“ aus Ihrem Lesezeichen.${filled}`,
-        ...(unusable === undefined ? {} : { detail: [unusable] }),
+        ...(detail.length === 0 ? {} : { detail }),
       }
     : {
         tone: 'warning',
@@ -512,15 +521,18 @@ function Workspace({
   const withLink = (next: Session): { session: Session; info?: BannerMessage } => {
     // The data this questionnaire is filled from already, also those kept with one continued.
     const { definition, definitionHash } = next.form;
+    const visit = remembered.ok ? linkDataFor(remembered, definition.id) : undefined;
+    // In a questionnaire begun before, another template's answers would stand unasked.
+    const opened = next.questionnaire.questionnaireId === broughtIn;
     const data =
       next.masterData?.record ??
-      (remembered.ok ? linkDataFor(remembered, definition.id) : undefined);
+      (visit && opened ? withoutOtherTemplate(next.questionnaire, next.form, visit) : visit);
     if (!data) return { session: next };
     const filled = fillMasterData(next, data);
     if (!filled.ok) return { session: next };
     // Asked only until the link has filled it: an answer changed since is no other firm's.
     const foreign =
-      next.questionnaire.questionnaireId === broughtIn &&
+      opened &&
       next.masterData === undefined &&
       holdsOtherMasterData(next.questionnaire, next.form, data);
     if (foreign) {
@@ -539,16 +551,30 @@ function Workspace({
       next.masterData === undefined && definitionHash !== linked?.definitionHash
         ? unusableText(next.form, data)
         : undefined;
-    const refused = [...filled.skipped, ...(unusable === undefined ? [] : [unusable])];
+    const refused = [
+      ...(filled.differing.length === 0
+        ? []
+        : [
+            `Ihr Link nennt etwas anderes als die übernommene Datei: ${filled.differing.join(', ')}. Es gilt, was in der Datei stand. Bitte prüfen Sie diese Angaben.`,
+          ]),
+      ...filled.skipped,
+      ...(unusable === undefined ? [] : [unusable]),
+    ];
     if (filled.applied.length === 0 && refused.length === 0) return { session: filled.session };
+    const table = fieldsById(definition);
+    const answered = filled.applied.filter((id) => table.get(id)?.type !== 'payrollTable');
     return {
       session: filled.session,
       info: {
         tone: refused.length > 0 ? 'warning' : 'info',
         text:
-          filled.applied.length > 0
+          answered.length > 0
             ? 'Die Antworten aus Ihrem Link stehen schon da und werden nicht mehr gefragt. In der Zusammenfassung sehen Sie alle und können sie ändern.'
-            : 'Stammdaten aus Ihrem Lesezeichen konnten nicht übernommen werden.',
+            : filled.applied.length > 0
+              ? 'Die Lohnarten aus Ihrem Link stehen schon in der Lohntabelle.'
+              : filled.skipped.length === 0 && filled.differing.length > 0
+                ? 'Aus Ihrem Link wurde nichts eingetragen.'
+                : 'Stammdaten aus Ihrem Lesezeichen konnten nicht übernommen werden.',
         detail: refused,
       },
     };
@@ -1001,6 +1027,9 @@ function Workspace({
                   fieldLabel(session.form.definition, id),
                 ),
                 tables: screen.template.tables.map((id) => fieldLabel(session.form.definition, id)),
+                otherCase: screen.template.otherCase.map((id) =>
+                  fieldLabel(session.form.definition, id),
+                ),
               }}
             />
             <div className="nav">

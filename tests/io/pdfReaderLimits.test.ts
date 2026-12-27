@@ -34,7 +34,7 @@ describe('the page limit of the PDF reader', () => {
   it('is named once a PDF has more pages than are read', () => {
     expect(pageLimitNote(MAX_PDF_PAGES)).toBeUndefined();
     expect(pageLimitNote(MAX_PDF_PAGES + 1)).toBe(
-      'Gelesen wurden nur die ersten 80 von 81 Seiten.',
+      'Gelesen wurden nur die ersten 300 von 301 Seiten.',
     );
   });
 

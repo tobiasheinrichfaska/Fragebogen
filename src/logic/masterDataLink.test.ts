@@ -114,7 +114,7 @@ describe('single answers of the form a link opens (Tobias 2026-12-26)', () => {
     expect(made).toEqual({
       ok: true,
       fragment:
-        '#stammdaten=1&formular=personalfragebogen&feld.agBefristet=nein&feld.agUrlaubstage=28.0&firma=Beispiel+GmbH',
+        '#stammdaten=1&formular=personalfragebogen&feld.agBefristet=nein&feld.agUrlaubstage=28.0&firma=Beispiel+GmbH&ende=3',
     });
     expect(made.ok && parseMasterDataFragment(made.fragment)).toEqual({
       ok: true,

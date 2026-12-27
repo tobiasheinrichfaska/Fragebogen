@@ -12,10 +12,13 @@ import {
   daysWithoutHours,
   hasValue,
   isLostKind,
+  isHourly,
   isSalaried,
   personName,
   readPayroll,
+  samePerson,
   usualRate,
+  type PayrollColumn,
   type PayrollRow,
   type PayrollTable,
 } from './payrollTable';
@@ -76,14 +79,62 @@ function hoursWithoutRate({ columns }: PayrollTable, row: PayrollRow): string[] 
   });
 }
 
-/** Holidays or sickness of somebody paid by the hour without the hours lost. */
-function absenceWithoutHours({ columns }: PayrollTable, row: PayrollRow): string[] {
+/** Holidays or sickness of somebody paid by the hour without the hours lost: "Krankheit 1 Tag". */
+export function absenceWithoutHours({ columns }: PayrollTable, row: PayrollRow): string[] {
   return ABSENCE_IDS.flatMap((absence) => {
     const days = daysWithoutHours(columns, row, absence);
     if (days === null) return [];
     const count = `${cellText(absence, days)} ${days === '1.0' ? 'Tag' : 'Tage'}`;
     return [`${absence === 'krank' ? 'Krankheit' : 'Urlaub'} ${count}`];
   });
+}
+
+/** Whether a stored number is there and not 0. */
+const isAmount = (value: string | null): boolean => value !== null && /[1-9]/.test(value);
+
+/** Days of absence of somebody who has neither a salary nor a rate nor any other value. */
+function absenceWithoutPay({ columns }: PayrollTable, row: PayrollRow): string[] {
+  const other = columns.some((column) => isAmount(cellOf(row, column).value));
+  if (other || isHourly(columns, row)) return [];
+  // A salary of last month that is gone has its own hint.
+  if (Object.keys(row.before).length > 0) return [];
+  return ABSENCE_IDS.flatMap((id) => {
+    const { value } = cellOf(row, id);
+    if (value === null || !isAmount(value)) return [];
+    const count = cellText(id, value);
+    return [
+      `${id === 'krank' ? 'Krankheit' : 'Urlaub'} ${count} ${count === '1' ? 'Tag' : 'Tage'}`,
+    ];
+  });
+}
+
+/** Surcharges with more hours than were worked: they lie within them. */
+function longSurcharges({ columns }: PayrollTable, row: PayrollRow): string[] {
+  if (isSalaried(columns, row)) return [];
+  const hours = (kind: PayrollColumn['kind']) =>
+    columns.flatMap((column) => {
+      const { value } = cellOf(row, column);
+      return column.kind === kind && value !== null
+        ? [{ column, value, count: Math.round(Number(value) * 100) }]
+        : [];
+    });
+  const worked = hours('stunden').reduce((sum, { count }) => sum + count, 0);
+  if (worked === 0) return [];
+  return hours('zuschlag').flatMap(({ column, value, count }) =>
+    count > worked
+      ? [
+          `${columnTitle(column)} ${germanNumber(value)} Std. bei ${germanNumber((worked / 100).toFixed(2))} Std. Arbeit`,
+        ]
+      : [],
+  );
+}
+
+/** Days of sickness typed as a sum: nobody can tell from it when the sickness began. */
+function sickWithoutDate(row: PayrollRow): string[] {
+  const { value, linked } = cellOf(row, 'krank');
+  if (value === null || linked || !isAmount(value)) return [];
+  const count = cellText('krank', value);
+  return [`${count} ${count === '1' ? 'Tag' : 'Tage'}`];
 }
 
 /** A salary of last month that is gone: easily deleted by mistake, and nobody would miss it. */
@@ -144,6 +195,24 @@ export function payrollHints(
     'Bei Stundenlohn braucht die Lohnabrechnung zu Urlaub und Krankheit auch die ausgefallenen Stunden.',
     perPerson((row) => absenceWithoutHours(table, row)),
   );
+  // Late values stand beside the pay of the month before: nothing is missing there.
+  if (field.supplements === undefined) {
+    add(
+      'payrollNoPay',
+      'Für diese Personen stehen nur Fehltage da, aber weder ein Gehalt noch ein Stundensatz. Bitte ergänzen.',
+      perPerson((row) => absenceWithoutPay(table, row)),
+    );
+    add(
+      'payrollSurcharge',
+      'Es sind mehr Stunden mit Zuschlag als gearbeitete Stunden eingetragen. Bitte prüfen.',
+      perPerson((row) => longSurcharges(table, row)),
+    );
+  }
+  add(
+    'payrollSickDate',
+    'Krankheitstage ohne Datum. Für den Abruf der Krankmeldung braucht die Lohnabrechnung den ersten Krankheitstag: Bitte tragen Sie die Tage im Kalender ein, oder nennen Sie den Beginn bei den Besonderheiten.',
+    perPerson(sickWithoutDate),
+  );
   add(
     'payrollLostSalary',
     'Bei festem Gehalt läuft das Gehalt bei Urlaub und Krankheit weiter. Bitte prüfen, ob die Stunden daneben gemeint sind.',
@@ -185,13 +254,11 @@ export function payrollHints(
 }
 
 function samePersons({ rows }: PayrollTable): string[] {
-  const count = new Map<string, { name: string; times: number }>();
+  const found: { row: PayrollRow; name: string; times: number }[] = [];
   rows.forEach((row, i) => {
-    const key = row.number ?? row.name?.toLocaleLowerCase('de-DE');
-    if (key === undefined) return;
-    const known = count.get(key);
+    const known = found.find((other) => samePerson(other.row, row));
     if (known) known.times++;
-    else count.set(key, { name: shortLabel(personName(row, i)), times: 1 });
+    else found.push({ row, name: shortLabel(personName(row, i)), times: 1 });
   });
-  return [...count.values()].flatMap(({ name, times }) => (times > 1 ? [`${name}.`] : []));
+  return found.flatMap(({ name, times }) => (times > 1 ? [`${name}.`] : []));
 }

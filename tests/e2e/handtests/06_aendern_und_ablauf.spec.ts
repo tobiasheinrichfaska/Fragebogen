@@ -1113,10 +1113,11 @@ test('the link preselects any other question, says what it leaves out, and answe
   await form.locator('#master-opens').selectOption('personalfragebogen');
   const link = await linkOf(form).inputValue();
   expect(fragmentOf(link)).toBe(
-    '#stammdaten=1&formular=personalfragebogen&feld.agUrlaubstage=28.0&firma=Beispiel+Gastro+GmbH',
+    '#stammdaten=1&formular=personalfragebogen&feld.agUrlaubstage=28.0&firma=Beispiel+Gastro+GmbH&ende=2',
   );
   // Read in again it is all there.
-  await form.locator('#master-paste').fill(`${link}&feld.gibtEsNicht=x`);
+  const withUnknown = link.replace(/&ende=2$/, '&feld.gibtEsNicht=x&ende=3');
+  await form.locator('#master-paste').fill(withUnknown);
   await button(form, 'Einlesen').click();
   await expect(form).toContainText('Link eingelesen: 3 Angaben.');
   await expect(days.getByRole('textbox')).toHaveValue('28,0');
@@ -1126,7 +1127,7 @@ test('the link preselects any other question, says what it leaves out, and answe
   await expect(unknown).toHaveCount(0);
   await expect(linkOf(form)).toHaveValue(link);
 
-  const opened = await openInNewTab(page, `${link}&feld.gibtEsNicht=x`);
+  const opened = await openInNewTab(page, withUnknown);
   // Not dropped without a word.
   await expect(note(opened.app, 'nicht vorbelegen lassen: gibtEsNicht.')).toBeVisible();
   await button(opened.app, 'Ich bin: Arbeitgeber').click();

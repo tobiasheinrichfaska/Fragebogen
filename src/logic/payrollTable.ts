@@ -420,23 +420,37 @@ function sameWageTypes(
 
 /**
  * The columns with those of `more` they lack, e.g. a wage type the Kanzlei has put into the link since
- * last month. A number the own column lacks is taken over; everything else stays as it is.
+ * last month. A number the own column lacks is taken over; everything else stays as it is. `left`: those
+ * a full table has no room for, to be named.
  */
 export function joinColumns(
   own: readonly PayrollColumn[],
   more: readonly PayrollColumn[],
-): PayrollColumn[] {
+): { columns: PayrollColumn[]; left: PayrollColumn[] } {
   const known = sameWageTypes(own, more);
   const joined = own.map((column) => {
     const number = known.get(column.id)?.number;
     return column.number === null && number ? { ...column, number } : column;
   });
   const taken = new Set(known.values());
+  const left: PayrollColumn[] = [];
   for (const column of more.filter((other) => !taken.has(other))) {
-    if (joined.length >= MAX_PAYROLL_COLUMNS) break;
-    joined.push(isLostKind(column.kind) ? column : { ...column, id: nextColumnId(joined) });
+    const next = isLostKind(column.kind) ? column : { ...column, id: nextColumnId(joined) };
+    // Hours bring the two columns of absence along: they need room, too.
+    if (completeColumns([...joined, next]).length <= MAX_PAYROLL_COLUMNS) joined.push(next);
+    // Without the hours nobody misses the columns of absence.
+    else if (!isLostKind(column.kind)) left.push(column);
   }
-  return completeColumns(joined);
+  return { columns: completeColumns(joined), left };
+}
+
+/** Wage types a full table has no room for, as a message; undefined without any. */
+export function columnsLeftOut(left: readonly PayrollColumn[]): string | undefined {
+  if (left.length === 0) return undefined;
+  const names = left.map((column) => `„${columnTitle(column)}“`).join(', ');
+  return left.length === 1
+    ? `Die Lohnart ${names} passt nicht mehr in die Lohntabelle (höchstens ${MAX_PAYROLL_COLUMNS}). Bitte nennen Sie sie bei den Besonderheiten.`
+    : `Die Lohnarten ${names} passen nicht mehr in die Lohntabelle (höchstens ${MAX_PAYROLL_COLUMNS}). Bitte nennen Sie sie bei den Besonderheiten.`;
 }
 
 /** The columns as text for the bookmark link, one a line: "1000 Stundenlohn; Stunden". */
@@ -471,7 +485,7 @@ export function columnsFromText(text: string): PayrollColumn[] | undefined {
     const wage = named === undefined ? line : line.slice(0, at).trim();
     const match = /^(?:(\d{1,10})\s+)?(\S.*)$/.exec(wage);
     const label = match?.[2] ?? '';
-    if (label === '' || label.length > MAX_WAGE_LABEL) return undefined;
+    if (label === '' || Array.from(label).length > MAX_WAGE_LABEL) return undefined;
     const guessed = kindFrom(label);
     const twice = (one: PayrollKind) =>
       isLostKind(one) && columns.some((column) => column.kind === one);
@@ -532,7 +546,8 @@ export function awaitsMonth(value: FieldValue | undefined): boolean {
   );
 }
 
-const samePerson = (a: PayrollRow, b: PayrollRow): boolean =>
+/** By number where both have one, else by name. */
+export const samePerson = (a: PayrollRow, b: PayrollRow): boolean =>
   a.number !== null && b.number !== null
     ? a.number === b.number
     : a.name !== null && b.name !== null && folded(a.name) === folded(b.name);
@@ -545,7 +560,7 @@ const samePerson = (a: PayrollRow, b: PayrollRow): boolean =>
  * their row: a removed row's id is given again.
  */
 export function supplementOf(report: PayrollTable, own: PayrollTable): PayrollTable {
-  const columns = joinColumns(own.columns, report.columns);
+  const { columns } = joinColumns(own.columns, report.columns);
   const same = sameWageTypes(report.columns, columns);
   const rows = [...own.rows];
   const known = [...own.rows];
@@ -565,7 +580,14 @@ export function supplementOf(report: PayrollTable, own: PayrollTable): PayrollTa
           return column ? [[column.id, rate]] : [];
         }),
       );
-    const former = Object.keys(person.before).length > 0 ? person.before : person.cells;
+    const reported = Object.keys(person.before).length > 0;
+    const former = reported ? person.before : person.cells;
+    // A rate for holidays or sickness that is new this month was not last month's.
+    const newlyLost = (id: string) =>
+      reported && person.before[id] === undefined && isLostKind(id as PayrollKind);
+    const current = Object.fromEntries(
+      Object.entries(person.rates).filter(([id]) => !newlyLost(id)),
+    );
     const salaried = isSalaried(report.columns, { cells: former });
     rows.push({
       rowId: `r${++last}`,
@@ -573,7 +595,7 @@ export function supplementOf(report: PayrollTable, own: PayrollTable): PayrollTa
       name: person.name,
       leaves: false,
       cells: {},
-      rates: salaried ? {} : inOwn({ ...person.rates, ...lastMonth }),
+      rates: salaried ? {} : inOwn({ ...current, ...lastMonth }),
       // A rate corrected afterwards shows what it was; one of this month alone is no former one.
       before: salaried ? {} : inOwn(lastMonth),
       days: [],
@@ -694,7 +716,8 @@ export function payrollExcess(value: FieldValue | undefined): string | undefined
   }
   const long = [
     ...columns.flatMap(({ id, number, label }) => [id, number ?? '', label]),
-    ...rows.flatMap(({ number, name, cells, rates, before }) => [
+    ...rows.flatMap(({ rowId, number, name, cells, rates, before }) => [
+      rowId,
       number ?? '',
       name ?? '',
       ...Object.values(cells),

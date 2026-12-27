@@ -90,6 +90,20 @@ const list = (value: unknown): Json[] => (Array.isArray(value) ? (value as Json[
 export const nobodyYet = (field: FieldDefinition, value: FieldValue | undefined) =>
   field.type === 'payrollTable' && list((value as Json | null | undefined)?.rows).length === 0;
 
+/** Last month's people and pay, and nothing of this month yet: the interview still comes to it. */
+export const onlyLastMonth = (
+  field: FieldDefinition | undefined,
+  value: FieldValue | undefined,
+) => {
+  const rows = list((value as Json | null | undefined)?.rows);
+  if (field?.type !== 'payrollTable' || rows.length === 0) return false;
+  return rows.every((row) => {
+    const before = row.before as Json;
+    const cells = Object.entries(row.cells as Json);
+    return list(row.days).length === 0 && cells.every(([id, cell]) => before[id] === cell);
+  });
+};
+
 /** Required and empty, or a table with an incomplete row: what stands between the role and signing. */
 export function missingIds(definition: FormDefinition, role: string, data: Data): string[] {
   const shown = visibleIds(definition, role, data);
@@ -362,11 +376,13 @@ const holdsKey = (field: FieldDefinition) =>
 
 /**
  * The key under which a link for this form preselects any other single answer (Tobias 2026-12-26): of a
- * station that prepares the questionnaire, nothing that comes from another station.
+ * station that prepares the questionnaire, nothing that comes from another station. Not the month, which is
+ * another one each time, nor the days one helper works (audit 2026-12-27).
  */
 export function singleKey(definition: FormDefinition, field: FieldDefinition): string | undefined {
   if (holdsKey(field) || field.fromRole || field.computed) return undefined;
   if (['repeatGroup', 'payrollTable', 'calendar', 'file'].includes(field.type)) return undefined;
+  if (field.carryOver === 'nextMonth' || field.id === 'agKurzfristigArbeitstage') return undefined;
   const role = definition.roles.find((r) => r.id === field.role);
   const prepares =
     definition.roles.length === 1 ||
@@ -414,17 +430,33 @@ export function otherFirm(q: Questionnaire, definition: FormDefinition, record: 
 }
 
 /**
- * „Fortsetzen“ with a link of this visit: its data beside the kept ones, nothing if they differ. A
- * single answer that differs says nothing about the firm: the link opened now holds.
+ * „Fortsetzen“ with a link of this visit: its data beside the kept ones, nothing if they differ. If one of
+ * its single answers differs from the kept or given ones, it is another template: none of them comes in,
+ * because nobody would be asked about them (audit 2026-12-27).
  */
 export function joined(
   q: Questionnaire,
   definition: FormDefinition,
   kept: LinkData,
-  visit: LinkData,
+  opened: LinkData,
 ): Record<string, FieldValue> | undefined {
-  const news = ([key]: [string, FieldValue]) =>
-    key.startsWith('feld.') || !Object.hasOwn(kept, key);
+  const single = (key: string) => key.startsWith('feld.');
+  const otherTemplate = Object.entries(opened).some(([key, value]) => {
+    if (!single(key)) return false;
+    if (Object.hasOwn(kept, key) && !same(kept[key], value)) return true;
+    const field = definition.sections
+      .flatMap((section) => section.fields)
+      .find((f) => singleKey(definition, f) === key);
+    const part = field && versions(q, field.role).at(-1);
+    const here = (field && part?.data[field.id]) ?? null;
+    if (!field || here === null || part?.preset?.[field.id] === 'initial') return false;
+    const theirs = linkAnswer(field, { key }, opened);
+    return theirs !== undefined && !same(theirs, here);
+  });
+  const visit = Object.fromEntries(
+    Object.entries(opened).filter(([key]) => !otherTemplate || !single(key)),
+  );
+  const news = ([key]: [string, FieldValue]) => !Object.hasOwn(kept, key);
   const added = Object.entries(visit).filter(news);
   const differs = Object.entries(visit).some(
     ([key, value]) => !news([key, value]) && !same(kept[key], value),

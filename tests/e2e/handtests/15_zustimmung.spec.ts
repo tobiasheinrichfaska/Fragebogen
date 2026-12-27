@@ -99,3 +99,28 @@ test('Zustimmung: the Kanzlei prefills, the client consents and signs, the PDF s
   expect(text).not.toContain('Sie haben die gemeinsame Einkommensteuererklärung');
   await expectQuiet(page, found);
 });
+
+// Quality audit 2026-12-27: reached by Tab, a box with several lines stayed behind the button row in
+// Chromium, and what was typed could not be seen.
+test('a box with several lines reached by Tab stands above the buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const { found, app } = await openApp(page);
+  await press(app, FORM);
+  await press(app, `Ich bin: ${CLIENT}`);
+  const question = 'Möchten Sie Einschränkungen zu Ihrer Zustimmung angeben?';
+  for (let i = 0; i < 10 && (await heading(app)) !== question; i++) {
+    const skip = app.locator('.nav button:not(.slot)', { hasText: 'Vorerst überspringen' });
+    await next(app, (await skip.count()) > 0 ? 'Vorerst überspringen' : 'Weiter');
+  }
+  await at(app, question);
+  const box = app.locator('.question textarea');
+  for (let i = 0; i < 4; i++) {
+    if (await box.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(box).toBeFocused();
+  const bottom = await box.evaluate((element) => element.getBoundingClientRect().bottom);
+  const row = await app.locator('.nav').evaluate((element) => element.getBoundingClientRect().top);
+  expect(bottom).toBeLessThanOrEqual(row + 1);
+  await expectQuiet(page, found);
+});

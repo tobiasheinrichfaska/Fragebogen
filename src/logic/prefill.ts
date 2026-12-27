@@ -28,6 +28,7 @@ import type {
 } from './model';
 import { ROW_ID_KEY } from './normalize';
 import {
+  columnsLeftOut,
   DEFAULT_COLUMNS,
   isUnanswered,
   joinColumns,
@@ -67,6 +68,8 @@ export interface PrefillReport {
    * still open (its condition rests on a part not sealed yet).
    */
   leftOut?: { fields: FieldId[]; reason: 'notNeeded' | 'undecided' };
+  /** Wage types of the table here that the one taken over has no room for, as German text. */
+  columnsLeft?: string;
   /** Values here that another role's sealed part replaced or withdrew, as German text. */
   decided?: string[];
   /** Set when the role was not touched at all, e.g. because its part is already sealed. */
@@ -115,14 +118,15 @@ function takenOver(origin: FieldDefinition, field: FieldDefinition, value: Field
 }
 
 /** The table taken over with the wage types this one already has, from the link or typed. */
-function withOwnColumns(taken: FieldValue, present: FieldValue, fromLink: boolean): FieldValue {
+function withOwnColumns(taken: FieldValue, present: FieldValue, fromLink: boolean) {
   const usual = new Set(DEFAULT_COLUMNS.map((column) => canonicalize({ ...column })));
   const own = readPayroll(present).columns.filter(
     // The columns every table begins with say nothing unless the link gave them.
     (column) => fromLink || !usual.has(canonicalize({ ...column })),
   );
   const table = readPayroll(taken);
-  return storedPayroll({ ...table, columns: joinColumns(table.columns, own) });
+  const { columns, left } = joinColumns(table.columns, own);
+  return { value: storedPayroll({ ...table, columns }), left: columnsLeftOut(left) };
 }
 
 /**
@@ -225,10 +229,12 @@ export function prefillFrom(
       }
       const carriedOver = takenOver(origin, field, value);
       if (carriedOver === null) continue;
-      const taken =
+      const joined =
         field.type === 'payrollTable' && present !== null
           ? withOwnColumns(carriedOver, present, preset === 'link')
-          : carriedOver;
+          : undefined;
+      if (joined?.left !== undefined) report.columnsLeft = joined.left;
+      const taken = joined?.value ?? carriedOver;
       let result = setValue(q, targetForm, role.id, field.id, taken);
       // Rows taken over answer the yes/no question that opens their table: continuing absences
       // mean there are absences this month, too.
@@ -345,6 +351,7 @@ export function describePrefill(
     for (const skip of report.skipped) {
       lines.push(`${role} – „${label(skip.fieldId)}“ nicht übernommen: ${skip.reason}`);
     }
+    if (report.columnsLeft !== undefined) lines.push(`${role}: ${report.columnsLeft}`);
     lines.push(...(report.decided ?? []).map((note) => `${role}: ${note}`));
   }
   return { applied: reports.reduce((sum, r) => sum + r.applied.length, 0), lines };

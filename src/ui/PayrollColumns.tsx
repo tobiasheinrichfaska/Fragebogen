@@ -138,8 +138,8 @@ export function PayrollColumns({ id, columns, onChange, onRemove, error }: Props
           Die Tabelle hat damit diese Spalten:{' '}
           {draftCells(columns)
             .map(({ name }) => name)
-            .join('; ')}
-          .
+            .join('; ')
+            .replace(/\.?$/, '.')}
         </p>
       )}
     </div>

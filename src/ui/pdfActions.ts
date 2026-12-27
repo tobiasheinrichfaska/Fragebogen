@@ -15,6 +15,7 @@ import {
   editClues,
   EDIT_CLUE_MESSAGES,
   imageFileToRgba,
+  MAX_SCAN_PAGES,
   pageLimitNote,
   passwordIssue,
   readPdfText,
@@ -622,6 +623,8 @@ export async function openPdfOrImage(
     }
     // No readable data lines: a scan (recognised text spoils them) or a print-to-PDF. Look for the QR
     // codes on the pages.
+    const scanLimit = pageLimitNote(text.pages, MAX_SCAN_PAGES);
+    const scanNotes = scanLimit === undefined ? [] : [scanLimit];
     const scan = await renderPdfPages(library, bytes, readQrCodes, password);
     const payloads = scan.results.flat();
     const printed = lines.issue === 'notFound';
@@ -632,12 +635,12 @@ export async function openPdfOrImage(
             message: {
               tone: 'error',
               text: DATA_LINES_MESSAGES[lines.issue],
-              detail: [...lines.detail, ...limitNotes],
+              detail: [...lines.detail, ...scanNotes],
             },
           }
         : fromQr(payloads, registry, arrival, DATA_LINES_MESSAGES.notFound, collected, [
             ...(printed ? [] : [DATA_LINES_UNREADABLE]),
-            ...limitNotes,
+            ...scanNotes,
           ]);
     if (result.kind === 'session') return result;
     // Codes are missing: perhaps because a picture of the scan could not be read (audit 2026-12-26).

@@ -8,7 +8,7 @@
 // result is still untrusted and goes through applyMasterData (setValue) like typed input.
 import { FORM_ID } from './formDefinition';
 import { fieldOfKey, LINK_KEY, type MasterData } from './masterData';
-import { MASTER_DATA_FORM_KEY } from './model';
+import { MASTER_DATA_END_KEY, MASTER_DATA_FORM_KEY } from './model';
 
 const MARKER = 'stammdaten';
 export const MASTER_DATA_LINK_VERSION = '1';
@@ -27,7 +27,8 @@ export type MasterDataLinkIssue =
   | 'formMissing'
   | 'duplicateKey'
   | 'emptyValue'
-  | 'unreadableValue';
+  | 'unreadableValue'
+  | 'cutOff';
 
 export const MASTER_DATA_LINK_MESSAGES: Readonly<Record<MasterDataLinkIssue, string>> = {
   tooLong: 'Der Link ist zu lang für Stammdaten. Bitte einen neuen Link erzeugen.',
@@ -40,7 +41,13 @@ export const MASTER_DATA_LINK_MESSAGES: Readonly<Record<MasterDataLinkIssue, str
   duplicateKey: 'Der Link enthält eine Angabe doppelt.',
   emptyValue: 'Der Link enthält eine leere Angabe.',
   unreadableValue: 'Der Link ist beschädigt: Eine Angabe lässt sich nicht lesen.',
+  cutOff:
+    'Der Link ist unvollständig: Am Ende fehlt etwas, zum Beispiel weil ihn ein Programm abgeschnitten hat. Bitte den ganzen Link öffnen.',
 };
+
+const isReserved = (key: string) => key === MASTER_DATA_FORM_KEY || key === MASTER_DATA_END_KEY;
+const holdsSingle = (data: MasterData) =>
+  Object.keys(data).some((key) => fieldOfKey(key) !== undefined);
 
 /** What URLSearchParams yields for a broken percent-encoding. */
 const REPLACEMENT_CHARACTER = '\u{FFFD}';
@@ -67,7 +74,7 @@ export function masterDataFragment(data: MasterData, form?: string): MasterDataL
     if (typeof value !== 'string') {
       throw new RangeError(`Master datum "${key}" is not a text value`);
     }
-    if (!LINK_KEY.test(key) || key === MASTER_DATA_FORM_KEY) {
+    if (!LINK_KEY.test(key) || isReserved(key)) {
       return { ok: false, issue: 'invalidKey', detail: [key] };
     }
     // The same field id may ask something else in another form.
@@ -77,6 +84,9 @@ export function masterDataFragment(data: MasterData, form?: string): MasterDataL
     if (value === '') return { ok: false, issue: 'emptyValue', detail: [key] };
     params.append(key, value);
   }
+  // Cut off in the middle of an amount, it would still read, and nobody is asked for the amount again
+  // (audit 2026-12-27).
+  if (holdsSingle(data)) params.append(MASTER_DATA_END_KEY, String(entries.length));
   const fragment = `#${params.toString()}`;
   return fragment.length > MASTER_DATA_LINK_MAX_LENGTH
     ? { ok: false, issue: 'tooLong', detail: [String(fragment.length)] }
@@ -100,7 +110,13 @@ export function fragmentOf(pasted: string): string {
 }
 
 export type ParsedMasterDataLink =
-  | { ok: true; data: MasterData | undefined; form?: string }
+  | {
+      ok: true;
+      data: MasterData | undefined;
+      form?: string;
+      /** Set for a link with single answers that does not say where it ends: made before 2026-12-27, or cut off. */
+      endMissing?: true;
+    }
   | { ok: false; issue: MasterDataLinkIssue; detail: readonly string[] };
 
 /**
@@ -126,9 +142,7 @@ export function parseMasterDataFragment(hash: string): ParsedMasterDataLink {
   if (form !== undefined && !FORM_ID.test(form)) {
     return { ok: false, issue: 'invalidKey', detail: [MASTER_DATA_FORM_KEY] };
   }
-  const keys = [...new Set(params.keys())].filter(
-    (key) => key !== MARKER && key !== MASTER_DATA_FORM_KEY,
-  );
+  const keys = [...new Set(params.keys())].filter((key) => key !== MARKER && !isReserved(key));
   if (keys.length > MASTER_DATA_LINK_MAX_KEYS) {
     return { ok: false, issue: 'tooManyKeys', detail: [String(keys.length)] };
   }
@@ -146,5 +160,14 @@ export function parseMasterDataFragment(hash: string): ParsedMasterDataLink {
     }
     data[key] = value;
   }
-  return { ok: true, data, ...(form === undefined ? {} : { form }) };
+  const ends = params.getAll(MASTER_DATA_END_KEY);
+  if (ends.length > 0 && (ends.length > 1 || ends[0] !== String(keys.length))) {
+    return { ok: false, issue: 'cutOff', detail: [] };
+  }
+  return {
+    ok: true,
+    data,
+    ...(form === undefined ? {} : { form }),
+    ...(ends.length === 0 && holdsSingle(data) ? { endMissing: true as const } : {}),
+  };
 }

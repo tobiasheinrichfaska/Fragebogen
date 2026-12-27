@@ -36,6 +36,7 @@ import {
   joinColumns,
   readPayroll,
   storedPayroll,
+  type PayrollColumn,
 } from './payrollTable';
 import {
   currentPart,
@@ -92,11 +93,22 @@ const NOT_SINGLE: ReadonlySet<FieldType> = new Set([
 ]);
 
 /**
+ * Questions about one person or case whose published version does not say so (`personal`): the days one
+ * helper worked, kept for the next one, gave a wrong proposal without a word (audit 2026-12-27).
+ */
+const ONE_PERSON_ONLY: Readonly<Record<string, readonly FieldId[]>> = {
+  personalfragebogen: ['agKurzfristigArbeitstage'],
+};
+const isOnePersonOnly = (definition: FormDefinition, id: FieldId): boolean =>
+  new Map(Object.entries(ONE_PERSON_ONLY)).get(definition.id)?.includes(id) === true;
+
+/**
  * The questions a link may preselect by their id (`fieldKey`): the single answers of the stations that
  * prepare the questionnaire — those with master data and the one that hands it on (`organiserOf`).
  * Never those of the person who only declares for themself: that part is their own statement, and
  * data of a person do not belong in a bookmark. Not a question with a key of its own, and none whose
- * answer comes from another station (`fromRole`, e.g. the employee's name at the employer).
+ * answer comes from another station (`fromRole`, e.g. the employee's name at the employer). Not a month
+ * that moves on with every report either: the link would keep it for good.
  */
 export function presettableFields(definition: FormDefinition): FieldDefinition[] {
   const fields = definition.sections.flatMap((section) => section.fields);
@@ -110,6 +122,8 @@ export function presettableFields(definition: FormDefinition): FieldDefinition[]
       !NOT_SINGLE.has(field.type) &&
       field.computed === undefined &&
       field.fromRole === undefined &&
+      field.carryOver !== 'nextMonth' &&
+      !isOnePersonOnly(definition, field.id) &&
       masterDataKeysOf(field).length === 0,
   );
 }
@@ -132,9 +146,7 @@ export function linkDataFor(
   formId: string,
 ): MasterData | undefined {
   if (link.data === undefined || link.form === formId) return link.data;
-  return Object.fromEntries(
-    Object.entries(link.data).filter(([key]) => fieldOfKey(key) === undefined),
-  );
+  return withoutSingle(link.data);
 }
 
 /** The fields the record has a value for, as far as the form can use it. */
@@ -307,6 +319,8 @@ export interface Template {
   personal: FieldId[];
   /** Answered, but not in it, because a link cannot carry a table. */
   tables: FieldId[];
+  /** Answered, but not in it, because the link has a key for this answer in other cases only. */
+  otherCase: FieldId[];
 }
 
 /**
@@ -329,33 +343,54 @@ export function templateOf(
     latest.sections.flatMap((section) => section.fields).map((field) => [field.id, field]),
   );
   const kept = Object.entries(remembered).filter(
-    ([key]) => !Object.hasOwn(RETIRED_MASTER_DATA, key),
+    ([key]) =>
+      !Object.hasOwn(RETIRED_MASTER_DATA, key) && !isOnePersonOnly(latest, fieldOfKey(key) ?? ''),
   );
-  const template: Template = { data: Object.fromEntries(kept), personal: [], tables: [] };
+  const template: Template = {
+    data: Object.fromEntries(kept),
+    personal: [],
+    tables: [],
+    otherCase: [],
+  };
   const stations = preparing(latest);
   for (const { id: role } of definition.roles) {
     const part = currentPart(questionnaire, role);
     if (!part || !stations.has(role)) continue;
     const untold = unseen(role);
-    for (const [key, value] of Object.entries(masterDataOf(definition, role, part.data, untold))) {
-      if (!Object.hasOwn(RETIRED_MASTER_DATA, key)) template.data[key] = value;
-    }
+    const valueOf = visibleValues(definition, role, part.data);
+    const own = masterDataOf(definition, role, part.data, untold);
     const visible = visibility(definition, role, part.data);
     for (const field of fieldsOfRole(definition, role)) {
       if (visible.get(field.id) !== true) continue;
       // What stands here now replaces the link's value, also where that is nothing any more.
       Reflect.deleteProperty(template.data, fieldKey(field.id));
+      const key = masterDataKeyFor(field, valueOf)?.key;
+      // A preselection nobody has looked at says nothing against the link's value.
+      if (key !== undefined && !untold.has(field.id)) Reflect.deleteProperty(template.data, key);
       const value = part.data[field.id] ?? null;
       const target = newest.get(field.id);
       if (value === null || target === undefined || untold.has(field.id)) continue;
-      if (target.personal === true || target.fromRole !== undefined) {
+      if (
+        target.personal === true ||
+        target.fromRole !== undefined ||
+        isOnePersonOnly(latest, field.id)
+      ) {
         if (!same(value, target.initial ?? null)) template.personal.push(field.id);
       } else if (field.type === 'repeatGroup') {
         if (Array.isArray(value) && value.length > 0) template.tables.push(field.id);
       } else if (open.has(field.id)) {
         const text = linkValue(value);
         if (typeof text === 'string' && text !== '') template.data[fieldKey(field.id)] = text;
+      } else if (
+        masterDataKeysOf(target).length > 0 &&
+        !(key !== undefined && Object.hasOwn(own, key)) &&
+        !same(value, target.initial ?? null)
+      ) {
+        template.otherCase.push(field.id);
       }
+    }
+    for (const [key, value] of Object.entries(own)) {
+      if (!Object.hasOwn(RETIRED_MASTER_DATA, key)) template.data[key] = value;
     }
   }
   return template;
@@ -389,11 +424,36 @@ export function holdsOtherMasterData(
   });
 }
 
+const withoutSingle = (record: MasterData): MasterData =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => fieldOfKey(key) === undefined));
+
+/**
+ * The link's data for a questionnaire opened from a file or continued: without its single answers
+ * (`fieldKey`) where one of them differs from what stands there, because the link is another template then.
+ */
+export function withoutOtherTemplate(
+  questionnaire: Questionnaire,
+  { definition }: RegisteredForm,
+  record: MasterData,
+): MasterData {
+  const differs = presettableFields(definition).some((field) => {
+    const key = fieldKey(field.id);
+    const part = currentPart(questionnaire, field.role);
+    const present = part?.data[field.id] ?? null;
+    if (!Object.hasOwn(record, key) || present === null) return false;
+    if (presetOf(part, field.id) === 'initial') return false;
+    const given = normalizeFieldValue(field, storedValue(field, record[key]));
+    return given.ok && !same(present, given.value);
+  });
+  return differs ? withoutSingle(record) : record;
+}
+
 /**
  * The master data of a questionnaire continued: those of the link it was begun with (`kept`) with
  * what the link opened now (`visit`) adds. Undefined where the two contradict each other, or the
- * questionnaire holds other values for what `visit` adds: then they may be another firm's. Of two
- * single answers (`fieldKey`) that differ the one of the link opened now holds.
+ * questionnaire holds other values for what `visit` adds: then they may be another firm's. The single
+ * answers (`fieldKey`) of a link that says something else there belong to another template: none of
+ * them goes into this questionnaire, where nobody would be asked about them (audit 2026-12-27).
  */
 export function joinedMasterData(
   kept: MasterData,
@@ -402,9 +462,15 @@ export function joinedMasterData(
   form: RegisteredForm,
 ): MasterData | undefined {
   const added: MasterData = {};
-  for (const [key, value] of Object.entries(visit)) {
-    if (!Object.hasOwn(kept, key) || fieldOfKey(key) !== undefined) added[key] = value;
-    else if (!same(value, kept[key] ?? null)) return undefined;
+  const differs = (key: string, value: FieldValue) =>
+    Object.hasOwn(kept, key) && !same(value, kept[key] ?? null);
+  const other = Object.entries(visit).some(
+    ([key, value]) => fieldOfKey(key) !== undefined && differs(key, value),
+  );
+  const visited = other ? withoutSingle(visit) : withoutOtherTemplate(questionnaire, form, visit);
+  for (const [key, value] of Object.entries(visited)) {
+    if (!Object.hasOwn(kept, key)) added[key] = value;
+    else if (differs(key, value)) return undefined;
   }
   return holdsOtherMasterData(questionnaire, form, added) ? undefined : { ...kept, ...added };
 }
@@ -462,6 +528,10 @@ export type MasterDataResult =
       cleared: FieldId[];
       /** Fields that already had an answer; the answer is kept. */
       kept: FieldId[];
+      /** Those of them whose answer is another than the link's. */
+      differing: FieldId[];
+      /** Wage types of the link the table has no room for. */
+      columnsLeft: PayrollColumn[];
       /** Remembered values the form refused (e.g. wrong format) — to be shown to the user. */
       skipped: MasterDataSkip[];
     }
@@ -478,10 +548,10 @@ const holdsFor = (key: MasterDataKey, value: FieldValue, fill: MasterDataFill | 
  * A payroll table with the wage types of the link it lacks: the Kanzlei may have added some since last
  * month. Only once, so a column somebody removes afterwards stays away.
  */
-function withLinkColumns(present: FieldValue, linked: unknown): FieldValue {
+function withLinkColumns(present: FieldValue, linked: unknown) {
   const table = readPayroll(present);
-  const columns = joinColumns(table.columns, readPayroll(linked).columns);
-  return storedPayroll({ ...table, columns });
+  const { columns, left } = joinColumns(table.columns, readPayroll(linked).columns);
+  return { table: storedPayroll({ ...table, columns }), left };
 }
 
 const same = (a: FieldValue, b: FieldValue) => JSON.stringify(a) === JSON.stringify(b);
@@ -510,6 +580,8 @@ export function applyMasterData(
   const applied: FieldId[] = [];
   const cleared: FieldId[] = [];
   const kept: FieldId[] = [];
+  const differing: FieldId[] = [];
+  const columnsLeft: PayrollColumn[] = [];
   const skipped: MasterDataSkip[] = [];
   const presettable = new Set(presettableFields(definition).map((field) => field.id));
   for (const field of fieldsOfRole(definition, role)) {
@@ -541,10 +613,17 @@ export function applyMasterData(
       // An answer — given or changed — is never touched (Tobias 2026-11-14).
       if (target !== undefined && fill?.state !== 'released') {
         // Filled from this link before, the table lacks only what somebody took out.
-        const joined =
+        const linked = storedValue(field, stored[target.key]);
+        const more =
           field.type === 'payrollTable' && fill?.state !== 'filled'
-            ? withLinkColumns(present, storedValue(field, stored[target.key]))
-            : present;
+            ? withLinkColumns(present, linked)
+            : undefined;
+        columnsLeft.push(...(more?.left ?? []));
+        const joined = more?.table ?? present;
+        if (field.type !== 'payrollTable') {
+          const given = normalizeFieldValue(field, linked);
+          if (given.ok && !same(present, given.value)) differing.push(field.id);
+        }
         const result = same(joined, present)
           ? undefined
           : setValue(q, form, role, field.id, joined);
@@ -607,5 +686,15 @@ export function applyMasterData(
       fills[field.id] = { key: target.key, value: left, state: 'refused' };
     }
   }
-  return { ok: true, questionnaire: q, fills, applied, cleared, kept, skipped };
+  return {
+    ok: true,
+    questionnaire: q,
+    fills,
+    applied,
+    cleared,
+    kept,
+    differing,
+    columnsLeft,
+    skipped,
+  };
 }
