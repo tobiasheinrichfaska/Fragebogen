@@ -111,7 +111,6 @@ describe('help, questions and reasons', () => {
     const inUse = [...new Set(definitionFiles(FORMS_DIR).map(({ folder }) => folder))].map(
       (id) => newestPublished(id).definition,
     );
-    expect(drafts.length).toBeGreaterThan(0);
     expect(inUse.length).toBeGreaterThan(3);
     for (const form of [...drafts, ...inUse]) {
       expect(JSON.stringify(form)).not.toMatch(

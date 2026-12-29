@@ -5,7 +5,7 @@
     "grundlage": "§§ 57, 58 SGB II; Jobcenter nehmen am elektronischen Verfahren der Bundesagentur für Arbeit nicht teil"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Kündigung durch den Arbeitgeber": {

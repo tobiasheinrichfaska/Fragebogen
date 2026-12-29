@@ -5,11 +5,11 @@
 
 | Angabe | Wert |
 | --- | --- |
-| Formular | austritt, Version 0.1.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Formular | austritt, Version 1.0.0 |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Ende des Arbeitsverhältnisses“ ab 01.01.2026 |
-| Stand | zuletzt überarbeitet am 29.12.2026 um 20:15 |
-| Definition (SHA-256) | e5b3ebc792af16f8ff7696d3ca1fbefbec2080b128d850e684da4ab87d64139c |
+| Stand | zuletzt überarbeitet am 29.12.2026 um 22:20 |
+| Definition (SHA-256) | 0f81e202d16e72b07b8daabfcdc335e75019c6f49accab141417a280acedba6e |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht. |
 | Empfänger | Lohnabrechnende Stelle |
@@ -303,7 +303,7 @@ Alle übrigen Angaben sind unabhängig.
 
 - Kenntnisnahme durch: Arbeitgeber
 - Art: wird in der App gelesen und bestätigt
-- Stand: 13.11.2026
+- Stand: 29.12.2026
 
 > Bitte schicken Sie diesen Fragebogen, sobald das Ende feststeht – nicht erst mit der letzten Monatsmeldung. Die lohnabrechnende Stelle meldet das Ende mit der nächsten Abrechnung, spätestens sechs Wochen nach dem Ende der Beschäftigung, zur Sozialversicherung ab (§ 8 Abs. 1 DEÜV) und teilt es unverzüglich dem Bundeszentralamt für Steuern mit (§ 39e Abs. 4 S. 5 EStG).
 >
@@ -396,6 +396,18 @@ Alle übrigen Angaben sind unabhängig.
 > Weisen Sie die Person bitte früh darauf hin, dass sie sich bei der Agentur für Arbeit arbeitsuchend melden muss: spätestens drei Monate vor dem Ende, bei kürzerer Zeit innerhalb von drei Tagen, nachdem sie vom Ende erfahren hat – auch wenn sie gegen die Kündigung klagt. Geben Sie ihr dafür frei (§ 2 Abs. 2 S. 2 Nr. 3 SGB III). Meldet sie sich zu spät, kann eine Sperrzeit von einer Woche eintreten (§ 38 Abs. 1, § 159 Abs. 1 S. 2 Nr. 9, Abs. 6 SGB III). Für eine betriebliche Ausbildung gilt die Meldepflicht nicht (§ 38 Abs. 1 S. 4 SGB III).
 >
 > Das ist ein Hinweis, keine Rechtsberatung. Im Zweifel fragen Sie bitte eine Rechtsanwältin oder einen Rechtsanwalt.
+
+### Datenschutz
+
+- Kenntnisnahme durch: Arbeitgeber
+- Art: wird in der App gelesen und bestätigt
+- Stand: 29.12.2026
+
+> Der Fragebogen enthält Angaben über die ausscheidende Person. Verantwortlich dafür ist der Arbeitgeber; er gibt sie an die lohnabrechnende Stelle, damit die Abmeldung, die Bescheinigungen und die letzte Abrechnung stimmen (Art. 6 Abs. 1 Buchst. b und c DSGVO; unter anderem § 28a SGB IV, § 39e EStG, § 312 SGB III). Tragen Sie bitte nur ein, wonach gefragt ist, keine Diagnosen und keine Gründe aus dem Privatleben, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.
+>
+> Ihre eigenen Kontaktdaten dienen den Rückfragen zu diesem Austritt. Verantwortlich dafür ist Ihr Arbeitgeber; sind Sie selbst der Arbeitgeber, ist es die lohnabrechnende Stelle. Rechtsgrundlage ist Ihr Arbeitsvertrag oder der Vertrag über die Lohnabrechnung (Art. 6 Abs. 1 Buchst. b DSGVO), sonst das berechtigte Interesse, Rückfragen klären zu können (Art. 6 Abs. 1 Buchst. f DSGVO). Die Kontaktdaten der Verantwortlichen stehen in deren Datenschutzinformation. Der Fragebogen wird aufbewahrt, solange gesetzliche Fristen es verlangen (unter anderem § 28f SGB IV, § 41 EStG). Sie haben die Rechte nach Art. 15 bis 18, 21 und 77 DSGVO und, soweit die Verarbeitung auf einem Vertrag mit Ihnen beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO).
+>
+> Diese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).
 
 ## Verknüpfung der Teile
 

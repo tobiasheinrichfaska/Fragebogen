@@ -568,7 +568,7 @@ describe('any other question of the form as a preselection', () => {
 
     it('those of the station that hands on a form without master data, and of a single role', () => {
       expect(ids('steuerfreigabe', '1.2.0').length).toBeGreaterThan(5);
-      expect(ids('eigenbeleg', '0.1.0').length).toBeGreaterThan(20);
+      expect(ids('eigenbeleg', '1.0.0').length).toBeGreaterThan(20);
     });
   });
 

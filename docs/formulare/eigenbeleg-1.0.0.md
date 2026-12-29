@@ -5,11 +5,11 @@
 
 | Angabe | Wert |
 | --- | --- |
-| Formular | eigenbeleg, Version 0.1.0 |
-| Status | Entwurf zur fachlichen Freigabe, noch nicht veröffentlicht |
+| Formular | eigenbeleg, Version 1.0.0 |
+| Status | Veröffentlicht und eingefroren |
 | Gültigkeit | gilt für „Tag des Vorgangs“ ab 01.01.2025 |
-| Stand | zuletzt überarbeitet am 29.12.2026 um 20:15 |
-| Definition (SHA-256) | c56c01973de73986a26b76457105cfb54a3ff5791aaf46ed12dce1799102210a |
+| Stand | zuletzt überarbeitet am 29.12.2026 um 22:20 |
+| Definition (SHA-256) | 8b3e2848f5e6c5cb9363d3e644f913397c72ede4caa329cf797973fd575f9263 |
 | Unterschrift | Einfache elektronische Unterschrift in der App genügt |
 | Warum die Unterschrift in der App genügt | Für Eigenbelege schreibt das Gesetz keine Form vor; nur die Angaben zu einer Bewirtung verlangt es schriftlich (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 2 EStG). Fehlt ein fremder Beleg, ist ein eigener zu erstellen (GoBD Rz. 61); er darf elektronisch entstehen. Die Angaben zu einer Bewirtung erkennt die Finanzverwaltung elektronisch an, wenn sie zeitnah erfasst und elektronisch unterschrieben oder genehmigt werden, die Zeitpunkte von Erstellung und Unterschrift aufgezeichnet sind, die Angaben nicht undokumentiert geändert werden können und der Beleg nach den GoBD mit Verfahrensdokumentation elektronisch aufbewahrt wird – bei einer Gaststätte zusammen mit deren Rechnung (BMF-Schreiben vom 19.11.2025 Rn. 19, 20, 22). Die Aufbewahrung und die Verfahrensdokumentation leistet der Betrieb, nicht diese App. Die App versiegelt die Angaben mit Zeitpunkt und Prüfsumme; eine einfache elektronische Signatur – gezeichnet oder als getippter Name – genügt (Art. 3 Nr. 10 eIDAS-Verordnung). |
 | Empfänger | Buchhaltung oder Kanzlei |
@@ -218,6 +218,18 @@ Alle übrigen Angaben sind unabhängig.
 > Ein Eigenbeleg muss stimmen. Wer Belege ausstellt, die nicht stimmen, kann eine Ordnungswidrigkeit begehen (§ 379 Abs. 1 Satz 1 Nr. 1 AO). Viele oder hohe Eigenbelege fallen bei einer Betriebsprüfung auf; bei Zweifeln an der Buchführung darf das Finanzamt schätzen (§ 158 Abs. 2, § 162 Abs. 2 AO).
 >
 > Bargeld, das in die Kasse kommt oder sie verlässt, gehört am selben Tag ins Kassenbuch (§ 146 Abs. 1 Satz 2 AO).
+
+### Datenschutz
+
+- Kenntnisnahme durch: Ausstellende Person
+- Art: wird in der App gelesen und bestätigt
+- Stand: 29.12.2026
+
+> Der Beleg enthält Ihren Namen und, je nach Vorgang, die Namen anderer, etwa der Teilnehmenden einer Bewirtung. Verantwortlich dafür ist das Unternehmen, für das Sie den Beleg ausstellen; es braucht die Angaben für seine Buchführung und den Nachweis gegenüber dem Finanzamt (Art. 6 Abs. 1 Buchst. c DSGVO; unter anderem §§ 145 bis 147 AO, § 4 Abs. 5 EStG) und gibt sie an seine Buchhaltung oder Kanzlei weiter. Seine Kontaktdaten stehen in seiner Datenschutzinformation. Der Beleg wird aufbewahrt, solange gesetzliche Fristen es verlangen, in der Regel acht Jahre (§ 147 Abs. 3 AO). Sie haben die Rechte nach Art. 15 bis 18 und 77 DSGVO.
+>
+> Tragen Sie bitte nur ein, was der Beleg braucht, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.
+>
+> Diese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).
 
 ## Verknüpfung der Teile
 

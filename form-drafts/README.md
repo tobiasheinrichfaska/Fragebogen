@@ -1,7 +1,9 @@
 # Formularentwürfe
 
+Zurzeit gibt es keinen Entwurf; Austritt und Eigenbeleg sind seit dem 29.12.2026 veröffentlicht.
+
 Hier liegen Formulardefinitionen, die noch **fachlich geprüft** werden. Der Aufbau ist derselbe
-wie in [`forms/`](../forms/README.md): `form-drafts/<id>/<version>.json`.
+wie in [`forms/`](../forms/README.md): eine Datei `<id>/<version>.json` in diesem Ordner.
 
 - Ein Entwurf wird **nie in die öffentliche App eingebaut**. Er dient nur der Prüfung: Enthalten ist er
   allein in der lokalen Vorschau (`npm run build:preview`) und in der Testfassung

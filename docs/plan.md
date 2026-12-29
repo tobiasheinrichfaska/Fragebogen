@@ -62,7 +62,7 @@ nachgezogen, berichtet und angehalten.
 
 **Später:**
 
-- weitere Formulare (Stand 03.11.2026): **Kündigung/Austritt** (in Arbeit; nur der Arbeitgeber füllt
+- weitere Formulare (Stand 03.11.2026): **Kündigung/Austritt** (veröffentlicht 29.12.2026; nur der Arbeitgeber füllt
   aus, mit Hinweisen auf typische Fehler – Tobias 03.11.2026), Elterneigenschaft (mit Belegdateien;
   der Feldtyp `file` fehlt noch), Mandantenaufnahme, Mieterselbstauskunft. **Ohne eigenes Formular:**
   Minijob/kurzfristig und Auszubildende stecken im Personalfragebogen; der RV-Befreiungsantrag bleibt

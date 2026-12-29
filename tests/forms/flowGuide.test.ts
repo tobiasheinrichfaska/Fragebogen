@@ -305,7 +305,7 @@ describe('a form the Kanzlei prefills (SEPA-Mandat, Zustimmung)', () => {
 });
 
 it('one person alone: fill in, make the PDF, send it', () => {
-  const s = start('austritt', '0.1.0');
+  const s = start('austritt', '1.0.0');
   expect(guide(s)).toEqual({
     steps: [
       { who: 'Arbeitgeber', what: 'Teil ausfüllen und unterschreiben.', state: 'now' },

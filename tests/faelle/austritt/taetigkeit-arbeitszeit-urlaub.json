@@ -5,7 +5,7 @@
     "grundlage": "§ 312 SGB III; Vordruck BA II 2 – 08/2023 Nr. 31, 32, 71 bis 80, 93, 94; BEA-Datensatz 4.6, Datenbausteine DBAB, DBAZ, DBKE"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Kündigung durch den Arbeitgeber": {

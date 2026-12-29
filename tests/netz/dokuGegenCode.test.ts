@@ -104,7 +104,6 @@ describe('versions the documents name', () => {
   });
 
   it('the row of form-drafts/ lists exactly the drafts', () => {
-    expect(drafts.size).toBeGreaterThan(0);
     expect(listedDrafts(row('form-drafts/')).sort()).toEqual(all(drafts));
   });
 

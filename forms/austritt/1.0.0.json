@@ -1,7 +1,7 @@
 {
   "id": "austritt",
-  "version": "0.1.0",
-  "revised": "2026-12-29T20:15",
+  "version": "1.0.0",
+  "revised": "2026-12-29T22:20",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht.",
@@ -1818,7 +1818,7 @@
       "role": "arbeitgeber",
       "title": "Wann die lohnabrechnende Stelle die Angaben braucht",
       "text": "Bitte schicken Sie diesen Fragebogen, sobald das Ende feststeht – nicht erst mit der letzten Monatsmeldung. Die lohnabrechnende Stelle meldet das Ende mit der nächsten Abrechnung, spätestens sechs Wochen nach dem Ende der Beschäftigung, zur Sozialversicherung ab (§ 8 Abs. 1 DEÜV) und teilt es unverzüglich dem Bundeszentralamt für Steuern mit (§ 39e Abs. 4 S. 5 EStG).\n\nSteht etwas noch nicht fest, etwa eine Klage, eine Abfindung, Überstunden, das Arbeitszeitkonto oder der Resturlaub, wählen Sie „Steht noch nicht fest“ oder lassen das Feld leer. Vor der letzten Abrechnung öffnen Sie den Fragebogen wieder und ergänzen ihn als neue Fassung; ebenso, wenn sich später etwas ändert.\n\nEine Arbeitsbescheinigung erstellt die lohnabrechnende Stelle nur, wenn die Person oder die Agentur für Arbeit sie verlangt, und erst nach der letzten Abrechnung (§ 312 Abs. 1, § 313a Abs. 1 SGB III). Verlangt das Jobcenter eine Bescheinigung, braucht die lohnabrechnende Stelle dessen Vordruck (§ 58 SGB II); geben Sie ihn gleich mit.",
-      "asOf": "2026-11-13",
+      "asOf": "2026-12-29",
       "acknowledgement": "read"
     },
     {
@@ -1909,6 +1909,14 @@
         ]
       },
       "because": "Die Meldepflicht als arbeitsuchend trifft jede Person, deren Arbeitsverhältnis endet; nicht beim Tod, nicht am Ende einer betrieblichen Ausbildung und nicht, wenn das Arbeitsverhältnis gar nicht endet (Wechsel im Betrieb, Betriebsübergang; § 38 Abs. 1 SGB III)."
+    },
+    {
+      "id": "datenschutz",
+      "role": "arbeitgeber",
+      "title": "Datenschutz",
+      "text": "Der Fragebogen enthält Angaben über die ausscheidende Person. Verantwortlich dafür ist der Arbeitgeber; er gibt sie an die lohnabrechnende Stelle, damit die Abmeldung, die Bescheinigungen und die letzte Abrechnung stimmen (Art. 6 Abs. 1 Buchst. b und c DSGVO; unter anderem § 28a SGB IV, § 39e EStG, § 312 SGB III). Tragen Sie bitte nur ein, wonach gefragt ist, keine Diagnosen und keine Gründe aus dem Privatleben, und schützen Sie die PDF oder den Link beim Versand am besten mit einem Kennwort; die App bietet es an.\n\nIhre eigenen Kontaktdaten dienen den Rückfragen zu diesem Austritt. Verantwortlich dafür ist Ihr Arbeitgeber; sind Sie selbst der Arbeitgeber, ist es die lohnabrechnende Stelle. Rechtsgrundlage ist Ihr Arbeitsvertrag oder der Vertrag über die Lohnabrechnung (Art. 6 Abs. 1 Buchst. b DSGVO), sonst das berechtigte Interesse, Rückfragen klären zu können (Art. 6 Abs. 1 Buchst. f DSGVO). Die Kontaktdaten der Verantwortlichen stehen in deren Datenschutzinformation. Der Fragebogen wird aufbewahrt, solange gesetzliche Fristen es verlangen (unter anderem § 28f SGB IV, § 41 EStG). Sie haben die Rechte nach Art. 15 bis 18, 21 und 77 DSGVO und, soweit die Verarbeitung auf einem Vertrag mit Ihnen beruht, das Recht, die von Ihnen bereitgestellten Angaben in einem gängigen, maschinenlesbaren Format zu erhalten (Art. 20 DSGVO).\n\nDiese App versendet nichts; die Angaben verlassen das Gerät nur als Datei oder als Link, die Sie selbst weitergeben. Damit eine versehentliche Unterbrechung nichts kostet, merkt sich die Online-Fassung einen angefangenen Fragebogen im Browser dieses Geräts – bis Sie eine PDF oder einen Zwischenstand speichern oder den Fragebogen schließen oder verwerfen; sonst wird er nach 7 Tagen beim nächsten Öffnen gelöscht. Beim Aufruf der Seite verarbeitet der Webserver wie bei jeder Website technische Zugriffsdaten (siehe Datenschutzerklärung der Website).",
+      "asOf": "2026-12-29",
+      "acknowledgement": "read"
     }
   ],
   "consistencyRules": [],
