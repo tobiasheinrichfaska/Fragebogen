@@ -29,7 +29,7 @@
       "rolle": "arbeitgeber",
       "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
       "antworten": {
-        "agResturlaubTage": "0.0",
+        "agResturlaub": "nein",
         "agUrlaubGenommenTage": "0.0"
       }
     }

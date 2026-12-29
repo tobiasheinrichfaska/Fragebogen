@@ -1,7 +1,7 @@
 {
   "id": "eigenbeleg",
   "version": "0.1.0",
-  "revised": "2026-12-26T01:10",
+  "revised": "2026-12-29T20:15",
   "title": "Eigenbeleg: Ausgabe ohne Originalbeleg, Bewirtungsbeleg, Entnahme, Einlage oder Geldtransit",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für Eigenbelege schreibt das Gesetz keine Form vor; nur die Angaben zu einer Bewirtung verlangt es schriftlich (§ 4 Abs. 5 Satz 1 Nr. 2 Satz 2 EStG). Fehlt ein fremder Beleg, ist ein eigener zu erstellen (GoBD Rz. 61); er darf elektronisch entstehen. Die Angaben zu einer Bewirtung erkennt die Finanzverwaltung elektronisch an, wenn sie zeitnah erfasst und elektronisch unterschrieben oder genehmigt werden, die Zeitpunkte von Erstellung und Unterschrift aufgezeichnet sind, die Angaben nicht undokumentiert geändert werden können und der Beleg nach den GoBD mit Verfahrensdokumentation elektronisch aufbewahrt wird – bei einer Gaststätte zusammen mit deren Rechnung (BMF-Schreiben vom 19.11.2025 Rn. 19, 20, 22). Die Aufbewahrung und die Verfahrensdokumentation leistet der Betrieb, nicht diese App. Die App versiegelt die Angaben mit Zeitpunkt und Prüfsumme; eine einfache elektronische Signatur – gezeichnet oder als getippter Name – genügt (Art. 3 Nr. 10 eIDAS-Verordnung).",
@@ -96,9 +96,12 @@
           "type": "choice",
           "label": "Rechtsform des Unternehmens",
           "question": "Welche Rechtsform hat das Unternehmen?",
-          "help": "Davon hängt ab, wie das Geld gebucht wird. Wenn Sie unsicher sind: Ihre Kanzlei kennt die Rechtsform.",
+          "help": "Davon hängt ab, wie das Geld gebucht wird. Wenn Sie unsicher sind, wählen Sie „Weiß ich nicht“; Ihre Kanzlei kennt die Rechtsform.",
           "required": true,
-          "showIf": { "field": "vorgangsart", "in": ["privatentnahme", "einlage"] },
+          "showIf": {
+            "field": "vorgangsart",
+            "in": ["privatentnahme", "einlage"]
+          },
           "because": "Privatentnahmen und Einlagen gibt es bei Einzelunternehmen und Personengesellschaften. In einer Kapitalgesellschaft ist Geld, das jemand für sich herausnimmt oder privat hineingibt, ein Geschäft mit der Gesellschaft – etwa ein Darlehen, eine verdeckte Gewinnausschüttung oder eine verdeckte Einlage (§ 8 Abs. 3 Satz 2 und 3 KStG).",
           "purpose": "Einordnung von Entnahme und Einlage (§ 4 Abs. 1 Satz 2 und 8 EStG; § 8 Abs. 3 Satz 2 und 3 KStG)",
           "masterData": "rechtsform",
@@ -112,7 +115,8 @@
               "label": "Personengesellschaft (z. B. GbR, OHG, KG, auch GmbH & Co. KG)"
             },
             { "id": "kapitalgesellschaft", "label": "Kapitalgesellschaft (GmbH, UG oder AG)" },
-            { "id": "andere", "label": "eine andere (z. B. Verein oder Genossenschaft)" }
+            { "id": "andere", "label": "eine andere (z. B. Verein oder Genossenschaft)" },
+            { "id": "weissNicht", "label": "Weiß ich nicht" }
           ]
         },
         {
@@ -293,14 +297,19 @@
         {
           "id": "fahrtenbuch",
           "role": "aussteller",
-          "type": "boolean",
+          "type": "choice",
           "label": "Fahrtenbuch für das Fahrzeug",
           "question": "Wird für dieses Fahrzeug ein Fahrtenbuch geführt?",
-          "help": "Wenn Sie es nicht wissen: Ihre Kanzlei weiß es.",
+          "help": "Wenn Sie es nicht wissen, klärt es Ihre Kanzlei.",
           "required": true,
           "showIf": { "field": "artAusgabe", "equals": "fahrzeug" },
           "because": "Wer ein Fahrtenbuch führt, muss alle Kosten des Fahrzeugs durch Belege nachweisen (§ 6 Abs. 1 Nr. 4 Satz 3 EStG).",
-          "purpose": "Prüfhinweis zur Fahrtenbuchmethode (§ 6 Abs. 1 Nr. 4 Satz 3 EStG)"
+          "purpose": "Prüfhinweis zur Fahrtenbuchmethode (§ 6 Abs. 1 Nr. 4 Satz 3 EStG)",
+          "options": [
+            { "id": "ja", "label": "Ja" },
+            { "id": "nein", "label": "Nein" },
+            { "id": "weissNicht", "label": "Weiß ich nicht" }
+          ]
         },
         {
           "id": "bewirtungHinweis",
@@ -402,7 +411,10 @@
           "question": "Haben Sie um eine Zweitschrift gebeten?",
           "help": "Eine Zweitschrift des Ausstellers ersetzt das Original besser als ein Eigenbeleg; mit ihr ist oft auch der Vorsteuerabzug möglich.",
           "required": true,
-          "showIf": { "field": "grundOhneOriginal", "in": ["verloren", "unleserlich"] },
+          "showIf": {
+            "field": "grundOhneOriginal",
+            "in": ["verloren", "unleserlich"]
+          },
           "because": "Nur ein verlorener oder beschädigter Beleg lässt sich beim Aussteller neu anfordern.",
           "purpose": "Vorrang der Zweitschrift (UStAE 15.11 Abs. 1 Satz 4)",
           "options": [
@@ -470,7 +482,9 @@
           "showIf": {
             "all": [
               { "field": "vorgangsart", "equals": "ausgabe" },
-              { "not": { "field": "artAusgabe", "equals": "bewirtung" } }
+              {
+                "not": { "field": "artAusgabe", "equals": "bewirtung" }
+              }
             ]
           },
           "because": "Nur bei einer Ausgabe; bei einer Bewirtung wird stattdessen deren Anlass gefragt.",
@@ -556,7 +570,7 @@
           "type": "text",
           "label": "Umrechnung in Euro",
           "question": "Wie wurde in Euro umgerechnet?",
-          "required": false,
+          "required": true,
           "showIf": { "field": "inEuro", "equals": false },
           "because": "Nur bei einer fremden Währung.",
           "purpose": "Wechselkurs bei Fremdwährung (GoBD Rz. 77)",
@@ -597,7 +611,7 @@
           "type": "boolean",
           "label": "Zahlungsnachweis liegt bei",
           "question": "Geben Sie einen Zahlungsnachweis mit ab (Kontoauszug, Kartenbeleg, Bestätigung des Bezahldienstes)?",
-          "help": "Dieser Fragebogen kann keine Dateien anhängen. Geben Sie den Nachweis zusammen mit der PDF ab und schreiben Sie die Belegnummer darauf, wenn Sie eine vergeben.",
+          "help": "Dieser Fragebogen kann keine Dateien anhängen. Geben Sie den Nachweis zusammen mit der PDF ab und schreiben Sie die Belegnummer darauf, wenn Sie eine vergeben. Bei einem privaten Konto dürfen Sie die anderen Buchungen schwärzen.",
           "required": true,
           "showIf": {
             "field": "zahlungsart",
@@ -694,7 +708,10 @@
             "any": [
               { "field": "entnahmeAus", "equals": "kasse" },
               { "field": "einlageIn", "equals": "kasse" },
-              { "field": "geldtransitRichtung", "in": ["kasseZuBank", "bankZuKasse"] }
+              {
+                "field": "geldtransitRichtung",
+                "in": ["kasseZuBank", "bankZuKasse"]
+              }
             ]
           },
           "because": "Nur wenn Bargeld in eine Kasse kommt oder sie verlässt.",
@@ -756,7 +773,10 @@
           "question": "Wie viel Geld war es, in Euro?",
           "help": "Der genaue Betrag.",
           "required": true,
-          "showIf": { "field": "vorgangsart", "in": ["privatentnahme", "einlage", "geldtransit"] },
+          "showIf": {
+            "field": "vorgangsart",
+            "in": ["privatentnahme", "einlage", "geldtransit"]
+          },
           "because": "Nur bei einer Entnahme, einer Einlage oder einem Geldtransit; eine Ausgabe hat eine eigene Frage nach dem Betrag.",
           "purpose": "Zu buchender Betrag, Pflichtangabe (GoBD Rz. 77)"
         },
@@ -822,7 +842,10 @@
           "question": "Geben Sie den Beleg der Bank oder den Kontoauszug mit ab?",
           "help": "Zum Beispiel die Einzahlungsquittung oder den Beleg des Geldautomaten. Dieser Fragebogen kann keine Dateien anhängen; geben Sie den Beleg zusammen mit der PDF ab.",
           "required": true,
-          "showIf": { "field": "geldtransitRichtung", "in": ["kasseZuBank", "bankZuKasse"] },
+          "showIf": {
+            "field": "geldtransitRichtung",
+            "in": ["kasseZuBank", "bankZuKasse"]
+          },
           "because": "Nur ein Geldtransit zwischen Kasse und Bank hat einen Beleg der Bank.",
           "purpose": "Nachweis des Zugangs bzw. Abgangs auf dem Bankkonto; Zuordnung mehrerer Belege zu einer Buchung (GoBD Rz. 71)"
         }
@@ -852,6 +875,7 @@
           "question": "Welches Datum hat dieser Eigenbeleg?",
           "help": "In der Regel heute. Den genauen Zeitpunkt der Unterschrift hält die App zusätzlich fest.",
           "required": true,
+          "suggestedText": "today",
           "purpose": "Zeitnahe Erstellung (GoBD Rz. 46); Prüfhinweise zur Reihenfolge der Daten"
         }
       ]
@@ -968,19 +992,25 @@
           {
             "all": [
               { "field": "betrag", "answered": true },
-              { "not": { "field": "betrag", "greaterThan": "0" } }
+              {
+                "not": { "field": "betrag", "greaterThan": "0" }
+              }
             ]
           },
           {
             "all": [
               { "field": "geldBetrag", "answered": true },
-              { "not": { "field": "geldBetrag", "greaterThan": "0" } }
+              {
+                "not": { "field": "geldBetrag", "greaterThan": "0" }
+              }
             ]
           },
           {
             "all": [
               { "field": "bbRechnungsbetrag", "answered": true },
-              { "not": { "field": "bbRechnungsbetrag", "greaterThan": "0" } }
+              {
+                "not": { "field": "bbRechnungsbetrag", "greaterThan": "0" }
+              }
             ]
           }
         ]
@@ -1010,7 +1040,10 @@
       "id": "ticketAbrufbar",
       "when": {
         "all": [
-          { "field": "artAusgabe", "in": ["fahrkarte", "parken"] },
+          {
+            "field": "artAusgabe",
+            "in": ["fahrkarte", "parken"]
+          },
           { "field": "grundOhneOriginal", "equals": "verloren" }
         ]
       },
@@ -1020,8 +1053,8 @@
     {
       "id": "geschenkGesondert",
       "when": { "field": "artAusgabe", "equals": "geschenk" },
-      "message": "Geschenk: gesondert aufzeichnen; Freigrenze von 50 € je Empfänger und Wirtschaftsjahr prüfen (brutto, da keine Vorsteuer).",
-      "source": "§ 4 Abs. 5 Satz 1 Nr. 1, Abs. 7 EStG; R 4.10 Abs. 3 EStR"
+      "message": "Geschenk: gesondert aufzeichnen; Freigrenze von 50 € je Empfänger und Wirtschaftsjahr prüfen (brutto, da keine Vorsteuer). Auch die pauschale Einkommensteuer für die beschenkte Person prüfen.",
+      "source": "§ 4 Abs. 5 Satz 1 Nr. 1, Abs. 7 EStG; R 4.10 Abs. 3 EStR; § 37b EStG"
     },
     {
       "id": "geschenkUeberFreigrenze",
@@ -1036,8 +1069,14 @@
     },
     {
       "id": "fahrtenbuchBelege",
-      "when": { "field": "fahrtenbuch", "equals": true },
+      "when": { "field": "fahrtenbuch", "equals": "ja" },
       "message": "Fahrtenbuchmethode: Die Gesamtkosten müssen belegt sein; ein Eigenbeleg kann den Nachweis schwächen.",
+      "source": "§ 6 Abs. 1 Nr. 4 Satz 3 EStG"
+    },
+    {
+      "id": "fahrtenbuchOffen",
+      "when": { "field": "fahrtenbuch", "equals": "weissNicht" },
+      "message": "Ob für das Fahrzeug ein Fahrtenbuch geführt wird, weiß die ausstellende Person nicht: klären. Mit Fahrtenbuch müssen die Gesamtkosten belegt sein.",
       "source": "§ 6 Abs. 1 Nr. 4 Satz 3 EStG"
     },
     {
@@ -1077,25 +1116,20 @@
       "source": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37"
     },
     {
-      "id": "fremdwaehrungOhneUmrechnung",
-      "when": {
-        "all": [
-          { "field": "inEuro", "equals": false },
-          { "field": "umrechnung", "answered": false }
-        ]
-      },
-      "message": "Fremde Währung ohne Angabe zur Umrechnung: Kurs prüfen.",
-      "source": "GoBD Rz. 77"
-    },
-    {
       "id": "privatBezahlt",
-      "when": { "field": "zahlungsart", "in": ["barPrivat", "privatUnbar", "bezahldienstPrivat"] },
+      "when": {
+        "field": "zahlungsart",
+        "in": ["barPrivat", "privatUnbar", "bezahldienstPrivat"]
+      },
       "message": "Privat bezahlt: als Einlage buchen; bei einer Kapitalgesellschaft über das Verrechnungskonto der Gesellschafterin oder des Gesellschafters, bei Beschäftigten als Erstattung ihrer Auslage.",
       "source": "§ 4 Abs. 1 Satz 8 EStG; GoBD Rz. 37"
     },
     {
       "id": "unbarZuordnen",
-      "when": { "field": "zahlungsart", "in": ["karte", "ueberweisung", "bezahldienstBetrieb"] },
+      "when": {
+        "field": "zahlungsart",
+        "in": ["karte", "ueberweisung", "bezahldienstBetrieb"]
+      },
       "message": "Unbar vom Betrieb bezahlt: den Eigenbeleg der Bank-, Karten- oder Bezahldienstbuchung zuordnen, nicht zusätzlich buchen.",
       "source": "GoBD Rz. 41, 71"
     },
@@ -1139,6 +1173,12 @@
       "message": "Andere Rechtsform (z. B. Verein oder Genossenschaft): Eine Privatentnahme oder Einlage passt in der Regel nicht; den Vorgang klären."
     },
     {
+      "id": "rechtsformOffen",
+      "when": { "field": "rechtsform", "equals": "weissNicht" },
+      "message": "Die ausstellende Person kennt die Rechtsform nicht. Bei einer Kapitalgesellschaft gibt es weder Privatentnahme noch Einlage wie bei einem Einzelunternehmen; dann Darlehen, Verrechnung oder verdeckte Gewinnausschüttung prüfen.",
+      "source": "§ 8 Abs. 3 Satz 2 und 3 KStG"
+    },
+    {
       "id": "geldUeberKonto",
       "when": {
         "any": [
@@ -1173,13 +1213,19 @@
     },
     {
       "id": "spaeterErstellt",
-      "test": { "fn": "belegSpaeterErstellt", "args": ["ausstellungsdatum", "vorgangsdatum"] },
+      "test": {
+        "fn": "belegSpaeterErstellt",
+        "args": ["ausstellungsdatum", "vorgangsdatum"]
+      },
       "message": "Eigenbeleg erst in einem späteren Monat erstellt: zeitnah? Kassenbuch und Voranmeldung des Monats prüfen.",
       "source": "GoBD Rz. 46, 47"
     },
     {
       "id": "ausstellungVorVorgang",
-      "test": { "fn": "spaeterAls", "args": ["vorgangsdatum", "ausstellungsdatum"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["vorgangsdatum", "ausstellungsdatum"]
+      },
       "message": "Der Vorgang liegt nach dem Datum des Eigenbelegs: Daten prüfen."
     }
   ]

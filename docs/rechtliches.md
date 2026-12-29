@@ -879,6 +879,28 @@ verlangt eine Entscheidung der lohnabrechnenden Stelle.
   - Unbezahlter Urlaub: Die Hauptbeschäftigung besteht einen Monat lang fort (§ 7 Abs. 3 S. 1 SGB IV), danach zählt sie nicht
     mehr mit; die Dauer wird nicht gefragt → sie zählt nicht, immer prüfen.
 
+## 13. Bescheinigungen beim Austritt (Prüfung 29.12.2026)
+
+Was der Austritt-Entwurf fragt, wurde Feld für Feld mit diesen Unterlagen verglichen:
+
+- **Arbeitsbescheinigung (§ 312 SGB III):** Vordruck BA II 2 – 08/2023 mit Ausfüllhinweisen, BEA-Datensatz 4.6
+  mit Fehlerkatalog, Schlüsselverzeichnis und BA-Verfahrensbeschreibung (Stand 01.09.2026), alle auf
+  arbeitsagentur.de. Seit 2023 nur elektronisch.
+  - Immer verlangt: vereinbarte Wochenstunden (99,99, wenn nicht bestimmbar), letzte Tätigkeit, ein
+    abweichender Beschäftigungsort, Ansprechperson mit Telefon.
+  - Je Änderung der Arbeitszeit: Beginn, Stunden, Grund (zwölf Schlüssel), dazu die Stunden einer
+    vergleichbaren Vollzeitkraft; bei Teilzeit, Altersteilzeit und Wertguthaben 42 Monate zurück, sonst 24.
+  - Bei Urlaubsabgeltung nicht die Tage, sondern der Tag, bis zu dem der Urlaub gedauert hätte.
+  - Kündigungsfrist nur, wenn gekündigt oder ein Aufhebungsvertrag geschlossen wurde; nicht beim Ende einer
+    Befristung, einer Ausbildung oder durch eine tarifliche Altersgrenze.
+  - Vorruhestandsgeld in Prozent des Bruttoentgelts (der Papiervordruck fragt nach Euro).
+- **Jobcenter (§§ 57, 58 SGB II):** Der Arbeitgeber bescheinigt unverzüglich Art und Dauer der
+  Beschäftigung und das Entgelt, auf dem Vordruck, den die Person ihm vorlegt (§ 58 Abs. 1, 2); über Ende und
+  Grund gibt er auf Verlangen Auskunft (§ 57). Verstöße sind bußgeldbewehrt (§ 63). Die Jobcenter nehmen am
+  elektronischen Verfahren der Bundesagentur nicht teil; die Vordrucke unterscheiden sich je Jobcenter. Drei
+  davon (08/2023) fragen über die Lohnabrechnung hinaus nach Tätigkeit, Wochenstunden, Ende, wer es
+  herbeigeführt hat, Schriftform, Grund und vertragswidrigem Verhalten; das steht alles im Austritt.
+
 ## Quellen
 
 - Zu Abschnitt 12 (abgerufen 24.12.2026): §§ 5, 6, 44, 50, 175, 243 SGB V

@@ -364,6 +364,79 @@
           }
         }
       }
+    },
+    {
+      "id": "EB-AG-12",
+      "titel": "Wagenwäsche, Fahrtenbuch wird geführt",
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "§ 6 Abs. 1 Nr. 4 Satz 3 EStG"
+      },
+      "sachverhalt": "Dann müssen alle Kosten belegt sein.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "fahrzeug",
+            "leistung": "Wagenwäsche",
+            "fahrtenbuch": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "fahrtenbuchBelege": true
+        },
+        "keineHinweise": ["fahrtenbuchOffen"]
+      }
+    },
+    {
+      "id": "EB-AG-13",
+      "titel": "Wagenwäsche, kein Fahrtenbuch",
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "§ 6 Abs. 1 Nr. 4 Satz 3 EStG"
+      },
+      "sachverhalt": "Ohne Fahrtenbuch braucht es keinen Hinweis.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "fahrzeug",
+            "leistung": "Wagenwäsche",
+            "fahrtenbuch": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["fahrtenbuchBelege", "fahrtenbuchOffen"]
+      }
+    },
+    {
+      "id": "EB-AG-14",
+      "titel": "Wagenwäsche, ob ein Fahrtenbuch geführt wird, ist nicht bekannt",
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "§ 6 Abs. 1 Nr. 4 Satz 3 EStG"
+      },
+      "sachverhalt": "Wer es nicht weiß, muss nicht raten; die Kanzlei klärt es.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Parkgebühr bar aus der Kasse",
+          "antworten": {
+            "artAusgabe": "fahrzeug",
+            "leistung": "Wagenwäsche",
+            "fahrtenbuch": "weissNicht"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["fahrtenbuch"],
+        "hinweise": {
+          "fahrtenbuchOffen": true
+        },
+        "keineHinweise": ["fahrtenbuchBelege"]
+      }
     }
   ]
 }

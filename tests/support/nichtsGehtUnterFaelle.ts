@@ -293,8 +293,8 @@ export const DIENSTWAGEN: Cast = {
 };
 export const AUSTRITT: Answers = {
   agFirma: 'Muster GmbH',
-  agBetriebsnummer: '12345671',
   agUnterzeichnerName: 'Max Muster',
+  ansprechpartnerTelefon: '030 123456',
   agFamilienname: 'Musterfrau',
   agVorname: 'Erika',
   agBeendigungsart: 'kuendigungArbeitgeber',
@@ -318,6 +318,10 @@ export const AUSTRITT: Answers = {
   agKuendigungsfrist: '3',
   agKuendigungsfristZum: 'monatsende',
   agSonderregelKuendigung: false,
+  agTaetigkeitZuletzt: 'Verkäuferin',
+  agArbeitsortAbweichend: false,
+  agWochenstunden: '40.00',
+  agArbeitszeitGeaendert: false,
   agAbfindung: 'ja',
   agAbfindungBrutto: '10000.00',
   agAbfindungGrundlage: 'kschg1a',
@@ -326,7 +330,7 @@ export const AUSTRITT: Answers = {
   agBetriebszugehoerigkeitSeit: '2015-04-01',
   agEntgeltUeberEnde: 'nein',
   agVorruhestand: 'nein',
-  agResturlaubTage: '0',
+  agResturlaub: 'nein',
   agUeberstunden: 'nein',
   agZeitkonto: false,
   agWertguthaben: false,
@@ -334,7 +338,7 @@ export const AUSTRITT: Answers = {
   agDienstwagen: false,
   agVorschussDarlehen: false,
   agPfaendungNeu: false,
-  agArbeitsbescheinigungVerlangt: 'nein',
+  agArbeitsbescheinigungVerlangt: ['nein'],
   agLetzteBeschaeftigung: false,
 };
 export const EIGENBELEG: Answers = {
