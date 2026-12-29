@@ -124,3 +124,20 @@ Eine Importdatei beendet und löscht nichts. Beim Ergänzen und bei einer Änder
 Arbeitsverhältnisses nennt die Übergabe deshalb, was von Hand zu prüfen und zu beenden ist: das
 Entgelt, Datensätze mit `fits`, die zu dieser Beschäftigung nicht gehören, und die Masken, in die
 diese Datei nichts schreibt. Dafür braucht die Zuordnung keine eigene Angabe.
+
+## Monatswerte an das Lohnprogramm (`monatswerte.local.json`)
+
+So liest das Lohnprogramm die Werte eines Monats aus einer Textdatei. Die Angaben nennen Felder des
+Programms und bleiben deshalb ebenso **lokal**; dieselben drei Builds enthalten sie, die öffentliche App
+nie. Ohne die Datei bietet die Kanzlei-Station für die Monatsmeldung keine Importdatei an; der
+Testbereich wird ohne sie nicht veröffentlicht. Aufbau: `src/logic/payrollFormat.ts`, frei erfundenes
+Beispiel: `tests/fixtures/export/monatswerte.json`.
+
+- `description`: Name und Zeilen der Formatbeschreibung, die das Programm einmal einliest.
+- `columns`: die Spalten einer Zeile in ihrer Reihenfolge. `person`, `day` (Kalendertag), `absence`
+  (Fehlgrund), `wage` (Lohnart), `hours` und `days` (eines Fehltags), `value` (Monatssumme) und `rate`
+  (Stundensatz) kommen je genau einmal vor; `leer` bleibt leer.
+- `absence`: die Kürzel des Programms für Urlaub und Krankheit.
+- `numbers`: kleinste und größte Nummer für Berater (`advisor`), Mandant (`client`), Person und Lohnart
+  (bei der Lohnart mehrere Bereiche).
+- `howTo`: Hinweise in der Station, für das erste Mal (`once`) und für jeden Monat (`monthly`).

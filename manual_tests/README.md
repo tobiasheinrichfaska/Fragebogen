@@ -39,7 +39,7 @@ prüfen die automatischen Tests (siehe **Automatisiert** unten) – auch in Chro
 | [`02_ausfuellen.md`](02_ausfuellen.md)           | Tastatur und Kalender des Handys beim Datum (MT-118), mit Tastatur und Bildschirmleser (MT-136)                                                                                                                                                           |
 | [`03_abschluss.md`](03_abschluss.md)             | Unterschrift mit Finger und Stift auf Tablet oder Handy (MT-21)                                                                                                                                                                                           |
 | [`04_pdf.md`](04_pdf.md)                         | PDF im echten PDF-Programm (MT-30), mit Acrobat geändert (MT-33), Druck und Scan (MT-34), Fotos (MT-35), Link (MT-36), Teilen am Handy (MT-37), Kennwort in Chrome und Acrobat (MT-132)                                                                   |
-| [`05_kanzlei.md`](05_kanzlei.md)                 | Übergabe an Lohn und Gehalt: Import in DATEV (MT-68, MT-70)                                                                                                                                                                                               |
+| [`05_kanzlei.md`](05_kanzlei.md)                 | Übergabe an Lohn und Gehalt: Import in DATEV (MT-68, MT-70), Monatswerte (MT-137)                                                                                                                                                                         |
 | [`08_auslieferung.md`](08_auslieferung.md)       | Öffentliche App auf bunny.net (MT-80), Hilfeseiten am echten Handy (MT-81), Veröffentlichen über den Workflow (MT-82), Testzone mit Anmeldung (MT-83), Tester einladen (MT-84), Testseite am echten Handy (MT-85), Startbildschirm und ohne Netz (MT-135) |
 | [`90_pdf_gegenproben.md`](90_pdf_gegenproben.md) | Gegenproben mit Acrobat, DATEV und „Drucken als PDF“, bei Gelegenheit, blockieren nichts                                                                                                                                                                  |
 
@@ -58,7 +58,7 @@ ankommen.
 | MT-10 bis MT-19, MT-26, MT-27, MT-116, MT-118 und MT-136 (teilweise)                                    | `02_ausfuellen.spec.ts`                               |
 | MT-20, MT-21 (teilweise), MT-22 bis MT-25                                                               | `03_abschluss.spec.ts`                                |
 | MT-30 bis MT-37 und MT-132 (teilweise, MT-31, MT-32 ganz)                                               | `04_pdf.spec.ts`                                      |
-| MT-40 bis MT-43, MT-45 (Anzeige), MT-68 und MT-70 (teilweise), MT-69, MT-71, MT-72                      | `05_kanzlei.spec.ts`                                  |
+| MT-40 bis MT-43, MT-45 (Anzeige), MT-68, MT-70 und MT-137 (teilweise), MT-69, MT-71, MT-72              | `05_kanzlei.spec.ts`                                  |
 | MT-50 bis MT-58, MT-86, MT-87, MT-99 bis MT-101, MT-109                                                 | `06_aendern_und_ablauf.spec.ts`                       |
 | MT-60, MT-62 und MT-66 (je ein Fall), MT-63 bis MT-65                                                   | `07_sv_beurteilung.spec.ts`                           |
 | MT-44, MT-45, MT-61, MT-62, MT-64, MT-66, MT-67, MT-88, MT-96 bis MT-98, MT-102, MT-103 (SV-Ergebnisse) | `tests/testbereich/startPointsSv.test.ts` (Unit-Test) |

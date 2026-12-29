@@ -78,6 +78,12 @@ export function importFileName(target: string, mandant: string, employee: string
   return `${safeFileName([target, 'Stammdaten', mandant, employee || 'neu'])}.txt`;
 }
 
+/** The values of a month for a payroll program, e.g. "LuG_Monatswerte_10001_2026_11.txt". */
+export function monthFileName(target: string, client: string, month: string): string {
+  const [mm = '', yyyy = ''] = month.split('/');
+  return `${safeFileName([target, 'Monatswerte', client, yyyy, mm])}.txt`;
+}
+
 /** Erfassungsblatt of that import, e.g. "Erfassungsblatt_LuG_M10001_MA42_3f2b8c1e.pdf". */
 export function sheetFileName(
   target: string,

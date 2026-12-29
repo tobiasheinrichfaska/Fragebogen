@@ -100,11 +100,19 @@ export function packProblems(
 export const readsBack = (config: PublishConfig, path: string): boolean =>
   ruleFor(config, path)?.readBack === true;
 
-/** The mask names of a payroll mapping; `undefined` when the text is not such a mapping. */
+/**
+ * What names a payroll program in a private file: the masks of a mapping, or the lines that describe
+ * the monthly values ("Spalte1 = …"); `undefined` when the text is neither.
+ */
 export function markersOf(text: string): string[] | undefined {
   try {
     const raw = JSON.parse(text) as unknown;
-    if (!Array.isArray(raw)) return undefined;
+    if (!Array.isArray(raw)) {
+      const { lines } = (raw as { description: { lines: unknown[] } }).description;
+      return lines.flatMap((line) =>
+        typeof line === 'string' && /^\S+\d+ = \S/.test(line) ? [line] : [],
+      );
+    }
     return (raw as { records?: { mask?: unknown }[] }[])
       .flatMap((mapping) => mapping.records ?? [])
       .flatMap((record) => (typeof record.mask === 'string' && record.mask ? [record.mask] : []));

@@ -31,7 +31,8 @@ Thumbs.db
 desktop.ini
 
 # Every local file of the Kanzlei (see config/README.md), also one added later: kanzlei.local.json
-# (real names/addresses), export.local.json (payroll mappings naming DATEV's fields), tests.local.md
+# (real names/addresses), export.local.json and monatswerte.local.json (payroll mappings naming
+# DATEV's fields), tests.local.md
 # (tests of the test page that name DATEV's wage types or fields, Tobias 2026-11-01)
 config/*.local.*
 # SV cases from a licensed commercial specialist portal — Kanzlei-internal, local only (2026-11-03)

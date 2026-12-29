@@ -1,0 +1,42 @@
+{
+  "format": "fragebogen.monatswerte",
+  "version": 1,
+  "target": "Muster",
+  "title": "Musterlohn",
+  "form": "lohnmeldung",
+  "description": {
+    "file": "Muster_Monatswerte.ini",
+    "lines": [
+      "[Kopf]",
+      "Spalten = 9",
+      "[Spalten]",
+      "Spalte1 = Nummer der Person",
+      "Spalte2 = Lohnschlüssel",
+      "Spalte3 = Menge",
+      "Spalte4 = Satz",
+      "Spalte5 = Tag",
+      "Spalte6 = Fehlgrund",
+      "Spalte7 = Fehlstunden",
+      "Spalte8 = Fehltage",
+      "Spalte9 = frei"
+    ]
+  },
+  "columns": ["person", "wage", "value", "rate", "day", "absence", "hours", "days", "leer"],
+  "absence": {
+    "urlaub": "UR",
+    "krank": "KR"
+  },
+  "numbers": {
+    "advisor": [1000, 9999999],
+    "client": [1, 99999],
+    "person": [1, 99999],
+    "wage": [
+      [1, 5999],
+      [8000, 9999]
+    ]
+  },
+  "howTo": {
+    "once": ["Die Beschreibung einmal einlesen."],
+    "monthly": ["Jeden Monat die Werte einlesen, jede Datei nur einmal."]
+  }
+}

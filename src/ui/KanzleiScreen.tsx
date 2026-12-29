@@ -4,7 +4,7 @@
 // the next run. All rules are in logic/kanzlei.ts and logic/merge.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { APP_VERSION } from '../appInfo';
-import { EXPORT_MAPPINGS } from '../config';
+import { EXPORT_MAPPINGS, PAYROLL_FORMAT } from '../config';
 import { downloadFile } from '../io/files';
 import { buildPackage, packageText } from '../logic/dataPackage';
 import { proposalLine, RARE_CASE } from '../logic/derivations';
@@ -50,6 +50,7 @@ import { Banner, Card, type BannerMessage } from './common';
 import { FormView } from './FormView';
 import { LugExport, type HandOverEntries } from './LugExport';
 import { MasterDataLinkForm } from './MasterDataLinkForm';
+import { PayrollImportCard, type MonthEntries } from './PayrollImportCard';
 import { useCardFocus } from './focus';
 import { usePasswordDialog } from './usePasswordDialog';
 import {
@@ -184,6 +185,9 @@ export function KanzleiScreen({
   const [entries, setEntries] = useState<Readonly<Record<string, TypedPerGroup<HandOverEntries>>>>(
     {},
   );
+  // The same for the values of a month; the adviser number is that of the Kanzlei, for every report.
+  const [months, setMonths] = useState<TypedPerGroup<MonthEntries>>({});
+  const [advisor, setAdvisor] = useState('');
   const [busy, setBusy] = useState(false);
   const [pasted, setPasted] = useState('');
   const [noLink, setNoLink] = useState(false);
@@ -689,6 +693,17 @@ export function KanzleiScreen({
                   />
                 ),
               )}
+            {questionnaire && definition && PAYROLL_FORMAT?.form === definition.id && (
+              <PayrollImportCard
+                questionnaire={questionnaire}
+                definition={definition}
+                format={PAYROLL_FORMAT}
+                advisor={advisor}
+                onAdvisor={setAdvisor}
+                entries={typedForGroup(months, group)}
+                onEntries={(typed) => setMonths(withTyped(months, group, typed))}
+              />
+            )}
           </Card>
         );
       })}
