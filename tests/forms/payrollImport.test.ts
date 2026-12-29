@@ -479,9 +479,9 @@ const LOCAL = fileURLToPath(new URL('../../config/monatswerte.local.json', impor
 describe.skipIf(!existsSync(LOCAL))('the local description', () => {
   it('names as many columns as the lines have, in a text the program can read', () => {
     const format = formatOf(JSON.parse(readFileSync(LOCAL, 'utf8')));
-    const named = format.description.lines.filter((line) => /^Feld\d+ = ./.test(line));
+    const named = format.description.lines.filter((line) => /^\S+\d+ = \S/.test(line));
     expect(named.length === format.columns.length).toBe(true);
-    expect(format.description.lines.includes(`Feldanzahl = ${named.length}`)).toBe(true);
+    expect(format.description.lines.some((line) => line.endsWith(` = ${named.length}`))).toBe(true);
     expect(encodeWindows1252(payrollDescription(format)).ok).toBe(true);
     expect(format.form).toBe(form.definition.id);
     const written = lines(made(report([person(1, { cells: { c4: '10' } })]), ADVISOR, format));

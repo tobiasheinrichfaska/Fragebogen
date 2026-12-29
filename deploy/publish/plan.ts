@@ -102,7 +102,7 @@ export const readsBack = (config: PublishConfig, path: string): boolean =>
 
 /**
  * What names a payroll program in a private file: the masks of a mapping, or the lines that describe
- * the monthly values ("Feld8 = …"); `undefined` when the text is neither.
+ * the monthly values ("Spalte1 = …"); `undefined` when the text is neither.
  */
 export function markersOf(text: string): string[] | undefined {
   try {
