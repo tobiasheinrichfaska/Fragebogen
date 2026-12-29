@@ -1,0 +1,305 @@
+{
+  "titel": "Austritt: Tätigkeit, Arbeitszeit und offener Urlaub",
+  "herkunft": {
+    "befund": "2026-12-29",
+    "grundlage": "§ 312 SGB III; Vordruck BA II 2 – 08/2023 Nr. 31, 32, 71 bis 80, 93, 94; BEA-Datensatz 4.6, Datenbausteine DBAB, DBAZ, DBKE"
+  },
+  "fassungen": {
+    "ab": "1.0.0"
+  },
+  "vorlagen": {
+    "Kündigung durch den Arbeitgeber": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner"
+      }
+    },
+    "Tod der beschäftigten Person": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "tod",
+        "agSonderfall": "keiner"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-TA-01",
+      "titel": "Angaben, die nur der Betrieb kennt",
+      "sachverhalt": "Tätigkeit, Arbeitsort und Arbeitszeit stehen in der Arbeitsbescheinigung und werden immer gefragt; Einzelheiten erst nach einem Ja.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "agTaetigkeitZuletzt",
+          "agArbeitsortAbweichend",
+          "agWochenstunden",
+          "agArbeitszeitGeaendert"
+        ],
+        "fehlend": [
+          "agTaetigkeitZuletzt",
+          "agArbeitsortAbweichend",
+          "agWochenstunden",
+          "agArbeitszeitGeaendert",
+          "ansprechpartnerTelefon"
+        ],
+        "nichtGefragt": ["agArbeitsort", "agArbeitszeitAenderungen", "agVollzeitStunden"],
+        "nichtFehlend": ["ansprechpartnerEmail", "mandantennummer"]
+      }
+    },
+    {
+      "id": "AU-TA-02",
+      "titel": "Arbeit in einer Filiale",
+      "sachverhalt": "Der Beschäftigungsort weicht von der Anschrift des Arbeitgebers ab; die Bescheinigung verlangt ihn.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsortAbweichend": true
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agArbeitsort"]
+      }
+    },
+    {
+      "id": "AU-TA-03",
+      "titel": "Vor zwei Jahren von Vollzeit auf Teilzeit",
+      "sachverhalt": "Je Änderung verlangt die Bescheinigung Tag, Stunden und Grund, dazu die Stunden einer vergleichbaren Vollzeitkraft.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agWochenstunden": "20.00",
+            "agArbeitszeitGeaendert": true
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agArbeitszeitAenderungen", "agVollzeitStunden"],
+        "hinweise": {
+          "arbeitszeitGeaendert": {
+            "nennt": ["42 Monate"]
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-TA-04",
+      "titel": "Arbeitszeit unverändert",
+      "sachverhalt": "Ohne Änderung bleibt es bei der Wochenarbeitszeit.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agWochenstunden": "40.00",
+            "agArbeitszeitGeaendert": false
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agArbeitszeitAenderungen", "agVollzeitStunden"],
+        "keineHinweise": ["arbeitszeitGeaendert", "wochenstundenUnbestimmt"]
+      }
+    },
+    {
+      "id": "AU-TA-05",
+      "titel": "Vertrauensarbeitszeit ohne bestimmbare Stunden",
+      "sachverhalt": "Die Bescheinigung sieht dafür 99,99 vor.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agWochenstunden": "99.99"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "wochenstundenUnbestimmt": {
+            "nennt": ["99,99"]
+          }
+        }
+      }
+    },
+    {
+      "id": "AU-TA-06",
+      "titel": "Null Wochenstunden",
+      "sachverhalt": "Eine Beschäftigung ohne Arbeitszeit gibt es hier nicht; wahrscheinlich ein Tippfehler.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agWochenstunden": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agWochenstunden": "0,5"
+        },
+        "fehlend": ["agWochenstunden"]
+      }
+    },
+    {
+      "id": "AU-TA-07",
+      "titel": "Tod der beschäftigten Person",
+      "sachverhalt": "Ohne Arbeitsbescheinigung braucht niemand Tätigkeit und Arbeitszeit.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Tod der beschäftigten Person"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": [
+          "agTaetigkeitZuletzt",
+          "agArbeitsortAbweichend",
+          "agWochenstunden",
+          "agArbeitszeitGeaendert"
+        ]
+      }
+    },
+    {
+      "id": "AU-UR-01",
+      "titel": "Vier offene Urlaubstage",
+      "sachverhalt": "Die Bescheinigung fragt nicht die Tage, sondern bis wann der Urlaub gedauert hätte; dafür zählen die Wochentage, an denen die Person arbeitet.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agResturlaub": "ja",
+            "agResturlaubTage": "4.0"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agArbeitstageWoche"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ja"
+          }
+        },
+        "hinweise": {
+          "urlaubsabgeltungBis": {
+            "nennt": ["Feiertage"]
+          }
+        },
+        "keineHinweise": ["arbeitstageWechselnd"]
+      }
+    },
+    {
+      "id": "AU-UR-02",
+      "titel": "Kein offener Urlaub",
+      "sachverhalt": "Alles genommen: keine Urlaubsabgeltung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agResturlaub": "nein",
+            "agAbfindung": "nein",
+            "agEntgeltUeberEnde": "nein",
+            "agVorruhestand": "nein"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agResturlaubTage", "agArbeitstageWoche"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "nein"
+          }
+        },
+        "keineHinweise": ["urlaubsabgeltungBis"]
+      }
+    },
+    {
+      "id": "AU-UR-03",
+      "titel": "Offener Urlaub steht noch nicht fest",
+      "sachverhalt": "Die Zahl kommt mit der neuen Fassung vor der letzten Abrechnung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agResturlaub": "offen"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agResturlaubTage"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ungewiss",
+            "pruefen": true
+          }
+        },
+        "hinweise": {
+          "neueFassungNoetig": true
+        }
+      }
+    },
+    {
+      "id": "AU-UR-04",
+      "titel": "Offener Urlaub, Arbeit an wechselnden Tagen",
+      "sachverhalt": "Ohne feste Wochentage lässt sich das gedachte Ende des Urlaubs nicht ausrechnen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agResturlaub": "ja",
+            "agResturlaubTage": "4.0",
+            "agArbeitstageWoche": ["wechselnd"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "arbeitstageWechselnd": true
+        }
+      }
+    },
+    {
+      "id": "AU-UR-05",
+      "titel": "Offener Urlaub beim Tod",
+      "sachverhalt": "Der Urlaub wird den Erben abgegolten; eine Bescheinigung mit dem gedachten Urlaubsende gibt es nicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Tod der beschäftigten Person",
+          "antworten": {
+            "agResturlaub": "ja",
+            "agResturlaubTage": "4.0"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["agResturlaubTage"],
+        "nichtGefragt": ["agArbeitstageWoche"],
+        "keineHinweise": ["urlaubsabgeltungBis"]
+      }
+    },
+    {
+      "id": "AU-UR-06",
+      "titel": "Offener Urlaub bejaht, aber null Tage",
+      "sachverhalt": "Null offene Tage heißt „Nein“.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agResturlaub": "ja",
+            "agResturlaubTage": "0"
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agResturlaubTage": "0,5"
+        },
+        "fehlend": ["agResturlaubTage"]
+      }
+    }
+  ]
+}

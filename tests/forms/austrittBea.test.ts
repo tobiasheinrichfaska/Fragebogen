@@ -1,4 +1,4 @@
-// The Austritt draft against the data set of the electronic Arbeitsbescheinigung (Tobias 2026-11-15:
+// The Austritt against the data set of the electronic Arbeitsbescheinigung (Tobias 2026-11-15:
 // „prüfe das mit einem agenten“). Checked that day in the BA's „Datensatz und Datenbausteine sowie
 // Fehlerkatalog im BEA-Verfahren“ 4.6 (Datenbaustein DBKE), the Vordruck BA II 2 – 08/2023 and
 // § 312 SGB III: what the Bescheinigung requires is asked, in its order; the special cases it treats
@@ -14,10 +14,10 @@ import {
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
+const form: RegisteredForm = registeredFrom(readJson(join(FORMS_DIR, 'austritt', '1.0.0.json')));
 const ROLE = 'arbeitgeber';
 
 function draftWith(values: Record<string, unknown>): Questionnaire {
@@ -46,6 +46,50 @@ describe('Befristung in the order of the Arbeitsbescheinigung (Nr. 62 to 67)', (
 
   it('names the law that takes Textform for an end at the Regelaltersgrenze', () => {
     expect(fieldOf('agBefristungSchriftlich')?.help).toContain('§ 41 Abs. 3 SGB VI');
+  });
+});
+
+// Checked 2026-12-29 (Tobias: „Austritt … dass die Angaben entsprechend erforderlich sind“) against the
+// Vordruck Nr. 1 to 119 and the data blocks DBAG, DBAB, DBAZ and DBKE of 4.6: the working time, the
+// last job, the place of work, whom to call and the working days were missing.
+describe('what the Arbeitsbescheinigung asks besides the end', () => {
+  it('knows every reason for a changed working time (AZAEGR 01 to 12)', () => {
+    const column = fieldOf('agArbeitszeitAenderungen')?.columns?.find((c) => c.id === 'azGrund');
+    expect(column?.options?.map((o) => o.id).sort()).toEqual(
+      [
+        'altersteilzeit', // 01
+        'wertguthaben', // 02
+        'elternzeit', // 03
+        'pflegezeit', // 04
+        'teilzeit', // 05
+        'innerhalbTeilzeit', // 06
+        'vollzeit', // 07
+        'beschaeftigungssicherung', // 08
+        'familienpflegezeit', // 09
+        'innerhalbVollzeit', // 10
+        'sonstiges', // 11
+        'begleitung', // 12
+      ].sort(),
+    );
+  });
+
+  it('says which reason goes first and how to state a working time nobody can determine', () => {
+    expect(fieldOf('agArbeitszeitAenderungen')?.help).toContain('wählen Sie den anderen');
+    expect(fieldOf('agWochenstunden')?.help).toContain('99,99');
+    expect(fieldOf('agArbeitsortAbweichend')?.help).toContain('Wechselnde Einsatzorte');
+  });
+
+  // The payroll has it of every firm (his decision of 2026-12-26 on the Personalfragebogen).
+  it('does not ask for the Betriebsnummer', () => {
+    expect(fieldOf('agBetriebsnummer')).toBeUndefined();
+  });
+
+  it('names the certificate for the Jobcenter where the paper form is needed', () => {
+    const notice = form.definition.infoBlocks.find((b) => b.id === 'hinweisAblauf')?.text;
+    for (const text of [notice, fieldOf('agArbeitsbescheinigungVerlangt')?.help]) {
+      expect(text).toContain('Jobcenter');
+      expect(text).toContain('Vordruck');
+    }
   });
 });
 
@@ -132,7 +176,8 @@ describe('the notices that fit the way the employment ends', () => {
     ['wechselIntern', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
     ['betriebsuebergang', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
   ])('%s', (art, expected) => {
-    expect(notices(art).sort()).toEqual([...expected].sort());
+    // The privacy notice comes whatever the way the employment ends.
+    expect(notices(art).sort()).toEqual([...expected, 'datenschutz'].sort());
   });
 
   it('shows no notice of an end before the way it ends is chosen', () => {
@@ -141,7 +186,7 @@ describe('the notices that fit the way the employment ends', () => {
       activeInfoBlocks(form.definition, ROLE, data)
         .map((block) => block.id)
         .sort(),
-    ).toEqual(['hinweisAblauf', 'hinweisFreistellungUrlaub']);
+    ).toEqual(['datenschutz', 'hinweisAblauf', 'hinweisFreistellungUrlaub']);
   });
 
   it('keeps the exception for a training in the job-seeker notice', () => {

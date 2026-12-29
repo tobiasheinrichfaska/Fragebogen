@@ -7,7 +7,7 @@ im Browser und löscht ihn nach 7 Tagen beim nächsten Öffnen.
 > **Status:** im Einsatz und in Weiterentwicklung (App-Version 0.1.0). Veröffentlicht und genutzt
 > werden: Personalfragebogen (Angaben für die Lohnabrechnung), Personalfragebogen (Angaben für die
 > Sofortmeldung), SEPA-Basislastschriftmandat, Zustimmung zur elektronischen Übermittlung der
-> Steuererklärungen, Dienstwagen: Überlassung und Monatsmeldung (Lohn- und Gehaltsdaten). Weitere Fragebögen sind in Arbeit.
+> Steuererklärungen, Dienstwagen: Überlassung, Monatsmeldung (Lohn- und Gehaltsdaten), Austritt (Ende einer Beschäftigung) und Eigenbeleg.
 
 ## Worum es geht
 

@@ -26,17 +26,13 @@ import { expectClean, guard } from '../guards';
 test.describe.configure({ mode: 'parallel' });
 
 const PLAN = fileURLToPath(new URL('../../../docs/ablaufplan.html', import.meta.url));
-/** Ids of the forms that exist only as drafts, so the public build lacks them. */
-const DRAFT_ONLY = (() => {
-  const folders = (dir: string) =>
-    readdirSync(fileURLToPath(new URL(dir, import.meta.url)), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name);
-  const published = new Set(folders('../../../forms/'));
-  return folders('../../../form-drafts/')
-    .filter((id) => !published.has(id))
-    .sort();
-})();
+/** Ids of the published forms, the only ones the public build carries. */
+const PUBLISHED = readdirSync(fileURLToPath(new URL('../../../forms/', import.meta.url)), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
 const FORM = 'Personalfragebogen: Angaben für die Lohnabrechnung';
 const FIELDS = formFields('personalfragebogen', true) as (ReturnType<typeof formFields>[number] & {
   role: string;
@@ -1152,10 +1148,8 @@ test('MT-99: the public build offers only published forms on the link page', asy
   const values = await app
     .locator('#master-opens option')
     .evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
-  // The Personalfragebogen is published since 2026-11-12; before, it was the draft left out here.
-  expect(values).toEqual(expect.arrayContaining(['sofortmeldung', 'personalfragebogen']));
-  expect(DRAFT_ONLY.length).toBeGreaterThan(0);
-  for (const id of DRAFT_ONLY) expect(values, id).not.toContain(id);
+  // Besides the forms only „Bitte wählen …“ (#) and the start page (empty).
+  expect(values.filter((value) => value !== '#' && value !== '').sort()).toEqual(PUBLISHED);
   await expectClean(page, found);
 });
 
@@ -1353,8 +1347,9 @@ test('MT-109: a bookmark with a form begins a new questionnaire at once; without
 test('MT-109: the public build names a form it lacks and shows the start page', async ({
   page,
 }) => {
-  const lacking = DRAFT_ONLY[0];
-  if (lacking === undefined) throw new Error('no form exists only as a draft');
+  // A form this build does not know, e.g. one that is still a draft (none is since 2026-12-29).
+  const lacking = 'neues-formular';
+  expect(PUBLISHED).not.toContain(lacking);
   const { found, app } = await openApp(page, `#stammdaten=1&formular=${lacking}`);
   // The message is shown once; the link then leaves the address bar (audit 2026-11-18), so the same
   // link opened again in this tab starts anew.

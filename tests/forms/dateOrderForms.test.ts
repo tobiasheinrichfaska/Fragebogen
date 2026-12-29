@@ -7,7 +7,7 @@ import type { RegisteredForm } from '../../src/logic/formRegistry';
 import { dateOrderRules } from '../../src/logic/dateOrder';
 import { fieldsById } from '../../src/logic/form';
 import { answer, enterRole, startSession, type Session } from '../../src/logic/session';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { QUESTIONNAIRE_ID } from '../support/sample';
 
 const pfb100 = registeredFrom(readJson(join(FORMS_DIR, 'personalfragebogen', '1.0.0.json')));
@@ -49,7 +49,7 @@ const MINIJOB_1_1 = [
   'und in den letzten fünf Jahren nicht gesetzlich versichert: Die Hauptbeschäftigung',
   'Weiterer Minijob neben einer Hauptbeschäftigung, hauptberuflich selbständig',
 ];
-const austritt = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
+const austritt = registeredFrom(readJson(join(FORMS_DIR, 'austritt', '1.0.0.json')));
 
 function employer(form: RegisteredForm, values: Record<string, unknown>): Session {
   const entered = enterRole(startSession(form, QUESTIONNAIRE_ID), 'arbeitgeber');

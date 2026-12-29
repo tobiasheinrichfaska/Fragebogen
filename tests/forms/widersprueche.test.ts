@@ -54,6 +54,8 @@ const NO_CONTRADICTION: Readonly<Record<string, string>> = {
   versorgungswerkBeantragt: 'a decision still to come',
   fristSehrKurz: 'a short notice period may be agreed',
   rechtsformAndere: 'a legal form the text was not written for',
+  rechtsformOffen: 'an answer nobody knew',
+  arbeitstageWechselnd: 'something to find out',
   keinZahlungsnachweis: 'a paper that is missing',
 };
 

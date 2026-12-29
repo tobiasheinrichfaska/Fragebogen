@@ -5,7 +5,7 @@
     "grundlage": "§ 158 SGB III"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Aufhebungsvertrag": {
@@ -300,6 +300,59 @@
         "hinweise": {
           "abfindung1aOhneAngebot": true
         }
+      }
+    },
+    {
+      "id": "AU-AZ-14",
+      "titel": "Abfindung vereinbart, Höhe noch offen",
+      "sachverhalt": "Die Bescheinigung sagt „ja“, verlangt aber den Betrag; er kommt mit der neuen Fassung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "jaOhneHoehe"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agAbfindungBrutto"],
+        "gefragt": ["agAbfindungGrundlage", "agAbfindungAuchBeiAgKuendigung"],
+        "fehlend": ["agBetriebszugehoerigkeitSeit"],
+        "vorschlaege": {
+          "leistungBeiBeendigung": {
+            "wert": "ja"
+          }
+        },
+        "hinweise": {
+          "abfindungOhneHoehe": true,
+          "neueFassungNoetig": true,
+          "abfindungRuhen": true
+        }
+      },
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "BEA-Datensatz 4.6, Datenbaustein DBKE (Fehler DBKE307, DBKE308)"
+      }
+    },
+    {
+      "id": "AU-AZ-15",
+      "titel": "Abfindung mit feststehender Höhe",
+      "sachverhalt": "Betrag und Betriebszugehörigkeit sind dann Pflicht.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Aufhebungsvertrag",
+          "antworten": {
+            "agAbfindung": "ja"
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agAbfindungBrutto", "agBetriebszugehoerigkeitSeit"],
+        "keineHinweise": ["abfindungOhneHoehe"]
+      },
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "BEA-Datensatz 4.6, Datenbaustein DBKE (Fehler DBKE307, DBKE308)"
       }
     }
   ]

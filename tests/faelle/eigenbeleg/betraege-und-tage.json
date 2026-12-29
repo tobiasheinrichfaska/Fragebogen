@@ -5,7 +5,7 @@
     "grundlage": "Prüfgrenze in Anlehnung an § 33 UStDV"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Parkgebühr bar, noch ohne Belegdaten": {
@@ -245,7 +245,7 @@
         "befund": "2026-11-04",
         "grundlage": "GoBD Rz. 77"
       },
-      "sachverhalt": "Währung, Betrag und Umrechnung werden gefragt; ohne Umrechnung ist der Kurs zu prüfen.",
+      "sachverhalt": "Währung, Betrag und Umrechnung werden gefragt; der Kurs gehört bei fremder Währung zum Beleg, ohne ihn lässt sich der Beleg nicht abschließen.",
       "antworten": {
         "aussteller": {
           "wie": "Parkgebühr in Franken"
@@ -253,9 +253,7 @@
       },
       "erwartet": {
         "gefragt": ["waehrung", "betragFremdwaehrung", "umrechnung"],
-        "hinweise": {
-          "fremdwaehrungOhneUmrechnung": true
-        }
+        "fehlend": ["umrechnung"]
       }
     },
     {
@@ -275,7 +273,6 @@
         }
       },
       "erwartet": {
-        "keineHinweise": ["fremdwaehrungOhneUmrechnung"],
         "nichtFehlend": ["waehrung", "betragFremdwaehrung", "umrechnung"],
         "ausschluesse": {}
       }

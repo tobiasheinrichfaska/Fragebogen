@@ -5,7 +5,7 @@
     "grundlage": "§ 623 BGB"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Kündigung durch den Arbeitgeber zum 31.12.2026": {
@@ -29,7 +29,7 @@
       "rolle": "arbeitgeber",
       "wie": "Kündigung durch den Arbeitgeber zum 31.12.2026",
       "antworten": {
-        "agResturlaubTage": "0.0",
+        "agResturlaub": "nein",
         "agUrlaubGenommenTage": "0.0"
       }
     }

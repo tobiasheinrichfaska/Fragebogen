@@ -5,7 +5,7 @@
     "grundlage": "§ 4 Abs. 1 EStG; GoBD Rz. 41"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Privatentnahme aus der Kasse": {
@@ -617,6 +617,30 @@
         "hinweise": {
           "betragNull": true
         }
+      }
+    },
+    {
+      "id": "EB-GB-18",
+      "titel": "Einlage, die Rechtsform ist nicht bekannt",
+      "herkunft": {
+        "befund": "2026-12-29",
+        "grundlage": "§ 4 Abs. 1 EStG; § 8 Abs. 3 KStG"
+      },
+      "sachverhalt": "Wer die Rechtsform nicht kennt, muss nicht raten; die Kanzlei kennt sie.",
+      "antworten": {
+        "aussteller": {
+          "wie": "Einlage in die Kasse",
+          "antworten": {
+            "rechtsform": "weissNicht"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtFehlend": ["rechtsform"],
+        "hinweise": {
+          "rechtsformOffen": true
+        },
+        "keineHinweise": ["einlageKapitalgesellschaft", "rechtsformAndere"]
       }
     }
   ]
