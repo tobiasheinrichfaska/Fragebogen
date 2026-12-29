@@ -34,6 +34,8 @@ const FIXED = [
   ...DRAFTS,
   load(FORMS_DIR, 'steuerfreigabe', '1.0.0').definition,
   load(FORMS_DIR, 'sepa-mandat', '1.2.0').definition,
+  load(FORMS_DIR, 'austritt', '1.0.0').definition,
+  load(FORMS_DIR, 'eigenbeleg', '1.0.0').definition,
 ];
 
 describe('B1: privacy notices tell of the browser memory of the hosted app', () => {
@@ -144,12 +146,9 @@ describe('Zustimmung: restrictions are named after whose they are', () => {
 });
 
 // Part 3 (Austritt, Dienstwagen, Eigenbeleg, Monatsmeldung): wording and legal precision.
-describe('part 3: texts of the drafts and the Dienstwagen', () => {
-  const text = (id: string, version = '0.1.0') =>
-    JSON.stringify(load(DRAFTS_DIR, id, version).definition);
-
+describe('part 3: texts of the forms', () => {
   it('B6, B7: Austritt counts the periods from the day after the notice, the report from the end', () => {
-    const austritt = text('austritt');
+    const austritt = JSON.stringify(load(FORMS_DIR, 'austritt', '1.0.0').definition);
     expect(austritt).not.toContain('Ab diesem Tag laufen');
     expect(austritt).not.toContain('ab dann laufen');
     expect(austritt).toContain('§ 187 Abs. 1 BGB');
@@ -173,14 +172,16 @@ describe('part 3: texts of the drafts and the Dienstwagen', () => {
   });
 
   it('B18: one word for the link that keeps the master data', () => {
-    for (const draft of DRAFTS) expect(JSON.stringify(draft)).not.toContain('Lesezeichen-Link');
+    for (const form of [...DRAFTS, ...NEWEST]) {
+      expect(JSON.stringify(form), form.id).not.toContain('Lesezeichen-Link');
+    }
   });
 });
 
 // Part 3 B2 (Tobias 2026-11-13: „kann man das verbessern?“): the social selection was asked without
 // knowing why the employer gave notice; now the reason comes first.
 describe('Austritt: the reason of a dismissal decides what follows', () => {
-  const austritt = load(DRAFTS_DIR, 'austritt', '0.1.0').definition;
+  const austritt = load(FORMS_DIR, 'austritt', '1.0.0').definition;
   const shown = (grund: string | undefined) => {
     const data = {
       agBeendigungsart: 'kuendigungArbeitgeber',

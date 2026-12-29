@@ -30,22 +30,6 @@ function publishedNewest(): { title: string; version: string }[] {
     });
 }
 
-/** Titles of the forms that exist only as drafts: the public build must not offer them. */
-function draftOnlyTitles(): string[] {
-  const published = new Set(readdirSync(join(ROOT, 'forms')));
-  return readdirSync(join(ROOT, 'form-drafts'), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !published.has(entry.name))
-    .flatMap((entry) => {
-      const folder = join(ROOT, 'form-drafts', entry.name);
-      return readdirSync(folder)
-        .filter((file) => file.endsWith('.json'))
-        .map(
-          (file) =>
-            (JSON.parse(readFileSync(join(folder, file), 'utf8')) as { title: string }).title,
-        );
-    });
-}
-
 test('MT-01: the downloaded file opens on the start page with the published forms only', async ({
   page,
 }) => {
@@ -75,11 +59,8 @@ test('MT-01: the downloaded file opens on the start page with the published form
     if (!version.startsWith('0.')) expect(shown, title).not.toMatch(/Testfassung|Entwurf/);
   }
 
-  const drafts = draftOnlyTitles();
-  expect(drafts.length).toBeGreaterThan(0);
-  for (const title of drafts) {
-    await expect(app.getByRole('button', { name: title, exact: true }), title).toHaveCount(0);
-  }
+  // Nothing else is offered, so no draft either.
+  await expect(app.locator('.form-list li')).toHaveCount(published.length);
   // Then Impressum · Datenschutz of the Kanzlei homepage, where the configuration names them.
   const legal = LEGAL_LINKS.map((link) => link.label).join(' · ');
   await expect(app.locator('footer')).toHaveText(

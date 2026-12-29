@@ -158,5 +158,15 @@
     "id": "personalfragebogen",
     "version": "1.7.0",
     "definitionHash": "f3eefe48742414ad5d3a6a5c4a2595dd66341f6a2c7ae132de1c9d650673f69f"
+  },
+  {
+    "id": "austritt",
+    "version": "1.0.0",
+    "definitionHash": "0f81e202d16e72b07b8daabfcdc335e75019c6f49accab141417a280acedba6e"
+  },
+  {
+    "id": "eigenbeleg",
+    "version": "1.0.0",
+    "definitionHash": "8b3e2848f5e6c5cb9363d3e644f913397c72ede4caa329cf797973fd575f9263"
   }
 ]

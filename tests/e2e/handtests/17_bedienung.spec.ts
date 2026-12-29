@@ -24,7 +24,7 @@ import {
   TEST_APP,
   toOverview,
 } from '../app';
-import { openTable, openTables, reviseTables, tableField } from '../tables';
+import { openTable, openTables, reviseTables, tableField, tablesFile } from '../tables';
 
 const SOFORT = 'Personalfragebogen: Angaben für die Sofortmeldung';
 const SUMMARY_LINK = 'Zur Zusammenfassung – alle Angaben ansehen und ändern';
@@ -1279,19 +1279,9 @@ test('a link to a form without master data says nothing about its data', async (
 
 // Audit 2026-12-25: the link leaves the form out, so this app could not open its own link; copying it
 // took the questionnaire out of the browser.
-test('no link for a questionnaire whose form version only its file describes', async ({
-  page,
-}, testInfo) => {
-  const { app } = await openTestApp(page, 'eigenbeleg-vorgangsart-offen');
-  await app.getByRole('button', { name: PAUSE_LINK }).click();
-  const { path } = await download(
-    page,
-    app,
-    'Zwischenstand speichern',
-    testInfo.outputPath('entwurf.json'),
-  );
+test('no link for a questionnaire whose form version only its file describes', async ({ page }) => {
   const { app: live, quiet } = await openHosted(page, APP);
-  await live.locator('input[type=file]').setInputFiles(path);
+  await live.locator('input[type=file]').setInputFiles(tablesFile());
   await expect.poll(() => heading(live)).toBe('Wer füllt jetzt aus?');
   await expect(live.locator('main')).toContainText(
     'Als Link geht dieser Fragebogen nicht: Diese App enthält seine Formularfassung nicht',

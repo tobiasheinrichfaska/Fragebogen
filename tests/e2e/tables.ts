@@ -34,14 +34,16 @@ export function tableField(id: string) {
   return field;
 }
 
+interface Answers {
+  open?: readonly string[];
+  change?: Record<string, unknown>;
+}
+
 /**
- * The questionnaire open on the overview: signed, or a draft without the answers in `open` (then the
+ * The interim file of the questionnaire: signed, or a draft without the answers in `open` (then the
  * part goes on at the first of them); `change` replaces answers.
  */
-export async function openTables(
-  page: Page,
-  { open, change = {} }: { open?: readonly string[]; change?: Record<string, unknown> } = {},
-): Promise<Opened> {
+export function tablesFile({ open, change = {} }: Answers = {}) {
   const parsed = parseStartPoint(fixture('startpunkte/monatsmeldung-0.1.0.json'));
   if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('fixture changed');
   const parts = parsed.point.parts.map(({ role, answers, seal }) => ({
@@ -62,15 +64,18 @@ export async function openTables(
     systemNote: NOTE,
   });
   if (!built.ok) throw new Error(built.problems.join(' '));
+  return {
+    name: 'monatsmeldung.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(packageText(buildPackage(built.session.questionnaire, form))),
+  };
+}
+
+/** That questionnaire open on the overview. */
+export async function openTables(page: Page, answers: Answers = {}): Promise<Opened> {
+  const file = tablesFile(answers);
   const opened = await openTestApp(page);
-  await opened.app
-    .locator('input[type=file]')
-    .first()
-    .setInputFiles({
-      name: 'monatsmeldung.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(packageText(buildPackage(built.session.questionnaire, form))),
-    });
+  await opened.app.locator('input[type=file]').first().setInputFiles(file);
   await expect.poll(() => heading(opened.app)).toBe('Wer füllt jetzt aus?');
   return opened;
 }

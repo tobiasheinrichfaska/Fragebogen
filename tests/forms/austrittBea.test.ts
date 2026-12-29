@@ -1,4 +1,4 @@
-// The Austritt draft against the data set of the electronic Arbeitsbescheinigung (Tobias 2026-11-15:
+// The Austritt against the data set of the electronic Arbeitsbescheinigung (Tobias 2026-11-15:
 // „prüfe das mit einem agenten“). Checked that day in the BA's „Datensatz und Datenbausteine sowie
 // Fehlerkatalog im BEA-Verfahren“ 4.6 (Datenbaustein DBKE), the Vordruck BA II 2 – 08/2023 and
 // § 312 SGB III: what the Bescheinigung requires is asked, in its order; the special cases it treats
@@ -14,10 +14,10 @@ import {
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
+const form: RegisteredForm = registeredFrom(readJson(join(FORMS_DIR, 'austritt', '1.0.0.json')));
 const ROLE = 'arbeitgeber';
 
 function draftWith(values: Record<string, unknown>): Questionnaire {
@@ -176,7 +176,8 @@ describe('the notices that fit the way the employment ends', () => {
     ['wechselIntern', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
     ['betriebsuebergang', ['hinweisAblauf', 'hinweisFreistellungUrlaub']],
   ])('%s', (art, expected) => {
-    expect(notices(art).sort()).toEqual([...expected].sort());
+    // The privacy notice comes whatever the way the employment ends.
+    expect(notices(art).sort()).toEqual([...expected, 'datenschutz'].sort());
   });
 
   it('shows no notice of an end before the way it ends is chosen', () => {
@@ -185,7 +186,7 @@ describe('the notices that fit the way the employment ends', () => {
       activeInfoBlocks(form.definition, ROLE, data)
         .map((block) => block.id)
         .sort(),
-    ).toEqual(['hinweisAblauf', 'hinweisFreistellungUrlaub']);
+    ).toEqual(['datenschutz', 'hinweisAblauf', 'hinweisFreistellungUrlaub']);
   });
 
   it('keeps the exception for a training in the job-seeker notice', () => {

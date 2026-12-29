@@ -5,7 +5,7 @@
     "grundlage": "§ 312 SGB III; BEA-Datensatz, Datenbaustein DBKE"
   },
   "fassungen": {
-    "ab": "0.1.0"
+    "ab": "1.0.0"
   },
   "vorlagen": {
     "Kündigung durch den Arbeitgeber": {

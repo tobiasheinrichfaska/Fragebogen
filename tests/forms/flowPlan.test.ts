@@ -72,11 +72,10 @@ describe('docs/ablaufplan.html', () => {
   });
 });
 
-describe('every draft explains its conditions', () => {
+// The newest state of each form: its draft, else its newest published version.
+describe('every form explains its conditions', () => {
   it.each(
-    allVersions
-      .filter((entry) => entry.status.startsWith('Entwurf'))
-      .map((entry) => [`${entry.form.definition.id} ${entry.form.definition.version}`, entry.form]),
+    entries.map(({ form }) => [`${form.definition.id} ${form.definition.version}`, form] as const),
   )('%s', (_name, form) => {
     expect(unexplainedConditions(form.definition)).toEqual([]);
   });
@@ -168,9 +167,8 @@ describe('flow plan of the Personalfragebogen', () => {
     }
   });
 
-  it('every draft states its validity and what it does not cover', () => {
-    for (const { form, status } of allVersions) {
-      if (!status.startsWith('Entwurf')) continue;
+  it('every form states its validity and what it does not cover', () => {
+    for (const { form } of entries) {
       expect(form.definition.validity, form.definition.id).toBeDefined();
       expect(form.definition.limits?.length ?? 0, form.definition.id).toBeGreaterThan(0);
     }
@@ -208,9 +206,9 @@ describe('flow plan of the Personalfragebogen', () => {
   // Audit 2026-12-24: the plan put every notice first; the interview shows a conditional one after
   // the last asked question its condition reads.
   it('puts conditional notices after the questions they depend on', () => {
-    const draft = entries.find(({ form }) => form.definition.id === 'eigenbeleg');
-    if (!draft) throw new Error('no Eigenbeleg');
-    const plan = flowPlan(draft.form);
+    const entry = entries.find(({ form }) => form.definition.id === 'eigenbeleg');
+    if (!entry) throw new Error('no Eigenbeleg');
+    const plan = flowPlan(entry.form);
     const station = plan.stations.find((s) => s.role.id === 'aussteller');
     const art = station?.sections
       .flatMap((section) => section.steps)
@@ -222,7 +220,7 @@ describe('flow plan of the Personalfragebogen', () => {
       after: [art?.number],
       fixed: false,
     });
-    const page = flowPlanPage([{ plan, status: draft.status, older: [] }]);
+    const page = flowPlanPage([{ plan, status: entry.status, older: [] }]);
     expect(page).not.toMatch(/Zuerst die Hinweise:[^<]*Keine Vorsteuer/);
     expect(page).toMatch(new RegExp(`Keine Vorsteuer[^<]*: nach Nr\\. ${art?.number}\\b`));
   });

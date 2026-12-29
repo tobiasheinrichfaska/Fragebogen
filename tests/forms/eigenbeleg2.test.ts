@@ -1,10 +1,10 @@
-// Eigenbeleg draft 0.1.0, review findings 1, 2, 4, 5, 6, 7 and 10 (2026-12-02): the
+// Eigenbeleg 1.0.0 (its draft 0.1.0), review findings 1, 2, 4, 5, 6, 7 and 10 (2026-12-02): the
 // texts and the definition. The cases stand in tests/faelle/eigenbeleg/.
 import { join } from 'node:path';
 import type { RegisteredForm } from '../../src/logic/formRegistry';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 
-const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'eigenbeleg', '0.1.0.json')));
+const form: RegisteredForm = registeredFrom(readJson(join(FORMS_DIR, 'eigenbeleg', '1.0.0.json')));
 const ROLE = 'aussteller';
 const field = (id: string) => {
   const found = form.definition.sections.flatMap((s) => s.fields).find((f) => f.id === id);

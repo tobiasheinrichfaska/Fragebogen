@@ -1,4 +1,4 @@
-// The Eigenbeleg draft through the engine (Tobias 2026-11-04): one form for an expense without an
+// The Eigenbeleg through the engine (Tobias 2026-11-04): one form for an expense without an
 // original receipt, for the Bewirtungsbeleg to an existing restaurant bill and for the cash events
 // Privatentnahme, Einlage and Geldtransit. Bewirtung without a bill is selectable with a warning,
 // never an exclusion; amounts from 250 € only raise a check hint; the Belegnummer is optional. The
@@ -34,13 +34,13 @@ import {
 } from '../../src/logic/session';
 import { decodeCases, type Fall } from '../support/caseFormat';
 import { fillIn, knownIn } from '../support/caseRun';
-import { DRAFTS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { note, ok, QUESTIONNAIRE_ID, STROKES } from '../support/sample';
 
-const raw = () => readJson(join(DRAFTS_DIR, 'eigenbeleg', '0.1.0.json'));
+const raw = () => readJson(join(FORMS_DIR, 'eigenbeleg', '1.0.0.json'));
 const form: RegisteredForm = registeredFrom(raw());
 const ROLE = 'aussteller';
-const NOTICES = ['aufbewahrung', 'keineVorsteuer', 'richtigkeit', 'wannEigenbeleg'];
+const NOTICES = ['aufbewahrung', 'datenschutz', 'keineVorsteuer', 'richtigkeit', 'wannEigenbeleg'];
 const AT = { local: '2026-10-16T09:00:00.000+02:00', utc: '2026-10-16T07:00:00.000Z' };
 
 type Values = Record<string, unknown>;

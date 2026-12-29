@@ -2,8 +2,7 @@
 // a version that is already published, newer than every published version of the same form, and
 // they keep the field ids of published versions. Publishing = moving the file to forms/ and adding
 // its hash to forms/published.json.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { FORM_ID, SEMVER, parseFormDefinition } from '../../src/logic/formDefinition';
 import { checkFieldIdStability, compareVersions } from '../../src/logic/formRegistry';
 import type { FormDefinition } from '../../src/logic/model';
@@ -24,27 +23,30 @@ const published: FormDefinition[] = definitionFiles(FORMS_DIR).map(
 );
 
 describe('form-drafts/', () => {
-  it.each(drafts.map((d) => [`${d.folder}/${d.file}`, d] as const))(
-    '%s is a valid definition filed under its id and version',
-    (_name, { folder, file, path }) => {
+  // One test for all: since 2026-12-29 there may be no draft at all.
+  it('every draft is a valid definition filed under its id and version', () => {
+    for (const { folder, file, path } of drafts) {
       expect(folder).toMatch(FORM_ID);
       expect(file).toMatch(/\.json$/);
       const version = file.slice(0, -'.json'.length);
-      expect(version).toMatch(SEMVER);
+      expect(version, folder).toMatch(SEMVER);
       const parsed = parseFormDefinition(readJson(path));
-      expect(parsed.ok ? [] : parsed.issues).toEqual([]);
+      expect(parsed.ok ? [] : parsed.issues, `${folder}/${file}`).toEqual([]);
       expect(readJson(path)).toMatchObject({ id: folder, version });
-    },
-  );
+    }
+    // A folder left empty would be a draft nobody finds.
+    const folders = readdirSync(DRAFTS_DIR, { withFileTypes: true }).filter((e) => e.isDirectory());
+    expect(folders.map((e) => e.name).sort()).toEqual(
+      [...new Set(drafts.map((d) => d.folder))].sort(),
+    );
+  });
 
   it('never drafts a version that is published already, and only newer ones', () => {
-    for (const { folder, file } of drafts) {
-      expect(existsSync(join(FORMS_DIR, folder, file))).toBe(false);
+    const late = drafts.filter(({ folder, file }) => {
       const version = file.slice(0, -'.json'.length);
-      for (const form of published.filter((definition) => definition.id === folder)) {
-        expect(compareVersions(version, form.version)).toBeGreaterThan(0);
-      }
-    }
+      return published.some((p) => p.id === folder && compareVersions(version, p.version) <= 0);
+    });
+    expect(late.map(({ folder, file }) => `${folder}/${file}`)).toEqual([]);
   });
 
   it('keeps every field id of the published versions', () => {

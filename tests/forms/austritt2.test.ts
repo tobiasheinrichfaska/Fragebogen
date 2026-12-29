@@ -1,4 +1,4 @@
-// Austritt draft 0.1.0, audit findings of 2026-12-02: the date of a Kündigung only on paper, further
+// Austritt 1.0.0 (its draft 0.1.0), audit findings of 2026-12-02: the date of a Kündigung only on paper, further
 // references and the bounds of the end date; later audit findings follow. The cases stand in
 // tests/faelle/austritt/; here are the texts, the definition and the takeover from another form.
 import { join } from 'node:path';
@@ -12,10 +12,10 @@ import {
   setValue,
   startPart,
 } from '../../src/logic/questionnaire';
-import { DRAFTS_DIR, FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
+import { FORMS_DIR, readJson, registeredFrom } from '../support/formFiles';
 import { ok, QUESTIONNAIRE_ID } from '../support/sample';
 
-const form: RegisteredForm = registeredFrom(readJson(join(DRAFTS_DIR, 'austritt', '0.1.0.json')));
+const form: RegisteredForm = registeredFrom(readJson(join(FORMS_DIR, 'austritt', '1.0.0.json')));
 const ROLE = 'arbeitgeber';
 
 const data = (q: Questionnaire) => currentPart(q, ROLE)?.data ?? {};
