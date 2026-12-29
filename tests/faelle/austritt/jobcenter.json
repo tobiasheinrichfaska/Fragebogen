@@ -1,0 +1,136 @@
+{
+  "titel": "Austritt: Bescheinigung für das Jobcenter",
+  "herkunft": {
+    "befund": "2026-12-29",
+    "grundlage": "§§ 57, 58 SGB II; Jobcenter nehmen am elektronischen Verfahren der Bundesagentur für Arbeit nicht teil"
+  },
+  "fassungen": {
+    "ab": "0.1.0"
+  },
+  "vorlagen": {
+    "Kündigung durch den Arbeitgeber": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "kuendigungArbeitgeber",
+        "agSonderfall": "keiner"
+      }
+    },
+    "Tod der beschäftigten Person": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agBeendigungsart": "tod",
+        "agSonderfall": "keiner"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "AU-JC-01",
+      "titel": "Nur das Jobcenter verlangt eine Bescheinigung",
+      "sachverhalt": "Sie geht auf dem Vordruck des Jobcenters, nicht elektronisch.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsbescheinigungVerlangt": ["jobcenter"]
+          }
+        }
+      },
+      "erwartet": {
+        "fehlend": ["agJobcenterVordruck"],
+        "hinweise": {
+          "jobcenterBescheinigung": {
+            "nennt": ["Vordruck", "nicht elektronisch"]
+          }
+        },
+        "keineHinweise": ["arbeitsbescheinigungVerlangt"]
+      }
+    },
+    {
+      "id": "AU-JC-02",
+      "titel": "Agentur für Arbeit und Jobcenter",
+      "sachverhalt": "Wer Arbeitslosengeld und Grundsicherung beantragt, braucht beide Bescheinigungen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsbescheinigungVerlangt": ["agentur", "jobcenter"]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jobcenterBescheinigung": true,
+          "arbeitsbescheinigungVerlangt": true
+        }
+      }
+    },
+    {
+      "id": "AU-JC-03",
+      "titel": "Bisher verlangt niemand eine Bescheinigung",
+      "sachverhalt": "Weder das eine noch das andere ist zu tun.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsbescheinigungVerlangt": ["nein"]
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agJobcenterVordruck"],
+        "keineHinweise": ["jobcenterBescheinigung", "arbeitsbescheinigungVerlangt"]
+      }
+    },
+    {
+      "id": "AU-JC-04",
+      "titel": "Vordruck des Jobcenters fehlt noch",
+      "sachverhalt": "Ohne den Vordruck kann die Kanzlei nicht bescheinigen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsbescheinigungVerlangt": ["jobcenter"],
+            "agJobcenterVordruck": false
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "jobcenterVordruckFehlt": true
+        }
+      }
+    },
+    {
+      "id": "AU-JC-05",
+      "titel": "„Niemand“ zusammen mit dem Jobcenter",
+      "sachverhalt": "Beides zugleich kann nicht stimmen.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Kündigung durch den Arbeitgeber",
+          "antworten": {
+            "agArbeitsbescheinigungVerlangt": ["jobcenter", "nein"]
+          }
+        }
+      },
+      "erwartet": {
+        "abgelehnt": {
+          "agArbeitsbescheinigungVerlangt": "nur allein"
+        }
+      }
+    },
+    {
+      "id": "AU-JC-06",
+      "titel": "Tod der beschäftigten Person",
+      "sachverhalt": "Danach verlangt niemand mehr eine solche Bescheinigung.",
+      "antworten": {
+        "arbeitgeber": {
+          "wie": "Tod der beschäftigten Person"
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["agArbeitsbescheinigungVerlangt", "agJobcenterVordruck"]
+      }
+    }
+  ]
+}

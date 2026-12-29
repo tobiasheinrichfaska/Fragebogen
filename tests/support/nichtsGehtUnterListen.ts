@@ -83,9 +83,10 @@ export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
   // question in the order of the official form; nothing is handed over to a program.
   austritt: {
     agFirma: 'heads the document; the Kanzlei files it by it',
-    agBetriebsnummer:
-      'stands on the Abmeldung and the Arbeitsbescheinigung; the payroll holds it already',
+    mandantennummer: 'tells the payroll which firm it is; nothing hangs on it',
     agUnterzeichnerName: 'whom to call back; stands with the signature',
+    ansprechpartnerTelefon: 'the Arbeitsbescheinigung asks it: whom the agency may call',
+    ansprechpartnerEmail: 'the Arbeitsbescheinigung asks it: whom the agency may write to',
     agFamilienname: 'tells the payroll who leaves; no second role states a name to compare it with',
     agVorname: 'tells the payroll who leaves; no second role states a name to compare it with',
     agPersonalnummer:
@@ -112,6 +113,18 @@ export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
       'the Arbeitsbescheinigung asks it: a notice for good cause although excluded (§ 158 SGB III)',
     agNurGegenAbfindungWichtigerGrund:
       'the Arbeitsbescheinigung asks it: the same where notice needs a payment (§ 158 SGB III)',
+    agTaetigkeitZuletzt: 'the Arbeitsbescheinigung asks it: the last job; so does the Jobcenter',
+    agArbeitsort: 'the Arbeitsbescheinigung asks it: the last place of work where it is another',
+    agArbeitszeitAenderungen: 'the Arbeitsbescheinigung asks it: each change of the working time',
+    'agArbeitszeitAenderungen.azAb': 'the day the change began',
+    'agArbeitszeitAenderungen.azStundenVorher': 'the hours before the change',
+    'agArbeitszeitAenderungen.azStundenDanach': 'the hours after the change',
+    'agArbeitszeitAenderungen.azGrund': 'the reason, a key of the agency',
+    agVollzeitStunden: 'the Arbeitsbescheinigung asks it: what a full-time job has with this firm',
+    agResturlaubTage: 'how many days are paid out; the hint urlaubsabgeltungBis is about their end',
+    agAbfindungBrutto: 'the Arbeitsbescheinigung asks it: how high the payment is',
+    'agArbeitstageWoche[mo,di,mi,do,fr,sa,so]':
+      'the days the hint urlaubsabgeltungBis tells the Kanzlei to count by',
     'agAbfindungGrundlage[aufhebungsvertrag,abwicklungsvertrag,vergleich,sozialplan,tarifvertrag,sonstiges]':
       'the Arbeitsbescheinigung asks it: what the payment rests on; the offer of § 1a KSchG has its hint',
     agAbfindungAuszahlung: 'one amount or several: the payroll enters each in its month',
@@ -182,6 +195,8 @@ export const READ_BY_PEOPLE: Readonly<Record<string, ReadByPeople>> = {
       'the voucher has to state it to be one: why the receipt is missing, in words',
     'zweitschrift[vergeblich,nichtMoeglich]':
       'both say that no copy is to be had; only „not tried“ has its hint',
+    umrechnung:
+      'the voucher has to state it to be one: the rate of a foreign currency (GoBD Rz. 77)',
     zahlungsempfaenger: 'the voucher has to state it to be one: who was paid (GoBD Rz. 77)',
     ortDerAusgabe: 'the voucher has to state it to be one: where it was paid',
     leistung: 'the voucher has to state it to be one: what was bought (GoBD Rz. 77)',
@@ -577,11 +592,15 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
     agSozialauswahlGeprueft: 'the agency that checked is asked next',
     agHaetteVertragswidrig: 'the warning is asked next',
     agAbmahnung: 'the day of the warning is asked next and has its hint',
+    agArbeitsortAbweichend: 'the place is asked next',
     agAbfindungEnthaeltEntgelt: 'the amounts are asked next',
     agDienstwagen: 'the day the car goes back is asked next',
     agVorschussDarlehen: 'the rest and the agreement are asked next',
   },
-  eigenbeleg: { geldtransitRichtung: 'the two sides of the transfer are asked next' },
+  eigenbeleg: {
+    geldtransitRichtung: 'the two sides of the transfer are asked next',
+    inEuro: 'the currency, its amount and the rate are asked next',
+  },
   lohnmeldung: { fragVormonat: 'the table of the month before is asked next' },
   'sepa-mandat': {
     kontoVorab: 'the account the Kanzlei enters is proposed to the holder, who sees and signs it',

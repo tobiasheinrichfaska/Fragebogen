@@ -1,7 +1,7 @@
 {
   "id": "austritt",
   "version": "0.1.0",
-  "revised": "2026-12-26T02:02",
+  "revised": "2026-12-29T20:15",
   "title": "Austritt: Angaben zum Ende der Beschäftigung",
   "signaturePolicy": "electronic",
   "signatureBasis": "Für diese Mitteilung an die lohnabrechnende Stelle schreibt das Gesetz keine Form vor. Deshalb genügt eine einfache elektronische Signatur – gezeichnet oder als getippter Name (Art. 3 Nr. 10 eIDAS-Verordnung). Sie zeigt, wer die Angaben gemacht hat. Eine Kündigung braucht dagegen Papier mit eigenhändiger Unterschrift (§ 623 BGB), ein Aufhebungsvertrag ebenso oder einen gerichtlichen Vergleich (§ 127a BGB); dafür genügt diese Unterschrift nicht.",
@@ -33,15 +33,16 @@
           "masterData": "firma"
         },
         {
-          "id": "agBetriebsnummer",
+          "id": "mandantennummer",
           "role": "arbeitgeber",
-          "type": "betriebsnummer",
-          "label": "Betriebsnummer des Arbeitgebers",
-          "question": "Wie lautet die Betriebsnummer?",
-          "help": "8 Ziffern, vergeben von der Bundesagentur für Arbeit. Sie steht auf den Meldungen zur Sozialversicherung; Ihre Lohnabrechnung kennt sie.",
-          "required": true,
-          "purpose": "Abmeldung zur Sozialversicherung (§ 28a SGB IV); Arbeitsbescheinigung für die Agentur für Arbeit (§ 312 SGB III)",
-          "masterData": "betriebsnummer"
+          "type": "text",
+          "textFormat": "ziffern",
+          "label": "Mandantennummer",
+          "question": "Wie lautet Ihre Mandantennummer?",
+          "help": "Steht auf Schreiben und Abrechnungen Ihrer lohnabrechnenden Stelle und im Stammdaten-Link. Nicht zur Hand? Dann lassen Sie das Feld leer.",
+          "required": false,
+          "purpose": "Zuordnung bei der lohnabrechnenden Stelle",
+          "masterData": "mandantennummer"
         },
         {
           "id": "agUnterzeichnerName",
@@ -53,6 +54,30 @@
           "required": true,
           "purpose": "Unterschrift mit Namen; Rückfragen",
           "masterData": "ansprechpartner"
+        },
+        {
+          "id": "ansprechpartnerTelefon",
+          "role": "arbeitgeber",
+          "type": "text",
+          "textFormat": "telefon",
+          "label": "Telefon",
+          "question": "Unter welcher Telefonnummer sind Sie für Rückfragen erreichbar?",
+          "help": "Eine dienstliche Nummer. Die Arbeitsbescheinigung nennt sie der Agentur für Arbeit.",
+          "required": true,
+          "purpose": "Rückfragen; Ansprechperson in der Arbeitsbescheinigung (§ 312 SGB III)",
+          "masterData": "ansprechpartnerTelefon"
+        },
+        {
+          "id": "ansprechpartnerEmail",
+          "role": "arbeitgeber",
+          "type": "text",
+          "textFormat": "email",
+          "label": "E-Mail",
+          "question": "Unter welcher E-Mail-Adresse sind Sie erreichbar?",
+          "help": "Eine dienstliche Adresse; freiwillig.",
+          "required": false,
+          "purpose": "Rückfragen; Ansprechperson in der Arbeitsbescheinigung (§ 312 SGB III)",
+          "masterData": "ansprechpartnerEmail"
         },
         {
           "id": "agFamilienname",
@@ -171,7 +196,9 @@
           "question": "Ist die Person bis zum Ende von der Arbeit freigestellt?",
           "help": "Unwiderruflich heißt: Sie können die Person nicht mehr zur Arbeit zurückholen. Urlaub zählt nicht als Freistellung. Soll offener Urlaub in die Freistellung fallen, legen Sie das bitte ausdrücklich fest.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod gibt es keine Freistellung mehr.",
           "purpose": "Ende des Beschäftigungsverhältnisses in der Arbeitsbescheinigung (§ 312 SGB III); Fortbestand der versicherungspflichtigen Beschäftigung (§ 7 Abs. 3 SGB IV)",
           "options": [
@@ -213,7 +240,10 @@
           "help": "Auch eine Befristung bis zum Erreichen eines Zwecks zählt, etwa eine Vertretung.",
           "required": true,
           "showIf": {
-            "not": { "field": "agBeendigungsart", "in": ["befristung", "ausbildungsende", "tod"] }
+            "not": {
+              "field": "agBeendigungsart",
+              "in": ["befristung", "ausbildungsende", "tod"]
+            }
           },
           "because": "Beim Ende einer Befristung steht die Befristung schon fest; das Ende einer Ausbildung und der Tod brauchen die Angabe nicht.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): befristetes Arbeitsverhältnis und wann die Befristung geendet hätte"
@@ -897,6 +927,186 @@
       ]
     },
     {
+      "id": "arbeitszeit",
+      "title": "Tätigkeit, Arbeitsort und Arbeitszeit",
+      "fields": [
+        {
+          "id": "agTaetigkeitZuletzt",
+          "role": "arbeitgeber",
+          "type": "text",
+          "maxLength": 100,
+          "label": "Zuletzt beschäftigt als",
+          "question": "Als was war die Person zuletzt bei Ihnen beschäftigt?",
+          "help": "Die Tätigkeit in wenigen Worten, z. B. „Verkäuferin“ oder „Lagerhelfer“.",
+          "required": true,
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          "because": "Nach dem Tod gibt es keine Arbeitsbescheinigung.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): letzte Tätigkeit; Bescheinigung für das Jobcenter (§§ 57, 58 SGB II)"
+        },
+        {
+          "id": "agArbeitsortAbweichend",
+          "role": "arbeitgeber",
+          "type": "boolean",
+          "label": "Anderer Arbeitsort als die Anschrift des Unternehmens",
+          "question": "Hat die Person zuletzt an einem anderen festen Ort gearbeitet als an der Anschrift Ihres Unternehmens?",
+          "help": "Etwa in einer Filiale. Wechselnde Einsatzorte wie Baustellen oder Kunden zählen nicht.",
+          "required": true,
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          "because": "Nach dem Tod gibt es keine Arbeitsbescheinigung.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): abweichender Beschäftigungsort (§ 9 SGB IV)"
+        },
+        {
+          "id": "agArbeitsort",
+          "role": "arbeitgeber",
+          "type": "text",
+          "maxLength": 100,
+          "label": "Letzter Arbeitsort",
+          "question": "An welchem Ort war das?",
+          "help": "Postleitzahl und Ort, im Ausland auch der Staat.",
+          "required": true,
+          "showIf": { "field": "agArbeitsortAbweichend", "equals": true },
+          "because": "Nur wenn der letzte Arbeitsort von der Anschrift des Unternehmens abweicht.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): abweichender Beschäftigungsort (§ 9 SGB IV)"
+        },
+        {
+          "id": "agWochenstunden",
+          "role": "arbeitgeber",
+          "type": "number",
+          "decimals": 2,
+          "min": 0.5,
+          "max": 99.99,
+          "unit": "Std.",
+          "label": "Zuletzt vereinbarte Wochenarbeitszeit",
+          "question": "Wie viele Stunden in der Woche waren zuletzt vereinbart?",
+          "help": "Ohne Überstunden; Kurzarbeit ändert nichts. Ist keine feste Zahl vereinbart, z. B. bei Arbeit auf Abruf, geben Sie den Durchschnitt der geleisteten Wochenstunden an. Lässt sich keiner ermitteln, etwa bei Vertrauensarbeitszeit, tragen Sie 99,99 ein; so sieht es die Arbeitsbescheinigung vor.",
+          "required": true,
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          "because": "Nach dem Tod gibt es keine Arbeitsbescheinigung.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): wöchentliche Arbeitszeit; Bescheinigung für das Jobcenter (§ 58 SGB II)"
+        },
+        {
+          "id": "agArbeitszeitGeaendert",
+          "role": "arbeitgeber",
+          "type": "boolean",
+          "label": "Arbeitszeit in den letzten 42 Monaten geändert",
+          "question": "Hat sich die vereinbarte Wochenarbeitszeit in den dreieinhalb Jahren vor dem Ende geändert?",
+          "help": "Auch Elternzeit in Teilzeit, Pflegezeit oder eine neue tarifliche Arbeitszeit zählen. Überstunden, Schwankungen und Kurzarbeit zählen nicht.",
+          "required": true,
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          "because": "Nach dem Tod gibt es keine Arbeitsbescheinigung.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Änderungen der Arbeitszeit in den letzten 42 Monaten (§ 150 Abs. 2 S. 1 Nr. 5 SGB III)"
+        },
+        {
+          "id": "agArbeitszeitAenderungen",
+          "role": "arbeitgeber",
+          "type": "repeatGroup",
+          "label": "Änderungen der Arbeitszeit",
+          "question": "Wann und wie hat sich die Arbeitszeit geändert?",
+          "help": "Eine Zeile je Änderung. Trifft neben „von Vollzeit auf Teilzeit“ auch ein anderer Grund zu, z. B. Pflegezeit, wählen Sie den anderen.",
+          "required": true,
+          "showIf": { "field": "agArbeitszeitGeaendert", "equals": true },
+          "because": "Nur wenn sich die Arbeitszeit geändert hat.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): je Änderung der Arbeitszeit Beginn, Stunden und Grund",
+          "rowLabel": "Änderung",
+          "maxRows": 10,
+          "columns": [
+            {
+              "id": "azAb",
+              "role": "arbeitgeber",
+              "type": "date",
+              "label": "Geändert ab",
+              "required": true,
+              "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Beginn der Änderung"
+            },
+            {
+              "id": "azStundenVorher",
+              "role": "arbeitgeber",
+              "type": "number",
+              "decimals": 2,
+              "min": 0,
+              "max": 99.99,
+              "unit": "Std.",
+              "label": "Wochenstunden vorher",
+              "required": true,
+              "purpose": "Arbeitsbescheinigung (§ 312 SGB III): wöchentliche Arbeitszeit"
+            },
+            {
+              "id": "azStundenDanach",
+              "role": "arbeitgeber",
+              "type": "number",
+              "decimals": 2,
+              "min": 0,
+              "max": 99.99,
+              "unit": "Std.",
+              "label": "Wochenstunden danach",
+              "required": true,
+              "purpose": "Arbeitsbescheinigung (§ 312 SGB III): wöchentliche Arbeitszeit"
+            },
+            {
+              "id": "azGrund",
+              "role": "arbeitgeber",
+              "type": "choice",
+              "label": "Grund",
+              "required": true,
+              "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Grund der Änderung (Schlüssel der Bundesagentur für Arbeit)",
+              "options": [
+                { "id": "teilzeit", "label": "von Vollzeit auf Teilzeit" },
+                { "id": "innerhalbTeilzeit", "label": "Änderung innerhalb der Teilzeit" },
+                { "id": "vollzeit", "label": "von Teilzeit auf Vollzeit" },
+                {
+                  "id": "innerhalbVollzeit",
+                  "label": "Änderung innerhalb der Vollzeit, z. B. durch Tarifvertrag"
+                },
+                { "id": "elternzeit", "label": "Elternzeit" },
+                { "id": "pflegezeit", "label": "Pflegezeit" },
+                {
+                  "id": "familienpflegezeit",
+                  "label": "Familienpflegezeit oder die Zeit danach, in der die Person den Vorschuss abarbeitet"
+                },
+                {
+                  "id": "begleitung",
+                  "label": "Betreuung oder Begleitung von Angehörigen (§ 3 Abs. 5, 6 PflegeZG)"
+                },
+                { "id": "altersteilzeit", "label": "Altersteilzeit" },
+                {
+                  "id": "wertguthaben",
+                  "label": "Vereinbarung über Arbeits- und Freizeitphasen (Wertguthaben)"
+                },
+                {
+                  "id": "beschaeftigungssicherung",
+                  "label": "Tarifvertrag oder Betriebsvereinbarung zur Sicherung der Beschäftigung"
+                },
+                { "id": "sonstiges", "label": "etwas anderes" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "agVollzeitStunden",
+          "role": "arbeitgeber",
+          "type": "number",
+          "decimals": 2,
+          "min": 0.5,
+          "max": 99.99,
+          "unit": "Std.",
+          "label": "Wochenarbeitszeit in Vollzeit",
+          "question": "Wie viele Stunden arbeitet eine vergleichbare Vollzeitkraft bei Ihnen in der Woche?",
+          "required": true,
+          "showIf": { "field": "agArbeitszeitGeaendert", "equals": true },
+          "because": "Die Arbeitsbescheinigung vergleicht nur bei einer geänderten Arbeitszeit mit einer Vollzeitkraft.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Arbeitszeit einer vergleichbaren Vollzeitkraft (§ 150 Abs. 2 S. 1 Nr. 5 SGB III)"
+        }
+      ]
+    },
+    {
       "id": "abfindung",
       "title": "Abfindung und Zahlungen wegen des Endes",
       "fields": [
@@ -908,14 +1118,17 @@
           "question": "Erhält die Person wegen des Endes eine Abfindung oder eine ähnliche Leistung?",
           "help": "Dazu zählen auch Leistungen aus einem Sozialplan oder einem gerichtlichen Vergleich, Sachwerte und Beiträge zur Altersversorgung, die wegen des Endes gezahlt werden. Nicht dazu: Lohn, der noch aussteht, Jubiläumsgeld oder Treueprämien. Ist die Person beim Ende mindestens 50 (vollendetes 50. Lebensjahr), zählen auch Beiträge nicht, die Sie unmittelbar an die gesetzliche Rentenversicherung (Ausgleich von Rentenabschlägen, § 187a SGB VI) oder an ein berufsständisches Versorgungswerk zahlen. Nennen Sie solche Beiträge mit Betrag am Schluss unter „Bemerkungen“.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod gibt es keine Abfindung wegen des Verlusts des Arbeitsplatzes.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Entlassungsentschädigung; Lohnsteuer (§ 24 Nr. 1, § 34 EStG); Beitragspflicht in der Sozialversicherung (§ 14 SGB IV)",
           "options": [
             { "id": "nein", "label": "Nein" },
+            { "id": "ja", "label": "Ja, und die Höhe steht fest" },
             {
-              "id": "ja",
-              "label": "Ja, vereinbart oder zugesagt (auch wenn die Höhe noch offen ist)"
+              "id": "jaOhneHoehe",
+              "label": "Ja, vereinbart oder zugesagt, aber die Höhe steht noch nicht fest"
             },
             {
               "id": "offen",
@@ -929,10 +1142,10 @@
           "type": "money",
           "label": "Abfindung brutto",
           "question": "Wie hoch ist die Abfindung brutto?",
-          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Beiträge zur Rentenversicherung oder zum Versorgungswerk, die nicht als Abfindung zählen (siehe vorige Frage), bitte nicht mitrechnen. Steht die Höhe noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
-          "required": false,
+          "help": "Auch bei einer Netto-Vereinbarung den Bruttobetrag. Beiträge zur Rentenversicherung oder zum Versorgungswerk, die nicht als Abfindung zählen (siehe vorige Frage), bitte nicht mitrechnen.",
+          "required": true,
           "showIf": { "field": "agAbfindung", "equals": "ja" },
-          "because": "Nur bei einer Abfindung.",
+          "because": "Nur wenn die Höhe der Abfindung feststeht.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Höhe der Entlassungsentschädigung; Lohnsteuer (§ 39b Abs. 3 EStG)"
         },
         {
@@ -942,7 +1155,10 @@
           "label": "Grundlage der Abfindung",
           "question": "Worauf beruht die Abfindung?",
           "required": true,
-          "showIf": { "field": "agAbfindung", "equals": "ja" },
+          "showIf": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "because": "Nur bei einer Abfindung.",
           "purpose": "Einordnung als Entschädigung (§ 24 Nr. 1 EStG); Arbeitsbescheinigung (§ 312 SGB III)",
           "options": [
@@ -962,7 +1178,10 @@
           "label": "Auszahlung der Abfindung",
           "question": "Wie wird die Abfindung ausgezahlt?",
           "required": true,
-          "showIf": { "field": "agAbfindung", "equals": "ja" },
+          "showIf": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "because": "Nur bei einer Abfindung.",
           "purpose": "Zufluss je Kalenderjahr in der Lohnabrechnung; ermäßigte Besteuerung nur in der Veranlagung (§ 34 EStG)",
           "options": [
@@ -979,7 +1198,10 @@
           "question": "Wann wird die Abfindung ausgezahlt?",
           "help": "Bei Teilbeträgen der Tag der ersten Zahlung. Steht der Tag noch nicht fest, lassen Sie das Feld leer und tragen ihn in der neuen Fassung nach.",
           "required": false,
-          "showIf": { "field": "agAbfindung", "equals": "ja" },
+          "showIf": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "because": "Nur bei einer Abfindung.",
           "purpose": "Abrechnungsmonat der Abfindung; Lohnkonto (§ 41 EStG)"
         },
@@ -991,7 +1213,10 @@
           "question": "Stecken in der Abfindung Beträge, die der Person ohnehin zustehen, z. B. Lohn bis zum Ende, ein Bonus, Überstunden oder Urlaub?",
           "help": "Solche Teile sind Arbeitsentgelt und werden anders abgerechnet als die Abfindung.",
           "required": true,
-          "showIf": { "field": "agAbfindung", "equals": "ja" },
+          "showIf": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "because": "Nur bei einer Abfindung.",
           "purpose": "Beitragspflichtiges Arbeitsentgelt in der Abfindung (§ 14 SGB IV); Arbeitsbescheinigung (§ 312 SGB III)"
         },
@@ -1017,8 +1242,14 @@
           "required": true,
           "showIf": {
             "all": [
-              { "field": "agAbfindung", "equals": "ja" },
-              { "field": "agBeendigungsart", "in": ["kuendigungPerson", "aufhebungsvertrag"] }
+              {
+                "field": "agAbfindung",
+                "in": ["ja", "jaOhneHoehe"]
+              },
+              {
+                "field": "agBeendigungsart",
+                "in": ["kuendigungPerson", "aufhebungsvertrag"]
+              }
             ]
           },
           "because": "Bei einer Kündigung durch die Person und einem Aufhebungsvertrag fragt die Arbeitsbescheinigung, ob die Abfindung auch bei einer Kündigung durch Sie gezahlt worden wäre.",
@@ -1029,11 +1260,14 @@
           "notAfter": "agEndeArbeitsverhaeltnis",
           "role": "arbeitgeber",
           "type": "date",
-          "label": "Ununterbrochen im Betrieb seit",
-          "question": "Seit wann gehört die Person ohne Unterbrechung zu Ihrem Betrieb oder Unternehmen?",
-          "help": "Zeiten vor einem Betriebsübergang zählen mit. Ist es der Tag des Eintritts, den die lohnabrechnende Stelle kennt, lassen Sie das Feld leer.",
-          "required": false,
-          "showIf": { "field": "agAbfindung", "equals": "ja" },
+          "label": "Im Betrieb seit",
+          "question": "Seit wann gehört die Person zu Ihrem Betrieb oder Unternehmen?",
+          "help": "Meist der Tag des Eintritts. Zeiten vor einem Betriebsübergang zählen mit, ebenso frühere Zeiten, die Sie bei der Kündigungsfrist anrechnen würden, z. B. bei Unterbrechungen im Winter.",
+          "required": true,
+          "showIf": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "because": "Die Arbeitsbescheinigung fragt die Betriebszugehörigkeit nur bei einer Abfindung.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Betriebs- oder Unternehmenszugehörigkeit"
         },
@@ -1045,7 +1279,9 @@
           "question": "Zahlen Sie Arbeitsentgelt für eine Zeit nach dem letzten Tag des Arbeitsverhältnisses?",
           "help": "Etwa wenn ein Vergleich Lohn für eine Zeit nach dem Ende vorsieht, oder bei Entgeltfortzahlung im Krankheitsfall über das Ende hinaus (§ 8 EFZG). Abfindung und offene Urlaubstage zählen hier nicht.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod gibt es kein Arbeitsentgelt für spätere Zeiten.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Arbeitsentgelt über das Ende hinaus",
           "options": [
@@ -1077,7 +1313,9 @@
           "question": "Erhält die Person wegen des Endes eine Vorruhestandsleistung oder eine vergleichbare Leistung?",
           "help": "Eine Leistung, die vereinbart ist, damit die Person aus dem Erwerbsleben ausscheidet, z. B. ein Vorruhestandsgeld. Ohne eine solche Vereinbarung gehört eine Zahlung zur Frage nach der Abfindung.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod gibt es keine Vorruhestandsleistung.",
           "purpose": "Arbeitsbescheinigung (§ 312 SGB III): Vorruhestandsleistung",
           "options": [
@@ -1147,19 +1385,64 @@
       "title": "Urlaub, Überstunden und Arbeitszeitkonto",
       "fields": [
         {
+          "id": "agResturlaub",
+          "role": "arbeitgeber",
+          "type": "choice",
+          "label": "Offener Urlaub am Ende",
+          "question": "Sind am letzten Tag des Arbeitsverhältnisses noch Urlaubstage offen?",
+          "help": "Gesetzlicher, vertraglicher und Zusatzurlaub, auch übertragener Urlaub aus dem Vorjahr. Urlaub verfällt in der Regel nur, wenn Sie die Person rechtzeitig darauf hingewiesen haben. Urlaub, der bis zum Ende noch fest geplant ist, zählt als genommen; beim Tod zählen die am Sterbetag offenen Tage. Offene Tage werden ausgezahlt.",
+          "required": true,
+          "purpose": "Urlaubsabgeltung (§ 7 Abs. 4 BUrlG, § 17 Abs. 3 BEEG); Arbeitsbescheinigung (§ 312 SGB III); Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG)",
+          "options": [
+            { "id": "nein", "label": "Nein, alles ist genommen" },
+            { "id": "ja", "label": "Ja" },
+            { "id": "offen", "label": "Steht noch nicht fest" }
+          ]
+        },
+        {
           "id": "agResturlaubTage",
           "role": "arbeitgeber",
           "type": "number",
           "label": "Offene Urlaubstage am Ende",
-          "question": "Wie viele Urlaubstage sind am letzten Tag des Arbeitsverhältnisses noch offen?",
-          "help": "Gesetzlicher, vertraglicher und Zusatzurlaub, auch übertragener Urlaub aus dem Vorjahr. Urlaub verfällt in der Regel nur, wenn Sie die Person rechtzeitig darauf hingewiesen haben. Urlaub, der bis zum Ende noch fest geplant ist, zählt als genommen; beim Tod zählen die am Sterbetag offenen Tage. Scheidet die Person in der ersten Jahreshälfte aus, steht ihr für dieses Jahr in der Regel nur ein Zwölftel des Jahresurlaubs je vollen Monat zu (§ 5 Abs. 1 BUrlG); im Zweifel rechnet die lohnabrechnende Stelle nach. Offene Tage werden ausgezahlt; 0, wenn alles genommen ist. Steht die Zahl noch nicht fest, lassen Sie das Feld leer und tragen sie vor der letzten Abrechnung in der neuen Fassung nach.",
-          "required": false,
+          "question": "Wie viele Urlaubstage sind noch offen?",
+          "help": "Scheidet die Person in der ersten Jahreshälfte aus, steht ihr für dieses Jahr in der Regel nur ein Zwölftel des Jahresurlaubs je vollen Monat zu (§ 5 Abs. 1 BUrlG); im Zweifel rechnet die lohnabrechnende Stelle nach.",
+          "required": true,
           "purpose": "Urlaubsabgeltung (§ 7 Abs. 4 BUrlG, § 17 Abs. 3 BEEG); Arbeitsbescheinigung (§ 312 SGB III); Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG)",
           "decimals": 1,
-          "min": 0,
+          "min": 0.5,
           "max": 366,
           "step": 0.5,
-          "unit": "Tage"
+          "unit": "Tage",
+          "showIf": { "field": "agResturlaub", "equals": "ja" },
+          "because": "Nur wenn noch Urlaub offen ist."
+        },
+        {
+          "id": "agArbeitstageWoche",
+          "role": "arbeitgeber",
+          "type": "multiChoice",
+          "label": "Arbeitstage in der Woche",
+          "question": "An welchen Wochentagen hat die Person zuletzt gearbeitet?",
+          "required": true,
+          "showIf": {
+            "all": [
+              { "field": "agResturlaub", "equals": "ja" },
+              {
+                "not": { "field": "agBeendigungsart", "equals": "tod" }
+              }
+            ]
+          },
+          "because": "Bei offenem Urlaub verlangt die Arbeitsbescheinigung den Tag, bis zu dem er gedauert hätte; er hängt an den Arbeitstagen. Nach dem Tod gibt es sie nicht.",
+          "purpose": "Arbeitsbescheinigung (§ 312 SGB III): gedachtes Ende des abgegoltenen Urlaubs (§ 157 Abs. 2 SGB III)",
+          "options": [
+            { "id": "mo", "label": "Montag" },
+            { "id": "di", "label": "Dienstag" },
+            { "id": "mi", "label": "Mittwoch" },
+            { "id": "do", "label": "Donnerstag" },
+            { "id": "fr", "label": "Freitag" },
+            { "id": "sa", "label": "Samstag" },
+            { "id": "so", "label": "Sonntag" },
+            { "id": "wechselnd", "label": "an wechselnden Tagen", "exclusive": true }
+          ]
         },
         {
           "id": "agUrlaubGenommenTage",
@@ -1169,7 +1452,9 @@
           "question": "Wie viele Urlaubstage hat die Person im Kalenderjahr des Endes genommen?",
           "help": "Bis zum letzten Tag, einschließlich der Tage, die noch fest geplant sind. Die Zahl geht in die Urlaubsbescheinigung, die die Person beim Ende erhält. Steht sie noch nicht fest, lassen Sie das Feld leer und tragen sie in der neuen Fassung nach.",
           "required": false,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod braucht niemand mehr eine Urlaubsbescheinigung für einen neuen Arbeitgeber.",
           "purpose": "Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG)",
           "decimals": 1,
@@ -1186,7 +1471,9 @@
           "question": "Werden mit der letzten Abrechnung Überstunden ausgezahlt?",
           "help": "Nur Stunden, die nicht auf einem Arbeitszeitkonto stehen; das Arbeitszeitkonto folgt gleich danach.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Zahlungen gesammelt als Zahlungen an die Erben.",
           "purpose": "Vergütung in der letzten Abrechnung; Arbeitsbescheinigung (§ 312 SGB III): letzte vollständige Abrechnung",
           "options": [
@@ -1217,7 +1504,9 @@
           "question": "Führen Sie für die Person ein Arbeitszeitkonto?",
           "help": "Gemeint ist ein Gleitzeit- oder Jahresarbeitszeitkonto, kein Langzeitkonto; danach fragt der Fragebogen gesondert.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Zahlungen gesammelt als Zahlungen an die Erben.",
           "purpose": "Ausgleich des Arbeitszeitkontos bei Beendigung (§ 2 Abs. 2 MiLoG)"
         },
@@ -1284,7 +1573,9 @@
           "question": "Zahlen Sie mit der letzten Abrechnung einmalige Beträge, z. B. einen Bonus, anteiliges Weihnachtsgeld oder eine Provision?",
           "help": "Abfindung und offene Urlaubstage gehören nicht hierher; sie sind schon erfasst.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Zahlungen gesammelt als Zahlungen an die Erben.",
           "purpose": "Sonstiger Bezug (§ 39b Abs. 3 EStG); einmalig gezahltes Arbeitsentgelt (§ 23a SGB IV)",
           "options": [
@@ -1349,7 +1640,9 @@
           "label": "Dienstwagen mit Privatnutzung",
           "question": "Hat die Person einen Dienstwagen, den sie auch privat nutzen darf?",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Punkte gesammelt bei den Zahlungen an die Erben.",
           "purpose": "Geldwerter Vorteil der Privatnutzung im letzten Monat (§ 8 Abs. 2 EStG)"
         },
@@ -1373,7 +1666,9 @@
           "question": "Gibt es einen Vorschuss oder ein Arbeitgeberdarlehen, das mit der letzten Abrechnung verrechnet werden soll?",
           "help": "Die lohnabrechnende Stelle prüft, wie viel sie mit dem Lohn verrechnen darf.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Punkte gesammelt bei den Zahlungen an die Erben.",
           "purpose": "Verrechnung in der letzten Abrechnung"
         },
@@ -1398,7 +1693,9 @@
           "question": "Ist bei Ihnen eine Pfändung oder Abtretung des Lohns eingegangen, die die lohnabrechnende Stelle noch nicht kennt?",
           "help": "Bitte schicken Sie das Schreiben sofort an die lohnabrechnende Stelle; bei einer Pfändung ist die Erklärung als Drittschuldner binnen zwei Wochen fällig (§ 840 ZPO).",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod fragt der Fragebogen offene Punkte gesammelt bei den Zahlungen an die Erben.",
           "purpose": "Pfändung in der letzten Abrechnung (§ 840 ZPO; §§ 850 ff. ZPO)"
         }
@@ -1447,19 +1744,34 @@
         {
           "id": "agArbeitsbescheinigungVerlangt",
           "role": "arbeitgeber",
-          "type": "choice",
-          "label": "Arbeitsbescheinigung verlangt",
-          "question": "Hat die Person oder die Agentur für Arbeit eine Arbeitsbescheinigung verlangt?",
-          "help": "Die lohnabrechnende Stelle übermittelt sie elektronisch an die Agentur für Arbeit, sobald der letzte Monat abgerechnet ist. Kommt die Anforderung später, geben Sie sie bitte weiter. Die Person erhält von der Agentur für Arbeit eine Übersicht der übermittelten Angaben.",
+          "type": "multiChoice",
+          "label": "Bescheinigung verlangt",
+          "question": "Hat jemand eine Bescheinigung über die Beschäftigung verlangt?",
+          "help": "Für das Arbeitslosengeld übermittelt die lohnabrechnende Stelle die Arbeitsbescheinigung elektronisch an die Agentur für Arbeit, sobald der letzte Monat abgerechnet ist; die Person erhält von dort eine Übersicht der Angaben. Das Jobcenter (Grundsicherung) verlangt eine eigene Bescheinigung auf seinem Vordruck. Kommt eine Anforderung später, geben Sie sie bitte weiter.",
           "required": true,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
-          "because": "Nach dem Tod gibt es kein Arbeitslosengeld und damit keine Arbeitsbescheinigung.",
-          "purpose": "Arbeitsbescheinigung nur auf Verlangen (§ 312 Abs. 1 S. 1, § 313a Abs. 1 SGB III)",
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          "because": "Nach dem Tod braucht niemand mehr eine Bescheinigung für Arbeitslosengeld oder Grundsicherung.",
+          "purpose": "Arbeitsbescheinigung nur auf Verlangen (§ 312 Abs. 1 S. 1, § 313a Abs. 1 SGB III); Bescheinigung und Auskunft für das Jobcenter (§§ 57, 58 SGB II)",
           "options": [
-            { "id": "person", "label": "Ja, die Person hat sie verlangt" },
-            { "id": "agentur", "label": "Ja, die Agentur für Arbeit hat sie angefordert" },
-            { "id": "nein", "label": "Nein, bisher nicht" }
+            { "id": "person", "label": "Ja, die Person für die Agentur für Arbeit" },
+            { "id": "agentur", "label": "Ja, die Agentur für Arbeit selbst" },
+            { "id": "jobcenter", "label": "Ja, das Jobcenter oder die Person für das Jobcenter" },
+            { "id": "nein", "label": "Nein, bisher niemand", "exclusive": true }
           ]
+        },
+        {
+          "id": "agJobcenterVordruck",
+          "role": "arbeitgeber",
+          "type": "boolean",
+          "label": "Vordruck des Jobcenters liegt vor",
+          "question": "Haben Sie den Vordruck des Jobcenters?",
+          "help": "Geben Sie ihn der lohnabrechnenden Stelle zusammen mit der PDF dieses Fragebogens; der Fragebogen kann keine Dateien anhängen.",
+          "required": true,
+          "showIf": { "field": "agArbeitsbescheinigungVerlangt", "contains": "jobcenter" },
+          "because": "Nur das Jobcenter arbeitet mit einem eigenen Vordruck.",
+          "purpose": "Bescheinigung für das Jobcenter auf dessen Vordruck (§ 58 Abs. 1 SGB II)"
         },
         {
           "id": "agLetzteBeschaeftigung",
@@ -1480,7 +1792,9 @@
           "question": "An welche neue Anschrift sollen Unterlagen wie die Lohnsteuerbescheinigung gehen?",
           "help": "Nur wenn Ihnen die Person selbst eine neue Anschrift genannt hat, die die lohnabrechnende Stelle noch nicht kennt: Straße und Hausnummer, Postleitzahl und Ort, im Ausland auch den Staat. Sonst lassen Sie das Feld leer.",
           "required": false,
-          "showIf": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "showIf": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "because": "Nach dem Tod klärt die lohnabrechnende Stelle mit Ihnen, wohin Unterlagen gehen.",
           "purpose": "Ausdruck der Lohnsteuerbescheinigung (§ 41b Abs. 1 S. 3 EStG); Anschriftenänderung mit der Abmeldung zur Sozialversicherung (§ 28a SGB IV)"
         },
@@ -1503,7 +1817,7 @@
       "id": "hinweisAblauf",
       "role": "arbeitgeber",
       "title": "Wann die lohnabrechnende Stelle die Angaben braucht",
-      "text": "Bitte schicken Sie diesen Fragebogen, sobald das Ende feststeht – nicht erst mit der letzten Monatsmeldung. Die lohnabrechnende Stelle meldet das Ende mit der nächsten Abrechnung, spätestens sechs Wochen nach dem Ende der Beschäftigung, zur Sozialversicherung ab (§ 8 Abs. 1 DEÜV) und teilt es unverzüglich dem Bundeszentralamt für Steuern mit (§ 39e Abs. 4 S. 5 EStG).\n\nSteht etwas noch nicht fest, etwa eine Klage, eine Abfindung, Überstunden, das Arbeitszeitkonto oder der Resturlaub, wählen Sie „Steht noch nicht fest“ oder lassen das Feld leer. Vor der letzten Abrechnung öffnen Sie den Fragebogen wieder und ergänzen ihn als neue Fassung; ebenso, wenn sich später etwas ändert.\n\nEine Arbeitsbescheinigung erstellt die lohnabrechnende Stelle nur, wenn die Person oder die Agentur für Arbeit sie verlangt, und erst nach der letzten Abrechnung (§ 312 Abs. 1, § 313a Abs. 1 SGB III).",
+      "text": "Bitte schicken Sie diesen Fragebogen, sobald das Ende feststeht – nicht erst mit der letzten Monatsmeldung. Die lohnabrechnende Stelle meldet das Ende mit der nächsten Abrechnung, spätestens sechs Wochen nach dem Ende der Beschäftigung, zur Sozialversicherung ab (§ 8 Abs. 1 DEÜV) und teilt es unverzüglich dem Bundeszentralamt für Steuern mit (§ 39e Abs. 4 S. 5 EStG).\n\nSteht etwas noch nicht fest, etwa eine Klage, eine Abfindung, Überstunden, das Arbeitszeitkonto oder der Resturlaub, wählen Sie „Steht noch nicht fest“ oder lassen das Feld leer. Vor der letzten Abrechnung öffnen Sie den Fragebogen wieder und ergänzen ihn als neue Fassung; ebenso, wenn sich später etwas ändert.\n\nEine Arbeitsbescheinigung erstellt die lohnabrechnende Stelle nur, wenn die Person oder die Agentur für Arbeit sie verlangt, und erst nach der letzten Abrechnung (§ 312 Abs. 1, § 313a Abs. 1 SGB III). Verlangt das Jobcenter eine Bescheinigung, braucht die lohnabrechnende Stelle dessen Vordruck (§ 58 SGB II); geben Sie ihn gleich mit.",
       "asOf": "2026-11-13",
       "acknowledgement": "read"
     },
@@ -1602,7 +1916,7 @@
   "legalNotes": [
     "Die Unterschrift in dieser App ist eine einfache elektronische Signatur (Art. 3 Nr. 10 eIDAS-Verordnung). Sie genügt für diese Mitteilung an die lohnabrechnende Stelle, nicht für eine Kündigung oder einen Aufhebungsvertrag; beide bedürfen der Schriftform (§ 623 BGB), beim Aufhebungsvertrag genügt auch ein gerichtlicher Vergleich (§ 127a BGB).",
     "Der Fragebogen ersetzt keine Rechtsberatung und prüft nicht, ob eine Kündigung, eine Befristung oder ein Aufhebungsvertrag wirksam ist.",
-    "Die Angaben dienen der Abmeldung zur Sozialversicherung (§ 28a SGB IV), der Mitteilung des Endes an das Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG), der Arbeitsbescheinigung (§§ 312, 313a SGB III), der Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG) und der letzten Abrechnung. Die beschäftigte Person erhält von der Agentur für Arbeit einen Nachweis über die bescheinigten Angaben (§ 313a Abs. 1 SGB III).",
+    "Die Angaben dienen der Abmeldung zur Sozialversicherung (§ 28a SGB IV), der Mitteilung des Endes an das Bundeszentralamt für Steuern (§ 39e Abs. 4 EStG), der Arbeitsbescheinigung (§§ 312, 313a SGB III), der Bescheinigung für das Jobcenter (§§ 57, 58 SGB II), der Urlaubsbescheinigung (§ 6 Abs. 2 BUrlG) und der letzten Abrechnung. Die beschäftigte Person erhält von der Agentur für Arbeit einen Nachweis über die bescheinigten Angaben (§ 313a Abs. 1 SGB III).",
     "Fehlzeiten, Entgelte und Sozialversicherungsdaten der letzten Jahre nimmt die lohnabrechnende Stelle aus der Lohnabrechnung. Der Fragebogen fragt weder nach Gesundheit oder Schwangerschaft noch nach einer Schwerbehinderung oder den Gründen eines besonderen Kündigungsschutzes.",
     "Steht eine Angabe noch nicht fest, ergänzt der Arbeitgeber den Fragebogen vor der letzten Abrechnung als neue Fassung; maßgeblich ist dann die neueste Fassung."
   ],
@@ -1644,21 +1958,24 @@
     },
     {
       "id": "schreibenNachZugang",
-      "test": { "fn": "spaeterAls", "args": ["agKuendigungDatum", "agKuendigungZugang"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agKuendigungDatum", "agKuendigungZugang"]
+      },
       "message": "Das Kündigungsschreiben ist später datiert als sein Zugang. Daten prüfen."
     },
     {
       "id": "zugangNachEnde",
-      "test": { "fn": "spaeterAls", "args": ["agKuendigungZugang", "agEndeArbeitsverhaeltnis"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agKuendigungZugang", "agEndeArbeitsverhaeltnis"]
+      },
       "message": "Die Kündigung ist erst nach dem angegebenen Ende des Arbeitsverhältnisses zugegangen. Daten prüfen.",
       "source": "§ 130 Abs. 1 BGB"
     },
     {
       "id": "fristlosMitSpaeteremEnde",
-      "when": {
-        "field": "agKuendigungArt",
-        "equals": "fristlos"
-      },
+      "when": { "field": "agKuendigungArt", "equals": "fristlos" },
       "test": {
         "fn": "spaeterAls",
         "args": ["agEndeArbeitsverhaeltnis", "agKuendigungZugang"]
@@ -1669,7 +1986,10 @@
     },
     {
       "id": "aufhebungNachEnde",
-      "test": { "fn": "spaeterAls", "args": ["agAufhebungsvertragAm", "agEndeArbeitsverhaeltnis"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agAufhebungsvertragAm", "agEndeArbeitsverhaeltnis"]
+      },
       "message": "Der Aufhebungsvertrag wurde erst nach dem angegebenen Ende des Arbeitsverhältnisses geschlossen. Daten prüfen."
     },
     {
@@ -1677,7 +1997,9 @@
       "when": {
         "all": [
           { "field": "agKuendigungArt", "equals": "ordentlich" },
-          { "not": { "field": "agKuendigungsfristEinheit", "equals": "keine" } }
+          {
+            "not": { "field": "agKuendigungsfristEinheit", "equals": "keine" }
+          }
         ]
       },
       "test": {
@@ -1695,7 +2017,10 @@
     },
     {
       "id": "freistellungNachEnde",
-      "test": { "fn": "spaeterAls", "args": ["agFreistellungAb", "agEndeArbeitsverhaeltnis"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agFreistellungAb", "agEndeArbeitsverhaeltnis"]
+      },
       "message": "Die Freistellung beginnt nach dem angegebenen Ende des Arbeitsverhältnisses. Daten prüfen."
     },
     {
@@ -1715,7 +2040,10 @@
     },
     {
       "id": "abmahnungNachKuendigung",
-      "test": { "fn": "spaeterAls", "args": ["agAbmahnungDatum", "agKuendigungDatum"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agAbmahnungDatum", "agKuendigungDatum"]
+      },
       "message": "Die Abmahnung liegt nach dem Datum des Kündigungsschreibens. Daten prüfen."
     },
     {
@@ -1731,28 +2059,17 @@
     },
     {
       "id": "abfindungOhneHoehe",
-      "when": {
-        "all": [
-          { "field": "agAbfindung", "equals": "ja" },
-          { "field": "agAbfindungBrutto", "answered": false }
-        ]
-      },
-      "message": "Eine Abfindung ist vereinbart, ihre Höhe fehlt noch. Die Arbeitsbescheinigung braucht den Bruttobetrag: nachfordern; ändert er sich später, ist eine übermittelte Arbeitsbescheinigung zu ersetzen.",
+      "when": { "field": "agAbfindung", "equals": "jaOhneHoehe" },
+      "message": "Eine Abfindung ist vereinbart, ihre Höhe steht noch nicht fest. Die Arbeitsbescheinigung braucht den Bruttobetrag: nachfordern; ändert er sich später, ist eine übermittelte Arbeitsbescheinigung zu ersetzen.",
       "source": "§ 312 Abs. 1 SGB III; BEA-Datensatz, Datenbaustein DBKE (Fehler DBKE307)"
     },
     {
       "id": "abfindung1aOhneAngebot",
       "when": {
         "all": [
+          { "field": "agAbfindungGrundlage", "equals": "kschg1a" },
           {
-            "field": "agAbfindungGrundlage",
-            "equals": "kschg1a"
-          },
-          {
-            "not": {
-              "field": "agAbfindungsangebot1a",
-              "equals": true
-            }
+            "not": { "field": "agAbfindungsangebot1a", "equals": true }
           }
         ]
       },
@@ -1764,7 +2081,10 @@
       "id": "abfindungRuhen",
       "when": {
         "all": [
-          { "field": "agAbfindung", "equals": "ja" },
+          {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           {
             "field": "agBeendigungsart",
             "in": ["kuendigungArbeitgeber", "kuendigungPerson", "aufhebungsvertrag"]
@@ -1776,7 +2096,10 @@
     },
     {
       "id": "klageOffen",
-      "when": { "field": "agKuendigungsschutzklage", "in": ["ja", "offen"] },
+      "when": {
+        "field": "agKuendigungsschutzklage",
+        "in": ["ja", "offen"]
+      },
       "message": "Eine Kündigungsschutzklage ist erhoben oder noch möglich. Das Ende kann sich ändern; eine übermittelte Arbeitsbescheinigung ist dann zu ersetzen, eine Nachzahlung ist möglich.",
       "source": "§ 4 KSchG; § 312 SGB III"
     },
@@ -1794,9 +2117,57 @@
     },
     {
       "id": "arbeitsbescheinigungVerlangt",
-      "when": { "field": "agArbeitsbescheinigungVerlangt", "in": ["person", "agentur"] },
+      "when": {
+        "any": [
+          { "field": "agArbeitsbescheinigungVerlangt", "contains": "person" },
+          { "field": "agArbeitsbescheinigungVerlangt", "contains": "agentur" }
+        ]
+      },
       "message": "Eine Arbeitsbescheinigung ist verlangt: elektronisch übermitteln, sobald der letzte Monat im Beschäftigungsverhältnis abgerechnet ist, nicht vorher.",
       "source": "§ 312 Abs. 1, § 313a Abs. 1 SGB III"
+    },
+    {
+      "id": "jobcenterBescheinigung",
+      "when": { "field": "agArbeitsbescheinigungVerlangt", "contains": "jobcenter" },
+      "message": "Das Jobcenter verlangt eine Bescheinigung: auf seinem Vordruck ausfüllen, nicht elektronisch, und unverzüglich der Person oder dem Jobcenter geben. Ende, Grund des Endes, Tätigkeit und Wochenstunden stehen hier; Entgelte, Zahltag und Sachbezüge wie freie Mahlzeiten kommen aus der Abrechnung. Verlangt auch die Agentur für Arbeit eine Arbeitsbescheinigung, geht sie zusätzlich elektronisch dorthin.",
+      "source": "§§ 57, 58 SGB II"
+    },
+    {
+      "id": "jobcenterVordruckFehlt",
+      "when": { "field": "agJobcenterVordruck", "equals": false },
+      "message": "Der Vordruck des Jobcenters liegt dem Arbeitgeber nicht vor: bei der Person anfordern lassen; sie muss ihn dem Arbeitgeber vorlegen.",
+      "source": "§ 58 Abs. 2 SGB II"
+    },
+    {
+      "id": "arbeitszeitGeaendert",
+      "when": { "field": "agArbeitszeitGeaendert", "equals": true },
+      "message": "Die Arbeitszeit hat sich geändert: in der Arbeitsbescheinigung jede Änderung der letzten 42 Monate mit Beginn, Wochenstunden und Grund angeben, dazu die Arbeitszeit einer vergleichbaren Vollzeitkraft. Mit den Stunden in der Lohnabrechnung vergleichen.",
+      "source": "§ 150 Abs. 2 S. 1 Nr. 5 SGB III; BEA-Datensatz, Datenbaustein DBAZ"
+    },
+    {
+      "id": "wochenstundenUnbestimmt",
+      "when": { "field": "agWochenstunden", "greaterThan": "99.98" },
+      "message": "Die Wochenarbeitszeit ist als nicht bestimmbar angegeben (99,99). Prüfen, ob sich doch ein Durchschnitt bilden lässt; sonst fragt die Agentur für Arbeit eventuell nach.",
+      "source": "BA-Verfahrensbeschreibung zur Arbeitsbescheinigung (Stand 01.09.2026)"
+    },
+    {
+      "id": "urlaubsabgeltungBis",
+      "when": {
+        "all": [
+          {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
+          { "field": "agResturlaub", "equals": "ja" }
+        ]
+      },
+      "message": "Offener Urlaub: Die Arbeitsbescheinigung verlangt den Tag, bis zu dem der Urlaub ab dem Tag nach dem Ende gedauert hätte. Von den Arbeitstagen der Person ausgehen; Feiertage auf einem Arbeitstag zählen als Urlaubstage, ab einem halben Tag wird aufgerundet. Die App rechnet den Tag nicht.",
+      "source": "§ 157 Abs. 2 SGB III; § 5 Abs. 2 BUrlG; BA-Verfahrensbeschreibung zur Arbeitsbescheinigung (Stand 01.09.2026)"
+    },
+    {
+      "id": "arbeitstageWechselnd",
+      "when": { "field": "agArbeitstageWoche", "contains": "wechselnd" },
+      "message": "Offener Urlaub, aber keine festen Arbeitstage: Beim Arbeitgeber erfragen, wie viele Tage je Woche üblich waren; davon hängt das gedachte Ende des Urlaubs ab.",
+      "source": "§ 157 Abs. 2 SGB III"
     },
     {
       "id": "keineBeschaeftigtenMehr",
@@ -1818,22 +2189,22 @@
           { "field": "agVorruhestand", "equals": "offen" },
           { "field": "agKuendigungsschutzklage", "equals": "offen" },
           { "field": "agAbfindung", "equals": "offen" },
+          { "field": "agAbfindung", "equals": "jaOhneHoehe" },
           {
             "all": [
-              { "field": "agAbfindung", "equals": "ja" },
-              { "field": "agAbfindungBrutto", "answered": false }
-            ]
-          },
-          {
-            "all": [
-              { "field": "agAbfindung", "equals": "ja" },
+              {
+                "field": "agAbfindung",
+                "in": ["ja", "jaOhneHoehe"]
+              },
               { "field": "agAbfindungAuszahlungAm", "answered": false }
             ]
           },
-          { "field": "agResturlaubTage", "answered": false },
+          { "field": "agResturlaub", "equals": "offen" },
           {
             "all": [
-              { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+              {
+                "not": { "field": "agBeendigungsart", "equals": "tod" }
+              },
               { "field": "agUrlaubGenommenTage", "answered": false }
             ]
           },
@@ -1856,8 +2227,12 @@
       "when": {
         "all": [
           { "field": "agBeendigungsart", "equals": "befristung" },
-          { "not": { "field": "agBefristungsart", "equals": "zweck" } },
-          { "not": { "field": "agBefristungVerlaengert", "equals": true } }
+          {
+            "not": { "field": "agBefristungsart", "equals": "zweck" }
+          },
+          {
+            "not": { "field": "agBefristungVerlaengert", "equals": true }
+          }
         ]
       },
       "test": {
@@ -1872,11 +2247,16 @@
       "when": {
         "all": [
           { "field": "agBeendigungsart", "equals": "befristung" },
-          { "not": { "field": "agBefristungsart", "equals": "zweck" } },
+          {
+            "not": { "field": "agBefristungsart", "equals": "zweck" }
+          },
           { "field": "agBefristungVerlaengert", "equals": true }
         ]
       },
-      "test": { "fn": "spaeterAls", "args": ["agEndeArbeitsverhaeltnis", "agBefristetBis"] },
+      "test": {
+        "fn": "spaeterAls",
+        "args": ["agEndeArbeitsverhaeltnis", "agBefristetBis"]
+      },
       "message": "Das Ende des Arbeitsverhältnisses liegt nach dem Ende der zuletzt verlängerten Befristung. Bei einer unbefristeten Fortsetzung ist es keine Befristung mehr; Daten prüfen.",
       "source": "§ 15 Abs. 6 TzBfG"
     },
@@ -2002,7 +2382,10 @@
         },
         {
           "value": "6",
-          "when": { "field": "agBeendigungsart", "in": ["ausbildungsende", "gesetzTarif"] },
+          "when": {
+            "field": "agBeendigungsart",
+            "in": ["ausbildungsende", "gesetzTarif"]
+          },
           "reason": "Ende kraft Gesetzes oder Tarifvertrags, z. B. mit dem Ende der Ausbildung."
         },
         {
@@ -2025,15 +2408,20 @@
       "rules": [
         {
           "value": "ja",
-          "when": { "field": "agAbfindung", "equals": "ja" },
+          "when": {
+            "field": "agAbfindung",
+            "in": ["ja", "jaOhneHoehe"]
+          },
           "reason": "Eine Abfindung oder ähnliche Leistung wegen des Endes ist vereinbart."
         },
         {
           "value": "ja",
           "when": {
             "all": [
-              { "not": { "field": "agBeendigungsart", "equals": "tod" } },
-              { "field": "agResturlaubTage", "greaterThan": "0" }
+              {
+                "not": { "field": "agBeendigungsart", "equals": "tod" }
+              },
+              { "field": "agResturlaub", "equals": "ja" }
             ]
           },
           "reason": "Offene Urlaubstage werden abgegolten."
@@ -2067,16 +2455,25 @@
           "value": "ungewiss",
           "when": {
             "all": [
-              { "not": { "field": "agBeendigungsart", "equals": "tod" } },
-              { "field": "agResturlaubTage", "answered": false }
+              {
+                "not": { "field": "agBeendigungsart", "equals": "tod" }
+              },
+              {
+                "any": [
+                  { "field": "agResturlaub", "equals": "offen" },
+                  { "field": "agResturlaub", "answered": false }
+                ]
+              }
             ]
           },
           "check": true,
-          "reason": "Die offenen Urlaubstage fehlen noch; vor der Bescheinigung nachfragen."
+          "reason": "Ob noch Urlaubstage offen sind, steht noch nicht fest; vor der Bescheinigung nachfragen."
         },
         {
           "value": "nein",
-          "when": { "not": { "field": "agBeendigungsart", "equals": "tod" } },
+          "when": {
+            "not": { "field": "agBeendigungsart", "equals": "tod" }
+          },
           "reason": "Weder Abfindung noch Urlaubsabgeltung, Arbeitsentgelt über das Ende hinaus oder Vorruhestandsleistung."
         },
         {
@@ -2147,7 +2544,10 @@
           "when": {
             "all": [
               { "field": "agBeendigungsart", "equals": "kuendigungArbeitgeber" },
-              { "field": "agKuendigungsgrund", "in": ["verhaltensbedingt", "ohneKschg"] }
+              {
+                "field": "agKuendigungsgrund",
+                "in": ["verhaltensbedingt", "ohneKschg"]
+              }
             ]
           },
           "reason": "Kündigung wegen des Verhaltens oder ohne Kündigungsschutzgesetz: keine Sozialauswahl."
@@ -2174,7 +2574,7 @@
     "Ein Wechsel in eine andere Beschäftigung beim selben Arbeitgeber und ein Betriebsübergang sind kein Austritt; dafür sind Abschließen und Weitergeben gesperrt.",
     "Nicht abgedeckt: Insolvenz, Arbeitskampf, Heimarbeit, der Wechsel in eine Transfergesellschaft und eine vorzeitig endende Altersteilzeit – der Fragebogen fragt danach und sperrt dann. Angaben zu Saison-Kurzarbeit und Altersteilzeit für die Arbeitsbescheinigung kommen aus der Lohnabrechnung.",
     "Ein Wertguthaben (Langzeitkonto) erfasst er nur als Prüfhinweis; die Auflösung rechnet die lohnabrechnende Stelle gesondert ab.",
-    "Nicht abgedeckt: die Arbeitsbescheinigung für Zwecke des über- und zwischenstaatlichen Rechts (§ 312a SGB III) und die Bescheinigung über Nebeneinkommen (§ 313 SGB III).",
+    "Nicht abgedeckt: die Arbeitsbescheinigung für Zwecke des über- und zwischenstaatlichen Rechts (§ 312a SGB III), die Bescheinigung über Nebeneinkommen (§ 313 SGB III), eine Arbeitsbescheinigung ohne Ende des Arbeitsverhältnisses, etwa wenn das Krankengeld ausläuft, und Bescheinigungen für das Jobcenter in einer laufenden Beschäftigung.",
     "Fehlzeiten, Entgelte und Sozialversicherungsdaten für die Arbeitsbescheinigung kommen aus der Lohnabrechnung; Zeiten, bevor die lohnabrechnende Stelle die Abrechnung übernommen hat, klärt sie gesondert.",
     "Die App berechnet weder die Kündigungsfrist noch das Ende des Beschäftigungsverhältnisses bei einer Freistellung; der Arbeitgeber gibt die Frist an, den Rest rechnet die lohnabrechnende Stelle.",
     "Beim Tod der beschäftigten Person fragt er nur das Ende, offene Urlaubstage, ein Wertguthaben und ausstehende Zahlungen; die Abrechnung mit den Erben klärt die lohnabrechnende Stelle gesondert.",
