@@ -16,7 +16,10 @@
       "outDir": "dist",
       "zone": "fragebogen-storage",
       "protected": false,
-      "markers": [{ "file": "config/export.local.json", "label": "die Zuordnung zum Lohnprogramm" }]
+      "markers": [
+        { "file": "config/export.local.json", "label": "die Zuordnung zum Lohnprogramm" },
+        { "file": "config/monatswerte.local.json", "label": "das Format der Monatswerte" }
+      ]
     },
     "test": {
       "build": "build:test",
@@ -24,7 +27,7 @@
       "zone": "fragebogentest-storage",
       "protected": true,
       "markers": [],
-      "needs": ["config/export.local.json"]
+      "needs": ["config/export.local.json", "config/monatswerte.local.json"]
     }
   }
 }

@@ -5,7 +5,18 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { APP, escape, formFields, heading, protect, requestLink, sign, toOverview } from './app';
+import { markersOf } from '../../deploy/publish/plan';
+import {
+  APP,
+  escape,
+  TEST_APP,
+  formFields,
+  heading,
+  protect,
+  requestLink,
+  sign,
+  toOverview,
+} from './app';
 import { expectClean, guard, rememberAccess, webAppFile } from './guards';
 
 // The app starts the newest published version; its labels drive the steps.
@@ -677,4 +688,17 @@ test('the hosted build carries no mapping to a payroll program (the public app n
   ).flatMap((mapping) => mapping.records.map((record) => record.mask));
   expect(markers.length).toBeGreaterThan(0);
   for (const marker of new Set(markers)) expect(html.includes(marker), marker).toBe(false);
+});
+
+test('the hosted build carries no description of the monthly values either', () => {
+  const local = fileURLToPath(new URL('../../config/monatswerte.local.json', import.meta.url));
+  test.skip(!existsSync(local), 'needs config/monatswerte.local.json');
+  // What the workflow looks for before it publishes; the test build has every one of them.
+  const markers = markersOf(readFileSync(local, 'utf8')) ?? [];
+  expect(markers.length).toBeGreaterThan(5);
+  const [live, tested] = [APP, TEST_APP].map((file) => readFileSync(file, 'utf8'));
+  for (const marker of markers) {
+    expect(live?.includes(marker), 'public app').toBe(false);
+    expect(tested?.includes(marker), 'test build').toBe(true);
+  }
 });

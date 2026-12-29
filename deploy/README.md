@@ -50,7 +50,7 @@ kommt also nur über einen Pull Request etwas hinein. Regeln als Daten:
 - Job `package` holt `config/` aus `Fragebogen-privat` (nur lesender Deploy-Key), baut, prüft die
   Dateiliste und bei der öffentlichen App, dass keine Maske des Lohnprogramms darin steht. Ohne
   `config/kanzlei.local.json` packt er nichts, für die Testzone auch nicht ohne
-  `config/export.local.json` (`needs` in `publish.json`). Er kennt kein Upload-Passwort. Das Paket an
+  `config/export.local.json` und `config/monatswerte.local.json` (`needs` in `publish.json`). Er kennt kein Upload-Passwort. Das Paket an
   den zweiten Job ist mit `PAKET_SCHLUESSEL` verschlüsselt: Bei einem öffentlichen Repo kann jeder
   angemeldete GitHub-Nutzer Artefakte herunterladen. Der Schlüssel liegt aber im selben Job wie
   `npm ci` und der Build; die Verschlüsselung schützt das Paket also nur vor Außenstehenden, nicht
@@ -120,7 +120,7 @@ Dass die Zuordnung zum Lohnprogramm nicht in die öffentliche App kommt, leisten
 - **Der Build:** Nur `npm run build:kanzlei`, `npm run build:test` und `npm run build:preview`
   bündeln sie (`__EXPORT_MAPPINGS__` in `vite.config.ts`); `npm run build` nie.
 - **Der e2e-Wächter** in `tests/e2e/flow.spec.ts` („the hosted build carries no mapping …“): Er
-  sucht in `dist/index.html` nach den Masken aus `config/export.local.json`. Ohne diese Datei hat er
+  sucht in `dist/index.html` nach den Masken aus `config/export.local.json` und den Spalten aus `config/monatswerte.local.json`. Ohne diese Dateien hat er
   nichts zu suchen; er greift also nur, wo die privaten Dateien liegen, nicht in der CI.
 - **Der Job `package`** (siehe „Automatisch veröffentlichen“): Er sucht in der CI in jeder Datei der
   öffentlichen App nach denselben Masken (`markers` in `publish.json`, `packProblems` in

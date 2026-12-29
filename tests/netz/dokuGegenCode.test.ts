@@ -211,6 +211,7 @@ const NOT_OF_THE_APP: Readonly<Record<string, string>> = {
   'Kind 2': 'the row label of a table and its number',
   // The payroll mapping is a local file (config/export.local.json).
   'Übergabe an DATEV Lohn und Gehalt': 'the title of the local mapping',
+  'Monatswerte an DATEV Lohn und Gehalt': 'the title of the local description',
   'Lohnart für das Monatsentgelt': 'an input of the local mapping',
   'Betriebsnummer der Krankenkasse': 'an input of the local mapping',
   'KK-Nr. der Krankenkasse beim Mandanten': 'an input of the local mapping',

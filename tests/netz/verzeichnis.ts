@@ -43,7 +43,7 @@ const NOT_TRACKED = [
   /^dist(-[a-z]+)?(\/.*)?$/,
   /^(\.tmp|import|import-archiv|node_modules|deploy\/\.local|tests\/fixtures\/sv-vorgaben-lokal)(\/.*)?$/,
   /^config\/([\w*]+\.local\.(json|md)|tests\.local\.md)$/,
-  /^(export|kanzlei|tests)\.local\.(json|md)$/,
+  /^(export|kanzlei|monatswerte|tests)\.local\.(json|md)$/,
   /^(manifest\.json|sw\.js|index\.html|\.htaccess|\.htpasswd)$/,
   // Named by the row of deploy/upload.json as what "lived here" before the upload tool.
   /^(deploy\/upload\.ps1|uploadPlan\.ts|testers\.ts)$/,
