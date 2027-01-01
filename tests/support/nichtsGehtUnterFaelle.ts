@@ -20,6 +20,7 @@ import type { Answers, Cast } from './nichtsGehtUnter';
 const PERSON: Answers = {
   familienname: 'Musterfrau',
   vorname: 'Erika',
+  anlassPerson: 'neueinstellung',
   namensbestandteile: false,
   geburtsnameWieFamilienname: true,
   geborenInDeutschland: true,
@@ -83,6 +84,7 @@ const EMPLOYER: Answers = {
   agSeeschifffahrt: false,
   agAuslandSvBetrieb: false,
   agBetriebsart: 'keine',
+  agAuszahlung: 'person',
   agHeimarbeit: false,
   agSonderstatus: 'keiner',
   agTaetigkeit: 'Verkauf',
@@ -222,6 +224,23 @@ export const CASES = {
       person(p),
       employer({
         agAnlass: 'aenderung',
+        agErsteintritt: '2020-01-01',
+        agAenderungWas: 'mehr Stunden',
+        ...a,
+      }),
+    ),
+  // Since 1.8.0: with the number known only what changed is asked (January 2027).
+  nurAenderung: (p = {}, a = {}) =>
+    cast(
+      person({
+        anlassPerson: 'aenderung',
+        versicherungsnummer: '65170590M520',
+        geaendert: ['nichts'],
+        ...p,
+      }),
+      employer({
+        agAnlass: 'aenderung',
+        agVersicherungsnummer: '65170590M520',
         agErsteintritt: '2020-01-01',
         agAenderungWas: 'mehr Stunden',
         ...a,

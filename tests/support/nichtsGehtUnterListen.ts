@@ -321,17 +321,21 @@ const PAY_AND_TAX = [
   'agPauschalsteuerAbgewaelzt=true',
   'agPauschalsteuerAbgewaelzt=false',
 ];
+const WITH_CHANGE = [
+  ...BORN_HERE,
+  GERMAN,
+  ...PAY_AND_TAX,
+  'agBefristet=false & !(agAnlass=aenderung)',
+  'agBefristet=false & agAnlass=aenderung',
+];
+
 export const CONSTANTS: Readonly<Record<string, readonly string[]>> = {
   sofortmeldung: [...BORN_HERE, GERMAN],
   // Before the question on a change (1.1.0) there was only one start of a job without an end.
   'personalfragebogen 1.0.0': [...BORN_HERE, GERMAN, ...PAY_AND_TAX, 'agBefristet=false'],
-  personalfragebogen: [
-    ...BORN_HERE,
-    GERMAN,
-    ...PAY_AND_TAX,
-    'agBefristet=false & !(agAnlass=aenderung)',
-    'agBefristet=false & agAnlass=aenderung',
-  ],
+  personalfragebogen: WITH_CHANGE,
+  // The employer pays in cash, so the person was not asked (January 2027).
+  'personalfragebogen 1.8.0': ['agAuszahlung=bar', ...WITH_CHANGE],
 };
 
 /** Questions no case of the net opens; whatever is asked there is looked at by nothing in it. */
@@ -343,7 +347,10 @@ const OF_GUARDIANS = {
   vertretung2Name: MINOR,
 };
 export const NEVER_ASKED: Readonly<Record<string, ReadByPeople>> = {
-  personalfragebogen: OF_GUARDIANS,
+  personalfragebogen: {
+    auszahlungArbeitgeber: 'never asked: taken over from the employer part, sealed first',
+    ...OF_GUARDIANS,
+  },
   sofortmeldung: OF_GUARDIANS,
 };
 
@@ -455,6 +462,8 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
       'agAtzVorherStunden',
     ],
     hint: [
+      'agAuszahlung',
+      'geaendert',
       'deutscheStaatsangehoerigkeit',
       'anschriftAusland',
       'bezugRente',
@@ -504,9 +513,12 @@ export const NOT_HANDED_OVER: Readonly<Record<string, NotHandedOver>> = {
       'agSeeschifffahrt',
       'agAuslandSvBetrieb',
       'agAbrufGrenze',
+      'auszahlungArbeitgeber',
     ],
     same: ['agFamilienname', 'agVorname'],
     person: {
+      agVersicherungsnummer: 'taken over into the part of the person, whose number is written',
+      anlassPerson: 'taken over from the employer; where it differs, a hint names it',
       agPersonalnummer: 'the number the file is written for; stands on top of the hand-over',
       agUrlaubBezug: 'stands as a note at the holidays the mapping writes',
       sozialkasseBetrieb:
@@ -577,6 +589,7 @@ export const GATES: Readonly<Record<string, ReadByPeople>> = {
     kinderSonderfaelle: 'the children it opens the table for have their hint',
     agSeeschifffahrt: 'opens the question on work on board, which ends the questionnaire',
     agAuslandSvBetrieb: 'opens the question per person on insurance abroad, which has its hints',
+    auszahlungArbeitgeber: 'the way of payment is written from the answer it closes or opens',
     agAbrufGrenze: 'a limit of the hours on call, stated in hours by the next question',
   },
   sofortmeldung: {

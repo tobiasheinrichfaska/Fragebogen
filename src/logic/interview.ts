@@ -8,7 +8,8 @@
 // and are only dropped at signing; the summary lists them so this never happens unseen.
 import { dateOrderProblems, type DateOrderProblem } from './dateOrder';
 import { fieldDependencies, followUpLevels } from './dependencies';
-import { editValue, suggestedText } from './display';
+import { birthDateInSvNumber, formatGermanDate } from './dates';
+import { editValue, placeholderIds, suggestedText } from './display';
 import {
   activeInfoBlocks,
   describeFieldRulesIn,
@@ -56,6 +57,8 @@ export type InterviewStep =
 export interface DraftView {
   data: PartData;
   deferred?: Part['deferred'];
+  /** The form's own preselections still standing (`Part.preset`). */
+  preset?: Part['preset'];
 }
 
 /** The questions on the screen with this one, itself included (`FormDefinition.jointPages`). */
@@ -306,10 +309,22 @@ export function stepAfterEdit(
   return next ?? steps[steps.length - 1] ?? { kind: 'summary', key: 'summary' };
 }
 
+/** A date's proposal as typed: today, or the birth date in an answered Versicherungsnummer. */
+function proposedDate(
+  template: string,
+  shown: (id: string) => FieldValue | undefined,
+  today: IsoDate,
+): string | undefined {
+  if (template === 'today') return formatGermanDate(today);
+  const number = shown(placeholderIds(template)[0] ?? '');
+  const date = typeof number === 'string' ? birthDateInSvNumber(number, today) : undefined;
+  return date === undefined ? undefined : formatGermanDate(date);
+}
+
 /**
  * What a question's input box shows first: the answer as typed, or — never answered, not even left
  * empty on purpose (null) — the field's `suggestedText`: the first template whose placeholders all
- * hold a visible answer, for a date `today`.
+ * hold a visible answer; for a date `today` or the birth date in the Versicherungsnummer named.
  */
 export function initialInput(
   definition: FormDefinition,
@@ -325,9 +340,7 @@ export function initialInput(
     for (const template of [field.suggestedText].flat()) {
       const text =
         field.type === 'date'
-          ? template === 'today'
-            ? editValue(field, today)
-            : undefined
+          ? proposedDate(template, shown, today)
           : suggestedText(template, (id) => fields.get(id), shown);
       if (text !== undefined) return { text, suggested: true };
     }
@@ -439,6 +452,8 @@ export function interviewSummary(
         field.role === role &&
         !fixed.has(field.id) &&
         states.get(field.id)?.visible === false &&
+        // Nobody gave it: the form's preselection of a question not asked here
+        draft.preset?.[field.id] !== 'initial' &&
         !isUnanswered(draft.data[field.id]),
     )
     .map((field) => ({ fieldId: field.id, reason: describeFieldRulesIn(lookup, field).input }));

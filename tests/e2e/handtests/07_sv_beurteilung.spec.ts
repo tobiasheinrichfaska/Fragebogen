@@ -63,6 +63,7 @@ const EMPLOYER: Readonly<Record<string, string>> = {
 const PERSON: Readonly<Record<string, string>> = {
   familienname: 'Musterfrau',
   vorname: 'Erika',
+  anlassPerson: 'neueinstellung',
   namensbestandteile: 'Nein',
   geburtsnameWieFamilienname: 'Ja',
   geburtsdatum: '17.05.1990',
@@ -309,7 +310,10 @@ test('MT-60: the pay comes before the kind of employment', async ({ page }) => {
   await expectHeading(app, 'Wie hoch ist das Monatsentgelt brutto?');
   await type(app, '1.500,00');
   await next(app);
-  await expectHeading(app, 'Welche Einmalzahlungen sind vereinbart?');
+  await expectHeading(
+    app,
+    'Welche Einmalzahlungen sind vereinbart, zum Beispiel Urlaubsgeld oder Weihnachtsgeld?',
+  );
   await next(app);
   const after: string[] = [];
   await forward(app, {}, { stopAt: 'agBeschaeftigungsart', seen: after });

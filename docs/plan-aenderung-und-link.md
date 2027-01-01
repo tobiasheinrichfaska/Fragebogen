@@ -1,8 +1,8 @@
 # Plan: Auszahlung, reine Änderung, Urlaubsgeld, Speichern als Link
 
-Stand: 01.01.2027. Wünsche von Tobias vom selben Tag. **Noch nichts davon ist gebaut.** Die ersten drei Punkte
-kommen in eine neue Fassung des Personalfragebogens (erst als Entwurf im Testbereich), der vierte in die App und
-gilt damit für alle Fragebögen und Fassungen.
+Stand: 01.01.2027. Wünsche von Tobias vom selben Tag. **Gebaut und im Testbereich** (sein Wort: „ja, baue alle
+vier Punkte und stelle sie in den Testbereich“, beide offenen Fragen „ja“). Die ersten drei Punkte stehen im
+Entwurf 1.8.0 des Personalfragebogens, der vierte in der App und gilt damit für alle Fragebögen und Fassungen.
 
 ## 1. Der Arbeitgeber entscheidet über die Auszahlung
 

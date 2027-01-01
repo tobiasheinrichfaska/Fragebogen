@@ -1,0 +1,482 @@
+{
+  "titel": "Reine Änderung: Versicherungsnummer statt Grunddaten",
+  "herkunft": {
+    "befund": "2027-01-01",
+    "grundlage": "Auftrag des Inhabers vom 01.01.2027"
+  },
+  "fassungen": {
+    "ab": "1.8.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "familienname": "Musterfrau",
+        "vorname": "Erika",
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agFamilienname": "Musterfrau",
+        "agVorname": "Erika",
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agKldb": "62102",
+        "agArbeitnehmerueberlassung": false,
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-AE-01",
+      "titel": "Arbeitgeber trägt die Versicherungsnummer ein, nichts geändert",
+      "sachverhalt": "Nummer und Anlass werden übernommen; die Grunddaten stehen schon in der Lohnabrechnung.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geaendert": ["nichts"]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agVersicherungsnummer": "65170590M520"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["familienname", "geburtsdatum", "geaendert", "status", "krankenversicherung"],
+        "nichtGefragt": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort",
+          "deutscheStaatsangehoerigkeit",
+          "telefon",
+          "email",
+          "zahlungsweg",
+          "iban",
+          "schulabschluss",
+          "berufsabschluss"
+        ],
+        "nichtFehlend": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort",
+          "deutscheStaatsangehoerigkeit",
+          "telefon",
+          "email",
+          "zahlungsweg",
+          "iban",
+          "schulabschluss",
+          "berufsabschluss"
+        ],
+        "hinweise": {
+          "grunddatenUnveraendert": {
+            "nennt": ["Es gilt weiter, was in der Lohnabrechnung steht"]
+          }
+        },
+        "keineHinweise": [
+          "versicherungsnummerWeichtAb",
+          "versicherungsnummerGeburtsdatum",
+          "grunddatenFehlen"
+        ],
+        "vorschlaege": {
+          "personengruppe": {
+            "wert": "101",
+            "pruefen": false
+          },
+          "beitragsgruppen": {
+            "wert": "1111",
+            "pruefen": false
+          },
+          "taetigkeitsschluessel": {
+            "wert": "62102??12",
+            "pruefen": true,
+            "nennt": ["wie sie in der Lohnabrechnung steht"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AE-02",
+      "titel": "Die Person gibt die Nummer an und ist umgezogen",
+      "sachverhalt": "Nur die Anschrift wird noch einmal gefragt.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "versicherungsnummer": "65170590M520",
+            "geaendert": ["anschrift"],
+            "anschriftAusland": false,
+            "strassenname": "Musterweg",
+            "hausnummer": "1",
+            "postleitzahl": "12345",
+            "wohnort": "Musterstadt"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "versicherungsnummer",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort"
+        ],
+        "nichtGefragt": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "deutscheStaatsangehoerigkeit",
+          "telefon",
+          "email",
+          "zahlungsweg",
+          "iban",
+          "schulabschluss",
+          "berufsabschluss"
+        ],
+        "nichtFehlend": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "deutscheStaatsangehoerigkeit",
+          "telefon",
+          "email",
+          "zahlungsweg",
+          "iban",
+          "schulabschluss",
+          "berufsabschluss",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort"
+        ]
+      }
+    },
+    {
+      "id": "PF-AE-03",
+      "titel": "Versicherungsnummer unbekannt",
+      "sachverhalt": "Ohne Nummer fragt der Fragebogen die Grunddaten wie bei einer Neueinstellung.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort",
+          "zahlungsweg",
+          "schulabschluss"
+        ],
+        "nichtGefragt": ["geaendert"],
+        "fehlend": ["geburtsort", "strassenname", "schulabschluss"],
+        "keineHinweise": ["grunddatenUnveraendert"]
+      }
+    },
+    {
+      "id": "PF-AE-04",
+      "titel": "Neuer Name und neues Konto",
+      "sachverhalt": "Zum Namen kommen Titel, Vorsatzwort und Geburtsname, zum Konto die Auszahlung.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "familienname": "Beispiel",
+            "geaendert": ["bankverbindung", "name"],
+            "namensbestandteile": false,
+            "geburtsnameWieFamilienname": false,
+            "geburtsname": "Musterfrau",
+            "zahlungsweg": "ueberweisung",
+            "iban": "DE89370400440532013000",
+            "kontoinhaberSelbst": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agFamilienname": "Beispiel",
+            "agVersicherungsnummer": "65170590M520"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["namensbestandteile", "geburtsname", "zahlungsweg", "iban"],
+        "nichtGefragt": [
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort"
+        ],
+        "keineHinweise": ["versicherungsnummerWeichtAb", "versicherungsnummerGeburtsdatum"]
+      }
+    },
+    {
+      "id": "PF-AE-05",
+      "titel": "Verheiratet, Name seit der Einstellung derselbe",
+      "sachverhalt": "Der Buchstabe der Nummer gehört zum Geburtsnamen, nach dem hier niemand fragt: kein Hinweis.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "familienname": "Beispiel",
+            "geaendert": ["nichts"]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agFamilienname": "Beispiel",
+            "agVersicherungsnummer": "65170590M520"
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["versicherungsnummerWeichtAb", "versicherungsnummerGeburtsdatum"]
+      }
+    },
+    {
+      "id": "PF-AE-06",
+      "titel": "Nummer einer anderen Person",
+      "sachverhalt": "Das Geburtsdatum passt nicht zur eingetragenen Nummer.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geburtsdatum": "1985-02-03",
+            "geaendert": ["nichts"]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agVersicherungsnummer": "65170590M520"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "versicherungsnummerGeburtsdatum": {
+            "nennt": ["17.05.90", "03.02.1985"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AE-07",
+      "titel": "Die Person nennt eine Änderung, der Arbeitgeber eine Neueinstellung",
+      "sachverhalt": "Dann fehlen der Kanzlei die Grunddaten.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "anlassPerson": "aenderung",
+            "versicherungsnummer": "65170590M520",
+            "geaendert": ["nichts"]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle"
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "grunddatenFehlen": {
+            "nennt": ["muss die Person ihren Teil neu ausfüllen"]
+          }
+        },
+        "keineHinweise": ["grunddatenUnveraendert"]
+      }
+    },
+    {
+      "id": "PF-AE-08",
+      "titel": "Höherer Abschluss",
+      "sachverhalt": "Nur der Abschluss wird gefragt, der Tätigkeitsschlüssel ist vollständig.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geaendert": ["abschluss"],
+            "schulabschluss": "abitur",
+            "berufsabschluss": "meister"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agVersicherungsnummer": "65170590M520"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["schulabschluss", "berufsabschluss"],
+        "nichtGefragt": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort"
+        ],
+        "vorschlaege": {
+          "taetigkeitsschluessel": {
+            "wert": "621024312",
+            "pruefen": false
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-AE-09",
+      "titel": "Arbeitgeber zahlt bar, Konto als geändert angekreuzt",
+      "sachverhalt": "Bei Barzahlung braucht es kein Konto.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "geaendert": ["bankverbindung"]
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAnlass": "aenderung",
+            "agErsteintritt": "2024-01-01",
+            "agAenderungWas": "mehr Stunden",
+            "agVersicherungsnummer": "65170590M520",
+            "agAuszahlung": "bar"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["zahlungsweg", "iban"],
+        "nichtFehlend": ["zahlungsweg", "iban"]
+      }
+    },
+    {
+      "id": "PF-AE-10",
+      "titel": "Neueinstellung",
+      "sachverhalt": "Nach der Änderung fragt niemand.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle"
+        }
+      },
+      "erwartet": {
+        "gefragt": [
+          "namensbestandteile",
+          "geburtsnameWieFamilienname",
+          "geborenInDeutschland",
+          "geburtsort",
+          "geschlecht",
+          "anschriftAusland",
+          "strassenname",
+          "hausnummer",
+          "postleitzahl",
+          "wohnort",
+          "versicherungsnummer",
+          "zahlungsweg"
+        ],
+        "nichtGefragt": ["geaendert", "agVersicherungsnummer"]
+      }
+    }
+  ]
+}

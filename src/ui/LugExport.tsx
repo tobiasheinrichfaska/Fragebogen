@@ -17,6 +17,7 @@ import {
   inputsInUse,
   inputText,
   neededInputs,
+  proposedMode,
   type EnteredInput,
   type NeededInput,
   type SheetRow,
@@ -65,7 +66,12 @@ export function LugExport({
   entries = NO_ENTRIES,
   onEntries,
 }: Props) {
-  const { mandant, employeeNumber, mode, inputs: typed } = entries;
+  const { mandant, employeeNumber, inputs: typed } = entries;
+  const proposed = useMemo(
+    () => proposedMode(questionnaire, definition, mapping),
+    [questionnaire, definition, mapping],
+  );
+  const mode = entries.mode ?? proposed;
   const beside = useMemo(
     () => answersBeside(questionnaire, definition, mapping),
     [questionnaire, definition, mapping],
@@ -220,6 +226,11 @@ export function LugExport({
             {MODE_TEXT[option]}
           </label>
         ))}
+        {entries.mode === undefined && proposed !== undefined && (
+          <p className="link-note">
+            Vorgeschlagen, weil sich laut Fragebogen ein bestehendes Arbeitsverhältnis ändert.
+          </p>
+        )}
         {mode && <p className="muted">{MODE_HELP[mode]}</p>}
         <p className="muted">
           Bitte in {mapping.title} vergleichen: Mitarbeiter {employee.number || '–'} ist{' '}
