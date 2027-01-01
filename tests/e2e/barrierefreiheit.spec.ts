@@ -180,16 +180,6 @@ const SCREENS: readonly Screen[] = [
         .getByLabel('Kennwort', { exact: true }),
   },
   {
-    name: 'Als Link speichern',
-    startpunkt: 'sofortmeldung-zum-unterschreiben',
-    go: async (app, page) => {
-      await press(app, 'Als Link speichern');
-      await protect(page, 'Mit Kennwort schützen');
-    },
-    shows: (_app, page) =>
-      page.getByRole('dialog', { name: 'Als Link speichern' }).getByLabel('Link zum Weitermachen'),
-  },
-  {
     name: 'Geschützte PDF',
     startpunkt: 'sofortmeldung-arbeitgeber-abgeschlossen',
     go: async (app, page) => {
@@ -310,6 +300,22 @@ test('So läuft es ab, vor der ersten Frage', async ({ page }) => {
   await page.goto(`${ORIGIN}/${linkIntoPart()}`);
   await expect(page.getByRole('heading', { name: 'So läuft es ab' })).toBeVisible();
   await expectAccessible(page, '#root', 'So läuft es ab');
+});
+
+// Hosted: a copy opened from a file offers it only where the build names an address.
+test('Als Link speichern', async ({ page }) => {
+  await rememberAccess(page);
+  await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  const app = page.locator('#root');
+  await press(app, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(app, 'Ich bin: Arbeitgeber');
+  await press(app, 'Als Link speichern');
+  await protect(page, 'Mit Kennwort schützen');
+  await expect(
+    page.getByRole('dialog', { name: 'Als Link speichern' }).getByLabel('Link zum Weitermachen'),
+  ).toBeVisible();
+  await expectAccessible(page, '#root', 'Als Link speichern');
 });
 
 test('Angefangener Fragebogen', async ({ page }) => {
