@@ -123,6 +123,28 @@ export const MONTH_NAMES = [
   'Dezember',
 ] as const;
 
+/** Nobody younger has a job here as a rule (§ 2 Abs. 1, § 5 Abs. 3 JArbSchG). */
+const YOUNGEST_EMPLOYEE = 13;
+
+/**
+ * The birth date a Versicherungsnummer holds (§ 2 VKVV: TTMMJJ, the day perhaps raised by 32 or 64), in
+ * the latest century in which the person is old enough to work on `today`. Undefined where it names no
+ * full day (00 for an unknown part). Only ever a proposal: the number keeps a date corrected later.
+ */
+export function birthDateInSvNumber(number: string, today: IsoDate): IsoDate | undefined {
+  const parts = /^\d{2}(\d{2})(\d{2})(\d{2})[A-Z]\d{3}$/.exec(number);
+  if (!parts) return undefined;
+  const raised = Number(parts[1]);
+  const day = raised > 64 ? raised - 64 : raised > 32 ? raised - 32 : raised;
+  const rest = `${parts[2] ?? ''}-${String(day).padStart(2, '0')}`;
+  const century = Number(today.slice(0, 2));
+  for (const digits of [century, century - 1]) {
+    const date = `${digits}${parts[3] ?? ''}-${rest}`;
+    if (isIsoDate(date) && date <= today && ageOn(date, today) >= YOUNGEST_EMPLOYEE) return date;
+  }
+  return undefined;
+}
+
 /** True when the person is under 18 on `onDate` — then the legal guardian must co-sign. */
 export function isMinorOn(birthDate: IsoDate, onDate: IsoDate): boolean {
   return ageOn(birthDate, onDate) < AGE_OF_MAJORITY;

@@ -43,7 +43,7 @@ function must(result: SessionResult): Session {
  * statutory insurance about children (1.4.0 not in a Minijob or as a short-term helper). The RV
  * exemption it asks only in a Minijob, 1.4.0 also of a Werkstudent.
  */
-const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung'];
+const ADDED_LATER: readonly string[] = ['ruhendeBeschaeftigung', 'anlassPerson'];
 const askedLater = (id: string, answers: Readonly<Record<string, unknown>>) =>
   ADDED_LATER.includes(id) ||
   (id === 'rvBefreiungWunsch' && answers.artLautVereinbarung === 'werkstudent');

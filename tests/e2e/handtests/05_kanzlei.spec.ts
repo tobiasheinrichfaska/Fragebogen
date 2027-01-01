@@ -51,6 +51,7 @@ const SOFORT_PERSON: Readonly<Record<string, string>> = {
 // The person's part of the Personalfragebogen up to the end, fictitious.
 const PFB_PERSON: Readonly<Record<string, string>> = {
   ...SOFORT_PERSON,
+  anlassPerson: 'neueinstellung',
   telefon: '',
   email: '',
   zahlungsweg: 'ueberweisung',

@@ -63,6 +63,20 @@ describe('what the input box shows first', () => {
     expect(box('bemerkungen', {})).toEqual({ text: '', suggested: false });
   });
 
+  it('proposes the birth date in the Versicherungsnummer', () => {
+    const withNumber = definition((def) => {
+      Object.assign(field(def, 'nachname'), { type: 'svNumber' });
+      field(def, 'geburtsdatum').suggestedText = '{nachname}';
+    });
+    expect(checkFormDefinition(withNumber).filter((i) => i.path.includes('suggested'))).toEqual([]);
+    const first = (number: string | null) =>
+      initialInput(withNumber, field(withNumber, 'geburtsdatum'), { nachname: number }, TODAY);
+    expect(first('65170590M520')).toEqual({ text: '17.05.1990', suggested: true });
+    expect(first(null)).toEqual({ text: '', suggested: false });
+    // No day in the number (00): nothing to propose.
+    expect(first('65000590M520')).toEqual({ text: '', suggested: false });
+  });
+
   it('shows the answer once there is one, and nothing after it was left empty on purpose', () => {
     expect(box('bemerkungen', { nachname: 'Muster', bemerkungen: 'eigene' })).toEqual({
       text: 'eigene',
@@ -122,6 +136,11 @@ describe('definition rules for suggestions', () => {
         field(d, 'geburtsdatum').suggestedText = ['today', '{nachname}'];
       }),
     ).toEqual([expect.stringContaining('a date field can only suggest "today"')]);
+    expect(
+      problems((d) => {
+        field(d, 'geburtsdatum').suggestedText = '{nachname}';
+      }),
+    ).toEqual([expect.stringContaining('the birth date in an svNumber field')]);
     expect(
       problems((d) => {
         Object.assign(field(d, 'agNachname'), { masterData: 'firma', suggestedText: 'Firma' });

@@ -412,6 +412,19 @@ function resolverFor(
   };
 }
 
+/**
+ * What the hand-over proposes before the Kanzlei chose: a stated change of an employment means that the
+ * program knows the person (January 2027). Otherwise undefined: a wrong number would change somebody else.
+ */
+export function proposedMode(
+  questionnaire: Questionnaire,
+  definition: FormDefinition,
+  mapping: ExportMapping,
+): EmployeeMode | undefined {
+  const { applies } = resolverFor(questionnaire, definition, mapping, {});
+  return applies(STATES_CHANGE) ? 'vorhanden' : undefined;
+}
+
 /** The inputs the Kanzlei has to fill in for this questionnaire, in the mapping's order. */
 export function neededInputs(
   questionnaire: Questionnaire,

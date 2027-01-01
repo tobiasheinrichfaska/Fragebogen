@@ -1,4 +1,5 @@
 import {
+  birthDateInSvNumber,
   ageOn,
   compareIsoDates,
   formatGermanDate,
@@ -140,4 +141,26 @@ describe('formatGermanDate', () => {
   it('rejects invalid dates', () => {
     expect(() => formatGermanDate('2026-02-30')).toThrow(RangeError);
   });
+});
+
+describe('birthDateInSvNumber', () => {
+  it.each([
+    ['65170590M520', '1990-05-17'],
+    // The day raised by 32 or 64: serial numbers used up
+    ['65490590M520', '1990-05-17'],
+    ['65810590M520', '1990-05-17'],
+    // Old enough to work on the day, else a hundred years before
+    ['65010112M520', '2012-01-01'],
+    ['65010120M520', '1920-01-01'],
+    ['65290200M520', '2000-02-29'],
+  ])('%s → %s', (number, date) => {
+    expect(birthDateInSvNumber(number, '2026-11-05')).toBe(date);
+  });
+
+  it.each(['65000590M520', '65170090M520', '65310290M520', '6517059', ''])(
+    'names no day for "%s"',
+    (number) => {
+      expect(birthDateInSvNumber(number, '2026-11-05')).toBeUndefined();
+    },
+  );
 });

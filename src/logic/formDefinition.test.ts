@@ -918,14 +918,6 @@ describe('preselection, master data and linked parts', () => {
       'not an option id',
     ],
     [
-      'a preselected conditional field',
-      (d) => {
-        fieldAt(d, 0, 4).initial = 'minijob';
-      },
-      '$.sections[0].fields[4].initial',
-      'only always available',
-    ],
-    [
       // A multiple choice travels as a comma list since 2026-11-26; a calendar still cannot.
       'a calendar field as master data',
       (d) => {

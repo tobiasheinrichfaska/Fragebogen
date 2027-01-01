@@ -8,6 +8,7 @@
       "answers": {
         "familienname": "Musterfrau",
         "vorname": "Erika",
+        "anlassPerson": "neueinstellung",
         "namensbestandteile": false,
         "geburtsnameWieFamilienname": true
       }

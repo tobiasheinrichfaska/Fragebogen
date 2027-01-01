@@ -3756,12 +3756,15 @@ const jaegDieserBeschaeftigung: HintTest = {
 const PERCENT = /^(\d{1,3}(?:[.,]\d+)?) ?(?:%|Prozent|v\. ?H\.)$/i;
 /** What an allowance, a benefit or another pay without a usable amount may add: a third of the pay. */
 const UNKNOWN_SHARE = 1 / 3;
+/** Urlaubsgeld is paid for the holidays only: at most about 30 of the 260 working days of a year. */
+const HOLIDAY_SHARE = 30 / 260;
 
 /**
  * The JAEG kept by the stated pay but exceeded with the regular allowances, benefits in kind and other pay the
  * tests leave out: all regular pay counts (§ 6 Abs. 1 Nr. 1 SGB V, § 14 Abs. 1 SGB IV; GKV-Spitzenverband,
  * Grundsätzliche Hinweise 04.12.2026, Nr. 2.2; audit 2026-12-25), paid overtime does not. Allowances in per cent
- * and stated benefits count with their amount, anything else with up to a third of the pay. The employer's
+ * and stated benefits count with their amount, Urlaubsgeld only for the holidays, anything else with up
+ * to a third of the pay. The employer's
  * share of the VL and an unstated subsidy to the bAV are read along. Not for a Minijob, whose limit has a
  * hint of its own. Arguments: kind and height of the allowances, kind and amount of the benefits (columns),
  * the other pay (text), the employer's share of the VL, then those of `jaegDieserBeschaeftigung`.
@@ -3782,7 +3785,11 @@ const jaegMitWeiterenBezuegen: HintTest = {
       if (art === 'ueberstunden') return [];
       const rate = column(rates)[i];
       const share = typeof rate === 'string' ? PERCENT.exec(rate.trim())?.[1] : undefined;
-      return [share === undefined ? undefined : (gross * Number(share.replace(',', '.'))) / 100];
+      const part = share === undefined ? undefined : Number(share.replace(',', '.')) / 100;
+      // Per holiday or hour of one, so a share of the pay for the holidays; an amount is not read and
+      // counts as another whole pay for these days.
+      if (art === 'urlaubsgeld') return [gross * HOLIDAY_SHARE * (part ?? 1)];
+      return [part === undefined ? undefined : gross * part];
     });
     const benefits = column(benefitKinds).map((_, i) => cents(column(amounts)[i] ?? null));
     const extras = [
@@ -3796,10 +3803,14 @@ const jaegMitWeiterenBezuegen: HintTest = {
     if (extras.length === 0 || small?.holds || jaegDieserBeschaeftigung.run(job, takenUp)?.holds) {
       return none;
     }
-    const open = extras.includes(undefined);
+    const open =
+      extras.includes(undefined) ||
+      column(arts).some(
+        (art, i) => art === 'urlaubsgeld' && !PERCENT.test(String(column(rates)[i] ?? '').trim()),
+      );
     const extra = Math.round(
       extras.reduce<number>((sum, amount) => sum + (amount ?? 0), 0) +
-        (open ? gross * UNKNOWN_SHARE : 0),
+        (extras.includes(undefined) ? gross * UNKNOWN_SHARE : 0),
     );
     const withExtras = gross + extra + (cents(vwl ?? null) ?? 0);
     const raised = job.map((value, i) =>
@@ -3953,6 +3964,20 @@ const initials = (name: string) => {
   return letters.every((letter) => /^[A-Z]$/.test(letter)) ? letters : [];
 };
 
+/** What the birth date in a Versicherungsnummer says against the one given; nothing where they agree. */
+function birthDateDiffers(number: string, birth: FieldValue | undefined): string[] {
+  if (typeof birth !== 'string' || !isIsoDate(birth)) return [];
+  const [day, month, year] = [number.slice(2, 4), number.slice(4, 6), number.slice(6, 8)];
+  const born = Number(birth.slice(8, 10));
+  const dayFits = day === '00' || [0, 32, 64].some((plus) => Number(day) === born + plus);
+  const dateFits = month === '00' || (dayFits && month === birth.slice(5, 7));
+  return dateFits && year === birth.slice(2, 4)
+    ? []
+    : [
+        `Geburtsdatum in der Versicherungsnummer: ${day}.${month}.${year}; angegeben: ${formatGermanDate(birth)}.`,
+      ];
+}
+
 /**
  * The Versicherungsnummer against birth date, Geburtsname and gender (Gemeinsames Rundschreiben
  * Meldeverfahren 17.06.2026 Tz. 3.1.1.2–3.1.1.4). The number is given once and kept, so only a
@@ -3967,18 +3992,7 @@ const versicherungsnummerWeichtAb: HintTest = {
     `„${number}“ nicht zu „${birth}“, „${birthName}“ (sonst „${name}“) oder „${gender}“ passt`,
   run: ([number, birth, birthName, name, gender]) => {
     if (typeof number !== 'string' || !SV_SHAPE.test(number)) return undefined;
-    const detail: string[] = [];
-    if (typeof birth === 'string' && isIsoDate(birth)) {
-      const [day, month, year] = [number.slice(2, 4), number.slice(4, 6), number.slice(6, 8)];
-      const born = Number(birth.slice(8, 10));
-      const dayFits = day === '00' || [0, 32, 64].some((plus) => Number(day) === born + plus);
-      const dateFits = month === '00' || (dayFits && month === birth.slice(5, 7));
-      if (!dateFits || year !== birth.slice(2, 4)) {
-        detail.push(
-          `Geburtsdatum in der Versicherungsnummer: ${day}.${month}.${year}; angegeben: ${formatGermanDate(birth)}.`,
-        );
-      }
-    }
+    const detail = birthDateDiffers(number, birth);
     const nameAtBirth = typeof birthName === 'string' ? birthName : name;
     if (typeof nameAtBirth === 'string') {
       const letters = initials(nameAtBirth);
@@ -4000,6 +4014,31 @@ const versicherungsnummerWeichtAb: HintTest = {
     }
     return { holds: detail.length > 0, detail };
   },
+};
+
+/**
+ * The Versicherungsnummer against the birth date alone: at a mere change nobody is asked for the
+ * Geburtsname or the gender, so a married name would look like a wrong number (January 2027).
+ */
+const versicherungsnummerWeichtVomGeburtsdatumAb: HintTest = {
+  args: ['svNumber', 'date'],
+  describe: ([number = '', birth = '']) => `das Geburtsdatum in „${number}“ nicht „${birth}“ ist`,
+  run: ([number, birth]) => {
+    if (typeof number !== 'string' || !SV_SHAPE.test(number)) return undefined;
+    const detail = birthDateDiffers(number, birth);
+    return { holds: detail.length > 0, detail };
+  },
+};
+
+/** Urlaubsgeld both as a rate per holiday and as a one-off payment: perhaps entered twice (January 2027). */
+const urlaubsgeldZweimal: HintTest = {
+  args: ['choice', 'choice'],
+  describe: ([rate = '', oneOff = '']) =>
+    `Urlaubsgeld sowohl bei „${rate}“ als auch bei „${oneOff}“ steht`,
+  run: ([rates, oneOffs]) => ({
+    holds: [rates, oneOffs].every((kinds) => column(kinds).includes('urlaubsgeld')),
+    detail: [],
+  }),
 };
 
 // Territories whose banks have IBANs of another country (SWIFT IBAN Registry): a BIC of Jersey or
@@ -4354,6 +4393,8 @@ export const HINT_TESTS: Readonly<Record<string, HintTest>> = {
     nichtNurEineLaufende('minijob', 'eine einzige als Minijob'),
   ),
   versicherungsnummerWeichtAb,
+  versicherungsnummerWeichtVomGeburtsdatumAb,
+  urlaubsgeldZweimal,
   bicPasstNichtZurIban,
   ibanAusserhalbSepa,
   plzAuslandFormat,

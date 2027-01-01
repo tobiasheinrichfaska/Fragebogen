@@ -1359,8 +1359,23 @@ function fieldShapes({ fields, roleIds, report }: CheckContext): void {
       const at = `${path}.suggestedText`;
       const templates = [field.suggestedText].flat();
       if (field.type === 'date') {
-        if (templates.some((template) => template !== 'today')) {
-          report(at, 'a date field can only suggest "today"');
+        const other = templates.filter((template) => template !== 'today');
+        const birthDate = (template: string) => {
+          const [id, ...more] = placeholderIds(template);
+          return (
+            id !== undefined &&
+            more.length === 0 &&
+            template === `{${id}}` &&
+            fields.get(id)?.field.type === 'svNumber'
+          );
+        };
+        if (!other.every(birthDate)) {
+          report(
+            at,
+            'a date field can only suggest "today" or the birth date in an svNumber field',
+          );
+        } else if (other.length > 0 && other.length < templates.length) {
+          report(at, 'suggests today or a birth date, not both');
         }
       } else if (field.type !== 'text') {
         report(at, 'only text and date fields suggest an answer');
@@ -1707,7 +1722,10 @@ function matchKeys({ definition, fields, roleIds, report }: CheckContext): void 
   });
 }
 
-/** A preselection is a valid answer of an always available yes/no or choice field. */
+/**
+ * A preselection is a valid answer of a yes/no or choice field. Of a question with a condition it waits
+ * in the draft until the question is asked (January 2027: the basic data nobody is asked for at a change).
+ */
 function initialValues({ fields, report }: CheckContext): void {
   for (const { field, path, isColumn } of fields.values()) {
     if (field.initial === undefined) continue;
@@ -1721,8 +1739,7 @@ function initialValues({ fields, report }: CheckContext): void {
     } else {
       report(at, 'only yes/no and choice fields can be preselected');
     }
-    if (field.showIf || isColumn)
-      report(at, 'only always available top-level fields can be preselected');
+    if (isColumn) report(at, 'only top-level fields can be preselected');
   }
 }
 

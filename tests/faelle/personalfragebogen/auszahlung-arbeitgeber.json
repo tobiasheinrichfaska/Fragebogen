@@ -1,0 +1,179 @@
+{
+  "titel": "Wie der Lohn ausgezahlt wird, legt der Arbeitgeber fest",
+  "herkunft": {
+    "befund": "2027-01-01",
+    "grundlage": "Auftrag des Inhabers vom 01.01.2027"
+  },
+  "fassungen": {
+    "ab": "1.8.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "familienname": "Musterfrau",
+        "vorname": "Erika",
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agFamilienname": "Musterfrau",
+        "agVorname": "Erika",
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "2500.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "teilzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "18.00",
+        "agKldb": "62102",
+        "agArbeitnehmerueberlassung": false,
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-BZ-01",
+      "titel": "Arbeitgeber zahlt bar",
+      "sachverhalt": "Die Person wird weder nach der Auszahlung noch nach einem Konto gefragt.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAuszahlung": "bar"
+          }
+        }
+      },
+      "erwartet": {
+        "nichtGefragt": ["zahlungsweg", "iban", "bic", "kontoinhaberSelbst"],
+        "nichtFehlend": ["zahlungsweg", "iban"],
+        "keineHinweise": ["auszahlungWeichtAb", "bankverbindungFehlt"]
+      }
+    },
+    {
+      "id": "PF-BZ-02",
+      "titel": "Arbeitgeber überweist",
+      "sachverhalt": "Die Person gibt ihr Konto an.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "zahlungsweg": "ueberweisung",
+            "iban": "DE89370400440532013000",
+            "kontoinhaberSelbst": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAuszahlung": "ueberweisung"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["zahlungsweg", "iban"],
+        "keineHinweise": ["auszahlungWeichtAb"]
+      }
+    },
+    {
+      "id": "PF-BZ-03",
+      "titel": "Arbeitgeber lässt es offen, die Person möchte bar",
+      "sachverhalt": "Nur dann entscheidet die Person.",
+      "reihenfolge": ["arbeitgeber", "person"],
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "zahlungsweg": "bar"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAuszahlung": "person"
+          }
+        }
+      },
+      "erwartet": {
+        "gefragt": ["zahlungsweg"],
+        "nichtGefragt": ["iban"],
+        "keineHinweise": ["auszahlungWeichtAb"]
+      }
+    },
+    {
+      "id": "PF-BZ-04",
+      "titel": "Person zuerst mit Konto, Arbeitgeber zahlt bar",
+      "sachverhalt": "Die Angabe der Person bleibt, die Kanzlei liest den Unterschied.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "anlassPerson": "neueinstellung",
+            "zahlungsweg": "ueberweisung",
+            "iban": "DE89370400440532013000",
+            "kontoinhaberSelbst": true
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAuszahlung": "bar"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "auszahlungWeichtAb": {
+            "nennt": ["was der Arbeitgeber festlegt"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-BZ-05",
+      "titel": "Person zuerst mit „bar“, Arbeitgeber überweist",
+      "sachverhalt": "Es fehlt ein Konto.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin",
+          "antworten": {
+            "anlassPerson": "neueinstellung",
+            "zahlungsweg": "bar"
+          }
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agAuszahlung": "ueberweisung"
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "auszahlungWeichtAb": {
+            "nennt": ["das Konto erfragen"]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import {
   fieldsOfRole,
   roleLabel,
   roleOf,
+  proposedAsToday,
 } from '../logic/form';
 import { fillingHints } from '../logic/hints';
 import { initialInput, interviewProgress, progressLine, screenKey } from '../logic/interview';
@@ -458,7 +459,11 @@ function QuestionStep({
         {/* Stays while the step is open: when it vanished at the first key, „Weiter“ moved up
             under the finger (Chrome evaluation 2026-11-13, part 2 B13). */}
         {first.suggested && (
-          <p className="link-note">Vorschlag aus Ihren Angaben – Sie können ihn ändern.</p>
+          <p className="link-note">
+            {field.type === 'date' && !proposedAsToday(field)
+              ? 'Vorschlag aus der Versicherungsnummer – bitte prüfen.'
+              : 'Vorschlag aus Ihren Angaben – Sie können ihn ändern.'}
+          </p>
         )}
         {proposer !== undefined && (
           <p className="link-note">Vorbelegt von {proposer} – bitte prüfen.</p>
