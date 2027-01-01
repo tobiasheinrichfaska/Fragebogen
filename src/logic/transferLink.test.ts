@@ -11,7 +11,8 @@ import { sha256Hex } from './hash';
 import { canonicalize } from './jcs';
 import { parseMasterDataFragment } from './masterDataLink';
 import type { Questionnaire } from './model';
-import { enterRole } from './session';
+import { linkDataOfRole } from './masterDataFills';
+import { enterRole, fillMasterData } from './session';
 import {
   lockedTransferFragment,
   TRANSFER_LINK_INTERIM_TOO_LONG,
@@ -141,7 +142,7 @@ describe('transferFragment / parseTransferFragment', () => {
   });
 
   it('refuses a link of another link version', () => {
-    expect(parseTransferFragment('#weitergabe=5&pruef=0&daten=x')).toEqual({
+    expect(parseTransferFragment('#weitergabe=7&pruef=0&daten=x')).toEqual({
       ok: false,
       issue: 'unknownVersion',
     });
@@ -431,5 +432,83 @@ describe('transferOffer', () => {
         'file:///C:/Fragebogen/index.html',
       ),
     ).toEqual({ kind: 'noAddress' });
+  });
+});
+
+// Tobias 2027-01-01: „dass der Fragebogen jederzeit mit einem Link gespeichert werden kann“.
+describe('a part saved in the middle as a link', () => {
+  const HOSTED = 'https://fragebogen.example.org/';
+  const carriedForm = (hash: string) =>
+    hash === sofortmeldung.definitionHash ? sofortmeldung.definition : undefined;
+  const draft = () => {
+    const entered = enterRole(employerOnly(), 'person');
+    if (!entered.ok) throw new Error(entered.message);
+    return entered.session.questionnaire;
+  };
+  const masterData = {
+    record: { firma: 'Muster GmbH' },
+    fills: {
+      arbeitgeber: {
+        agFirma: { key: 'firma', value: 'Muster GmbH', state: 'filled' as const },
+      },
+    },
+  };
+
+  it('names the part and the bookmark data beside the unchanged questionnaire', () => {
+    const questionnaire = draft();
+    const goesOn = { role: 'person', masterData };
+    const offer = transferOffer(questionnaire, sofortmeldung, HOSTED, false, goesOn);
+    if (offer.kind !== 'link') throw new Error(offer.kind);
+    expect(offer.url).toContain('#weitergabe=5&');
+    const parsed = parseTransferFragment(offer.url.slice(HOSTED.length));
+    if (parsed?.ok !== true || parsed.kind !== 'open') throw new Error('not parsed');
+    const opened = transferPackageText(parsed.questionnaireText, carriedForm);
+    if (!opened.ok) throw new Error(opened.issue);
+    expect(opened.goesOn).toEqual(goesOn);
+    const decoded = decodePackage(JSON.parse(opened.text), registryOf([sofortmeldung]));
+    expect(decoded.ok && decoded.questionnaire).toEqual(questionnaire);
+  });
+
+  it('hides both behind the password of a protected link', () => {
+    const goesOn = { role: 'person', masterData };
+    const unlocked = unlockedText(transferPlaintext(draft(), goesOn));
+    if (!unlocked.ok) throw new Error(unlocked.issue);
+    const opened = transferPackageText(unlocked.questionnaireText, carriedForm);
+    expect(opened.ok && opened.goesOn).toEqual(goesOn);
+    const bytes = new Uint8Array(40).fill(7);
+    const locked = { salt: bytes.slice(0, 16), iv: bytes.slice(0, 12), ciphertext: bytes };
+    const made = lockedTransferFragment(locked, true);
+    expect(made.ok && made.fragment).toMatch(/^#weitergabe=6&/);
+    expect(parseTransferFragment(made.ok ? made.fragment : '')).toMatchObject({ kind: 'locked' });
+  });
+
+  it.each([
+    ['no object', 'person', undefined],
+    ['a role that is no id', { role: '__proto__' }, undefined],
+    ['bookmark data of another shape', { role: 'person', masterData: { record: 1 } }, 'person'],
+    [
+      'more bookmark data than a bookmark holds',
+      { role: 'person', masterData: { record: { firma: 'x'.repeat(30_000) }, fills: {} } },
+      'person',
+    ],
+  ])('opens the questionnaire all the same when the place is %s', (_label, place, role) => {
+    const text = JSON.stringify({ ...draft(), weiter: place });
+    const opened = transferPackageText(text, carriedForm);
+    if (!opened.ok) throw new Error(opened.issue);
+    expect(opened.goesOn).toEqual(role === undefined ? undefined : { role });
+    expect(opened.text).not.toContain('weiter"');
+  });
+
+  it('carries the firm’s data only for the part that reads them', () => {
+    const entered = enterRole(employerOnly(), 'person');
+    if (!entered.ok) throw new Error(entered.message);
+    const filled = fillMasterData(entered.session, { firma: 'Muster GmbH', anderes: 'x' });
+    if (!filled.ok) throw new Error('not filled');
+    const { definition } = sofortmeldung;
+    expect(linkDataOfRole(filled.session.masterData, definition, 'person')).toBeUndefined();
+    expect(linkDataOfRole(filled.session.masterData, definition, 'arbeitgeber')).toEqual({
+      record: { firma: 'Muster GmbH' },
+      fills: {},
+    });
   });
 });

@@ -12,11 +12,9 @@ import { canonicalize } from './jcs';
 import { canonicalHash, SHA256_HEX } from './hash';
 import { PACKAGE_FORMAT, PACKAGE_FORMAT_VERSION } from './dataPackage';
 import { Decoder } from './decode';
-import { ID } from './formDefinition';
-import { LINK_KEY, MASTER_DATA_FILL_STATES, type MasterDataFill } from './masterData';
+import { decodeLinkData, type LinkData } from './masterDataFills';
 import { RECEIVED_SOURCES, type FormDefinition, type Sha256Hex } from './model';
-import { decodeFieldValue } from './questionnaireFile';
-import type { Arrival, Session } from './session';
+import type { Arrival } from './session';
 import { sameInstant } from './time';
 
 export const RESUME_FORMAT = 'fragebogen-merker' as const;
@@ -74,7 +72,6 @@ export function resumeAction(input: {
 
 type Body = Omit<ResumeRecord, 'check'>;
 type Arrivals = Readonly<Record<Sha256Hex, Arrival>>;
-type LinkData = NonNullable<Session['masterData']>;
 
 /** The record with its check (also for tests that move a record in time). */
 export function sealed(body: Body): ResumeRecord {
@@ -175,25 +172,7 @@ export function resumeMasterData(record: ResumeRecord): LinkData | undefined {
   } catch {
     return undefined;
   }
-  const d = new Decoder();
-  const o = d.object(raw, 'masterData', ['record', 'fills']);
-  if (!o) return undefined;
-  const link = d.record(o.record, 'record', LINK_KEY, (value, path) =>
-    decodeFieldValue(d, value, path),
-  );
-  const fills = d.record(o.fills, 'fills', ID, (ofRole, rolePath) =>
-    d.record(ofRole, rolePath, ID, (value, path): MasterDataFill | undefined => {
-      const fill = d.object(value, path, ['key', 'value', 'state']);
-      if (!fill) return undefined;
-      const key = d.string(fill.key, `${path}.key`, LINK_KEY);
-      const filled = decodeFieldValue(d, fill.value, `${path}.value`);
-      const state = d.literal(fill.state, `${path}.state`, MASTER_DATA_FILL_STATES);
-      if (key === undefined || filled === undefined || state === undefined) return undefined;
-      return { key, value: filled, state };
-    }),
-  );
-  if (d.issues.length > 0 || link === undefined || fills === undefined) return undefined;
-  return { record: link, fills };
+  return decodeLinkData(raw);
 }
 
 export type ResumeRead =

@@ -55,6 +55,7 @@ import {
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
 import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
+import { linkDataOfRole } from '../../src/logic/masterDataFills';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
 import type {
   FieldDefinition,
@@ -441,6 +442,18 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
     parseMasterDataFragment(
       fragmentOf(`${ADDRESS}#stammdaten=1&firma=${encodeURIComponent(long)}`),
     );
+  });
+  // „Als Link speichern“: the part that goes on and what the bookmark link still fills in it.
+  const goesOn = watch.run('Link zum Weitermachen', () => {
+    const data = linkDataOfRole({ record: file.master, fills: {} }, form.definition, file.open);
+    const on = { role: file.open, ...(data === undefined ? {} : { masterData: data }) };
+    transferOffer(questionnaire, form, ADDRESS, false, on);
+    return on;
+  });
+  watch.run('gespeicherten Link öffnen', () => {
+    const saved = unlockedText(transferPlaintext(questionnaire, goesOn));
+    const text = saved.ok ? saved.questionnaireText : '';
+    return fromTransferText(text, registryOf([form]), 'Aus einem Link.');
   });
   watch.run('geschützter Link', () => unlockedText(transferPlaintext(questionnaire)));
   const carried = registryOf([form]);
