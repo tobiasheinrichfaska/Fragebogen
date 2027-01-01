@@ -96,8 +96,9 @@ export function TableStep({
     session.role === undefined ? undefined : currentPart(session.questionnaire, session.role);
   const answered = part?.data[field.id];
   const [rows, setRows] = useState<Row[]>(() => rowsOf(field, answered));
-  // The rows the step began with: every change sets a new list.
-  const [untouched] = useState(rows);
+  // The rows the step began with, or those taken over since while it stays open („Als Link speichern“):
+  // every change sets a new list.
+  const [untouched, setUntouched] = useState(rows);
   const [error, setError] = useState<
     { rowId?: string; column?: string; text: string } | undefined
   >();
@@ -208,7 +209,12 @@ export function TableStep({
     return result.session;
   };
   // The rows typed here, half-filled ones too; an untouched table stays as it is (cycle 8).
-  const typedRows = () => (rows === untouched ? session : commitRows(false));
+  const typedRows = () => {
+    if (rows === untouched) return session;
+    const committed = commitRows(false);
+    if (committed) setUntouched(rows);
+    return committed;
+  };
   usePendingCommit(pending, typedRows);
   useTyped(onTyped, rows !== untouched);
   const leave = (move: (s: Session) => Session) => {

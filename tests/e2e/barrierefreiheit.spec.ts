@@ -180,6 +180,16 @@ const SCREENS: readonly Screen[] = [
         .getByLabel('Kennwort', { exact: true }),
   },
   {
+    name: 'Als Link speichern',
+    startpunkt: 'sofortmeldung-zum-unterschreiben',
+    go: async (app, page) => {
+      await press(app, 'Als Link speichern');
+      await protect(page, 'Mit Kennwort schützen');
+    },
+    shows: (_app, page) =>
+      page.getByRole('dialog', { name: 'Als Link speichern' }).getByLabel('Link zum Weitermachen'),
+  },
+  {
     name: 'Geschützte PDF',
     startpunkt: 'sofortmeldung-arbeitgeber-abgeschlossen',
     go: async (app, page) => {

@@ -92,8 +92,9 @@ export function PayrollStep({
         : supplementOf(readPayroll(data[field.supplements]), own),
     );
   });
-  // What the step began with: every change makes a new draft.
-  const [untouched] = useState(draft);
+  // What the step began with, or what was taken over since while it stays open („Als Link speichern“):
+  // every change makes a new draft.
+  const [untouched, setUntouched] = useState(draft);
   // Of the late values the rows behind the stored ones are proposals of the report.
   const [proposed] = useState(() => draft.rows.slice(readPayroll(data[field.id]).rows.length));
   const [error, setError] = useState<{ at?: string; text: string } | undefined>();
@@ -174,7 +175,12 @@ export function PayrollStep({
     onWarnings(result.session, result.warnings);
     return result.session;
   };
-  const typed = () => (draft === untouched ? session : commit(false));
+  const typed = () => {
+    if (draft === untouched) return session;
+    const committed = commit(false);
+    if (committed) setUntouched(draft);
+    return committed;
+  };
   usePendingCommit(pending, typed);
   useTyped(onTyped, draft !== untouched);
   const leave = (move: (s: Session) => Session) => {

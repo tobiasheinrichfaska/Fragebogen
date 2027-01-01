@@ -42,6 +42,7 @@ import { blockerLine, completenessGaps, transmissionBlockers } from '../logic/re
 import { markSaved, sessionFromFile, type Arrival, type Session } from '../logic/session';
 import {
   parseTransferFragment,
+  type GoesOn,
   TRANSFER_LINK_MESSAGES,
   transferPackageText,
   type TransferLinkIssue,
@@ -237,7 +238,14 @@ export async function createSheetPdf(
  * together or while some are missing.
  */
 export type OpenResult = { collected?: Uint8Array[]; printOut?: string } & (
-  | { kind: 'session'; session: Session; altered: boolean; message: BannerMessage }
+  | {
+      kind: 'session';
+      session: Session;
+      altered: boolean;
+      message: BannerMessage;
+      /** Of a link saved in the middle of a part: where it goes on. */
+      goesOn?: GoesOn;
+    }
   | { kind: 'partial'; collected: Uint8Array[]; message: BannerMessage }
   | { kind: 'error'; message: BannerMessage }
 );
@@ -447,7 +455,10 @@ function receiveTransfer(
   const fileSha256 = sha256Hex(new TextEncoder().encode(opened.text));
   const { local, utc } = received;
   const arrival = { local, utc, source: 'file' as const, fileSha256 };
-  return { result: fromPackageText(opened.text, registry, arrival, [note]), fileSha256, received };
+  const result = fromPackageText(opened.text, registry, arrival, [note]);
+  const { goesOn } = opened;
+  const placed = result.kind === 'session' && goesOn !== undefined ? { ...result, goesOn } : result;
+  return { result: placed, fileSha256, received };
 }
 
 /**
