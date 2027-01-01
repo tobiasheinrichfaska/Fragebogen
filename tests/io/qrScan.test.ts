@@ -140,7 +140,8 @@ describe('the QR pages of the PDF the app writes', () => {
     );
     const parsed = parseStartPoint(readJson(start));
     if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('start point');
-    // 1.0.0 still asks for the Betriebsnummer.
+    // 1.0.0 still asks for the Betriebsnummer, and not yet for the occasion (1.8.0).
+    for (const part of parsed.point.parts) Reflect.deleteProperty(part.answers, 'anlassPerson');
     for (const part of parsed.point.parts)
       if (part.role === 'arbeitgeber')
         Object.assign(part.answers, { agBetriebsnummer: '12345671' });

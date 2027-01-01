@@ -235,7 +235,7 @@ describe('nothing typed is dropped and no button does nothing, cycle 8', () => {
     );
     const table = source('TableStep.tsx');
     expect(table).toMatch(/className="back"\s+disabled=\{first\}\s+onClick=\{back\}/);
-    expect(table).toContain('rows === untouched ? session : commitRows(false)');
+    expect(table).toContain('if (rows === untouched) return session;');
   });
 
   it('says when the signature pad takes no further stroke', () => {
@@ -308,6 +308,7 @@ describe('a calendar as a question of its own', () => {
           onSign: noop,
           onPause: noop,
           onSaveInterim: noop,
+          onSaveLink: undefined,
           onDiscard: noop,
         }),
       );

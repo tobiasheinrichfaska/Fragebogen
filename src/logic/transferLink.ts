@@ -11,11 +11,14 @@
 // Link versions (the `weitergabe` parameter):
 //   1  open, full questionnaire            2  protected, full questionnaire   (still read, no longer written)
 //   3  open, compact                       4  protected, compact              (written since 2026-11-24)
+//   5  open, saved                         6  protected, saved                (written since 2027-01-01)
 // Compact = the questionnaire without `seal.payload.fieldHashes` of every part whose hashes are
 // exactly `fieldHashesOf(nonce, data)` (a part with other hashes keeps them — mixed is fine). The
 // reader rebuilds them wherever they are missing, before anything else looks at the text, so
 // `contentHash` still catches a changed answer; `pruef` (open) and the AES-GCM tag (protected)
-// cover what is transmitted. The cipher, key and additional data of 4 equal those of 2.
+// cover what is transmitted. The cipher, key and additional data of 4 and 6 equal those of 2.
+// Saved = compact, made by „Als Link speichern“ in the middle of a part (Tobias 2027-01-01): beside the
+// questionnaire stands `weiter` — whose part goes on, and the bookmark data that still fill it.
 import { strToU8 } from 'fflate';
 import { PACKAGE_FORMAT, PACKAGE_FORMAT_VERSION } from './dataPackage';
 import {
@@ -27,8 +30,11 @@ import {
 } from './dataPages';
 import type { RegisteredForm } from './formRegistry';
 import { sha256Hex } from './hash';
-import { canonicalize } from './jcs';
-import type { FormDefinition, Questionnaire, SealPayload } from './model';
+import { canonicalize, isPlainObject } from './jcs';
+import { ID } from './formDefinition';
+import { MASTER_DATA_LINK_MAX_LENGTH } from './masterDataLink';
+import { decodeLinkData, type LinkData } from './masterDataFills';
+import type { FormDefinition, Questionnaire, RoleId, SealPayload } from './model';
 import { transmissionBlockers } from './requirements';
 import { fieldHashesOf, NONCE_PATTERN } from './seal';
 
@@ -37,8 +43,11 @@ const MARKER = 'weitergabe';
 export const TRANSFER_LINK_VERSION = '3';
 /** A link protected by a password, compact (written); version 2 (full) is still read. */
 export const TRANSFER_LINK_LOCKED_VERSION = '4';
-const OPEN_VERSIONS: readonly string[] = ['1', '3'];
-const LOCKED_VERSIONS: readonly string[] = ['2', '4'];
+/** The same two for a part saved in the middle; an app without them names another version. */
+export const SAVED_LINK_VERSION = '5';
+export const SAVED_LINK_LOCKED_VERSION = '6';
+const OPEN_VERSIONS: readonly string[] = ['1', '3', SAVED_LINK_VERSION];
+const LOCKED_VERSIONS: readonly string[] = ['2', '4', SAVED_LINK_LOCKED_VERSION];
 /**
  * Longest fragment offered and read. A complete Personalfragebogen needs about 4,200 characters; links
  * of up to 64,000 arrived whole when Tobias tried them on the link test page (2026-12-26; until then
@@ -109,11 +118,20 @@ export interface LockedTransfer {
   ciphertext: Uint8Array<ArrayBuffer>;
 }
 
+/** Where a saved part goes on: the role, and the data of its bookmark link (Session.masterData). */
+export interface GoesOn {
+  role: RoleId;
+  masterData?: LinkData;
+}
+
+/** Key of `GoesOn` beside the questionnaire's own; no part of the questionnaire format. */
+const GOES_ON = 'weiter';
+
 /**
  * The text a compact link carries: the questionnaire without the field hashes of every part that
  * the reader can rebuild (`fieldHashesOf(nonce, data)`); a part with other hashes keeps them.
  */
-export function compactText(questionnaire: Questionnaire): string {
+export function compactText(questionnaire: Questionnaire, goesOn?: GoesOn): string {
   const parts = Object.fromEntries(
     Object.entries(questionnaire.parts).map(([role, versions]) => [
       role,
@@ -128,7 +146,11 @@ export function compactText(questionnaire: Questionnaire): string {
       }),
     ]),
   );
-  return canonicalize({ ...questionnaire, parts });
+  return canonicalize({
+    ...questionnaire,
+    parts,
+    ...(goesOn === undefined ? {} : { [GOES_ON]: goesOn }),
+  });
 }
 
 /**
@@ -187,18 +209,24 @@ export function expandText(text: string): string | undefined {
 }
 
 /** What a protected link encrypts: the deflated compact questionnaire, as `daten` of an open link. */
-export function transferPlaintext(questionnaire: Questionnaire): Uint8Array<ArrayBuffer> {
-  return compressPackage(compactText(questionnaire)).slice();
+export function transferPlaintext(
+  questionnaire: Questionnaire,
+  goesOn?: GoesOn,
+): Uint8Array<ArrayBuffer> {
+  return compressPackage(compactText(questionnaire, goesOn)).slice();
 }
 
 export type TransferLinkResult =
   { ok: true; fragment: string } | { ok: false; issue: 'tooLong'; length: number };
 
 /** The fragment (with "#") that carries the questionnaire; refused when it would be too long. */
-export function transferFragment(questionnaire: Questionnaire): TransferLinkResult {
-  const text = compactText(questionnaire);
+export function transferFragment(
+  questionnaire: Questionnaire,
+  goesOn?: GoesOn,
+): TransferLinkResult {
+  const text = compactText(questionnaire, goesOn);
   const params = new URLSearchParams([
-    [MARKER, TRANSFER_LINK_VERSION],
+    [MARKER, goesOn === undefined ? TRANSFER_LINK_VERSION : SAVED_LINK_VERSION],
     ['pruef', sha256Hex(strToU8(text)).slice(0, DIGEST_LENGTH)],
     ['daten', toBase64Url(compressPackage(text))],
   ]);
@@ -213,10 +241,10 @@ export function transferFragment(questionnaire: Questionnaire): TransferLinkResu
  * SHA-256 in `pruef` — so a cut-off link is told apart from a wrong password, and nothing about
  * the answers can be read or guessed from it.
  */
-export function lockedTransferFragment(locked: LockedTransfer): TransferLinkResult {
+export function lockedTransferFragment(locked: LockedTransfer, saved = false): TransferLinkResult {
   const bytes = new Uint8Array([...locked.salt, ...locked.iv, ...locked.ciphertext]);
   const params = new URLSearchParams([
-    [MARKER, TRANSFER_LINK_LOCKED_VERSION],
+    [MARKER, saved ? SAVED_LINK_LOCKED_VERSION : TRANSFER_LINK_LOCKED_VERSION],
     ['pruef', sha256Hex(bytes).slice(0, DIGEST_LENGTH)],
     ['daten', toBase64Url(bytes)],
   ]);
@@ -310,6 +338,19 @@ export function unlockedText(
     : { ok: true, questionnaireText: text };
 }
 
+/** Untrusted like the rest; what cannot be read is left out, the questionnaire does not depend on it. */
+function decodeGoesOn(value: unknown): GoesOn | undefined {
+  if (!isPlainObject(value)) return undefined;
+  const { role, masterData } = value;
+  if (typeof role !== 'string' || !ID.test(role)) return undefined;
+  // No more than a bookmark link holds, once as given and once as filled: a crafted link could
+  // otherwise bring in answers past every limit of a questionnaire.
+  const length = masterData === undefined ? 0 : (JSON.stringify(masterData)?.length ?? 0);
+  const fits = length > 0 && length <= 3 * MASTER_DATA_LINK_MAX_LENGTH;
+  const data = fits ? decodeLinkData(masterData) : undefined;
+  return { role, ...(data === undefined ? {} : { masterData: data }) };
+}
+
 /**
  * The data package text the app opens like a file: the questionnaire with the form the app carries
  * under the hash it names. `unknownForm` when the app lacks it, `damaged` for text that is no JSON.
@@ -317,12 +358,18 @@ export function unlockedText(
 export function transferPackageText(
   questionnaireText: string,
   carried: (hash: string) => FormDefinition | undefined,
-): { ok: true; text: string } | { ok: false; issue: 'damaged' | 'unknownForm' } {
+): { ok: true; text: string; goesOn?: GoesOn } | { ok: false; issue: 'damaged' | 'unknownForm' } {
   let questionnaire: unknown;
   try {
     questionnaire = JSON.parse(questionnaireText);
   } catch {
     return { ok: false, issue: 'damaged' };
+  }
+  let goesOn: GoesOn | undefined;
+  if (isPlainObject(questionnaire) && Object.hasOwn(questionnaire, GOES_ON)) {
+    const { [GOES_ON]: place, ...rest } = questionnaire;
+    questionnaire = rest;
+    goesOn = decodeGoesOn(place);
   }
   const form = (questionnaire as { form?: { definitionHash?: unknown } } | null)?.form;
   const hash = typeof form?.definitionHash === 'string' ? form.definitionHash : undefined;
@@ -340,6 +387,7 @@ export function transferPackageText(
         questionnaire,
         definition,
       }),
+      ...(goesOn === undefined ? {} : { goesOn }),
     };
   } catch {
     return { ok: false, issue: 'damaged' };
@@ -358,6 +406,8 @@ export type TransferOffer =
        * möglich sein, um z.B. einen Zwischenstand zu speichern“). The PDF stays blocked.
        */
       interim: boolean;
+      /** Saved in the middle of a part: the link opens there. */
+      goesOn?: GoesOn;
     }
   | { kind: 'tooLong'; interim: boolean }
   /** The app at the address knows the form only from the file: it could not open the link. */
@@ -377,12 +427,20 @@ export function transferOffer(
   form: RegisteredForm,
   base: string,
   lacksForm = false,
+  goesOn?: GoesOn,
 ): TransferOffer {
   const interim = transmissionBlockers(questionnaire, form).length > 0;
   if (!/^https?:/.test(base)) return { kind: 'noAddress' };
   if (lacksForm) return { kind: 'formNotCarried', interim };
-  const made = transferFragment(questionnaire);
+  const made = transferFragment(questionnaire, goesOn);
   return made.ok
-    ? { kind: 'link', url: `${base}${made.fragment}`, base, questionnaire, interim }
+    ? {
+        kind: 'link',
+        url: `${base}${made.fragment}`,
+        base,
+        questionnaire,
+        interim,
+        ...(goesOn === undefined ? {} : { goesOn }),
+      }
     : { kind: 'tooLong', interim };
 }

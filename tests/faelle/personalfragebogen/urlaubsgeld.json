@@ -1,0 +1,236 @@
+{
+  "titel": "Urlaubsgeld je Urlaubstag und als Einmalzahlung",
+  "herkunft": {
+    "befund": "2027-01-01",
+    "grundlage": "Auftrag des Inhabers vom 01.01.2027"
+  },
+  "fassungen": {
+    "ab": "1.8.0"
+  },
+  "vorlagen": {
+    "Arbeitnehmerin": {
+      "rolle": "person",
+      "antworten": {
+        "familienname": "Musterfrau",
+        "vorname": "Erika",
+        "geburtsdatum": "1990-05-17",
+        "status": "arbeitnehmer",
+        "grundsicherung": false,
+        "elternzeitAnderswo": false,
+        "bezugRente": false,
+        "artLautVereinbarung": "festeStelle",
+        "weitereBeschaeftigung": false,
+        "krankenversicherung": "gesetzlich",
+        "versorgungswerk": "nein"
+      }
+    },
+    "feste Stelle": {
+      "rolle": "arbeitgeber",
+      "antworten": {
+        "agFamilienname": "Musterfrau",
+        "agVorname": "Erika",
+        "agAnlass": "neueinstellung",
+        "agBeschaeftigungsbeginn": "2026-03-01",
+        "agEntgeltArt": "monatsentgelt",
+        "agMonatsentgelt": "6400.00",
+        "agUeberJaeg": false,
+        "agBeschaeftigungsart": "svpflichtig",
+        "agBefristet": false,
+        "agArbeitszeitform": "vollzeit",
+        "agArbeitszeitmodell": "wechselnd",
+        "agWochenstunden": "40.00",
+        "agKldb": "62102",
+        "agArbeitnehmerueberlassung": false,
+        "agBav": "keine"
+      }
+    }
+  },
+  "faelle": [
+    {
+      "id": "PF-UG-01",
+      "titel": "Urlaubsgeld an beiden Stellen",
+      "sachverhalt": "Vielleicht doppelt eingetragen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "urlaubsgeld",
+                "zuSatz": "30 € je Urlaubstag"
+              }
+            ],
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "urlaubsgeld",
+                "ezBetrag": "500.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "urlaubsgeldZweimal": true
+        }
+      }
+    },
+    {
+      "id": "PF-UG-02",
+      "titel": "Urlaubsgeld nur als Einmalzahlung, daneben ein Nachtzuschlag",
+      "sachverhalt": "Nichts ist doppelt.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "nacht",
+                "zuSatz": "25 %"
+              }
+            ],
+            "agEinmalzahlungen": [
+              {
+                "rowId": "r1",
+                "ezArt": "urlaubsgeld",
+                "ezBetrag": "500.00",
+                "ezMonat": "06",
+                "ezAnspruch": true
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["urlaubsgeldZweimal"]
+      }
+    },
+    {
+      "id": "PF-UG-03",
+      "titel": "6.000 € und 50 % Urlaubsgeld",
+      "sachverhalt": "Es wird nur für die Urlaubstage gezahlt: etwa 350 € im Monat zu höchstens 30 von 260 Arbeitstagen, zusammen unter 6.450 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agMonatsentgelt": "6000.00",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "urlaubsgeld",
+                "zuSatz": "50 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "keineHinweise": ["weitereBezuegeAnJaeg"]
+      }
+    },
+    {
+      "id": "PF-UG-04",
+      "titel": "6.400 € und 50 % Urlaubsgeld",
+      "sachverhalt": "Mit dem Urlaubsgeld sind es etwa 6.770 €, die Grenze liegt bei 6.450 €.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "urlaubsgeld",
+                "zuSatz": "50 %"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": true
+        }
+      }
+    },
+    {
+      "id": "PF-UG-05",
+      "titel": "6.000 € und ein Betrag je Urlaubstag",
+      "sachverhalt": "Der Betrag wird nicht gelesen und deshalb hoch angesetzt: zur Sicherheit der Hinweis.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agMonatsentgelt": "6000.00",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "urlaubsgeld",
+                "zuSatz": "30 € je Urlaubstag"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeAnJaeg": {
+            "nennt": ["nicht jeder Betrag steht fest"]
+          }
+        }
+      }
+    },
+    {
+      "id": "PF-UG-06",
+      "titel": "Minijob mit 600 € und Urlaubsgeld je Urlaubstag",
+      "sachverhalt": "Das Urlaubsgeld zählt für die Minijob-Grenze: nachrechnen.",
+      "antworten": {
+        "person": {
+          "wie": "Arbeitnehmerin"
+        },
+        "arbeitgeber": {
+          "wie": "feste Stelle",
+          "antworten": {
+            "agMonatsentgelt": "600.00",
+            "agBeschaeftigungsart": "minijob",
+            "agWochenstunden": "9.00",
+            "agArbeitszeitform": "teilzeit",
+            "agZuschlaege": [
+              {
+                "rowId": "r1",
+                "zuArt": "urlaubsgeld",
+                "zuSatz": "10 € je Urlaubstag"
+              }
+            ]
+          }
+        }
+      },
+      "erwartet": {
+        "hinweise": {
+          "weitereBezuegeImMinijob": {
+            "nennt": ["Urlaubsgeld je Urlaubstag"]
+          }
+        }
+      }
+    }
+  ]
+}

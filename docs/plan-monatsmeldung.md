@@ -1,7 +1,7 @@
 # Plan: Monatsmeldung als Tabelle
 
 Stand: 26.12.2026. Entscheidungen von Tobias vom selben Tag. Erprobt als Entwurf 0.2.0 im
-Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Importdatei. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
+Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht. Die Importdatei ist seit dem 29.12.2026 gebaut, im Lohnprogramm aber noch nicht erprobt. Ersetzt die Seiten „Mitarbeitende“, „Werte des Abrechnungsmonats“ und „Nachträge“ des Entwurfs
 0.1.0 (heute `tests/fixtures/forms/lohnmeldung/0.1.0.json`); Kopf, Unterschrift und „Besonderheiten“ bleiben.
 
 ## Entschieden
@@ -27,8 +27,7 @@ Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Impo
   „unverändert“, „geändert, bisher …“, „neu“ oder „entfallen“ (beim Ausfüllen, in der Zusammenfassung, bei
   der Kanzlei und in der PDF).
 - **Summen zum Abgleich:** je Lohnart, je Person und das Gesamtbrutto, in der PDF und in der Zusammenfassung.
-- **Übergabe ans Lohnprogramm:** erst die Tabelle, danach die Importdatei. Dafür fehlt noch die
-  Beschreibung des Imports der Monatswerte.
+- **Übergabe ans Lohnprogramm:** erst die Tabelle, danach die Importdatei (nächster Abschnitt).
 
 ## Daraus abgeleitet (Vorschlag, beim Testen zu bestätigen)
 
@@ -49,6 +48,23 @@ Testbereich, am selben Tag als Fassung 1.0.0 veröffentlicht; offen ist die Impo
   Zuschläge mit dem Prozentsatz, den ihre Bezeichnung nennt („Nachtzuschlag 25 %“). Was keinen Betrag hat,
   steht als „nicht enthalten“ darunter.
 - **Grenze:** Die Meldung ist keine Arbeitszeitaufzeichnung (§ 17 MiLoG: Beginn, Ende und Dauer).
+
+## Importdatei (Tobias, 29.12.2026: „Setze beides um“)
+
+Zu finden in der Kanzlei-Station unter „Monatswerte an …“, nur in der Testfassung und im Kanzlei-Build. Den
+Aufbau der Zeilen beschreibt `config/monatswerte.local.json` (lokal), die Regeln stehen in
+`src/logic/payrollImport.ts`:
+
+- **Monatssummen:** eine Zeile je Person und Lohnart. Der Stundensatz der Meldung geht immer mit.
+- **Urlaub und Krankheit:** eine Zeile je Kalendertag, bei Stundenlohn mit Stunden, Lohnart und Satz, bei
+  Gehalt nur der Tag. Für einen Krankheitstag verlangt das Programm Stunden, auch bei Gehalt: Dafür gibt es ein
+  freiwilliges Feld, sonst bleibt der Tag weg und wird genannt.
+- **Gehalt steht nie in der Datei**, weil es im Programm hinterlegt ist und sonst doppelt gezahlt würde. Ist es
+  geändert, neu oder entfallen, nennt es die Station zum Eintragen von Hand.
+- **Nachträge** sind eine eigene Datei für den Vormonat, nur mit Summen.
+- **Fehlende Nummern** (Berater, Mandant, Person, Lohnart) trägt die Kanzlei ein. Vorher gibt es keine Datei: Eine
+  halbe Datei verleitet dazu, später eine zweite einzulesen, dann stünden Werte doppelt.
+- **Nichts wird geraten:** Was die Datei nicht enthält, steht unter „Nicht in der Datei“.
 
 ## Bausteine
 

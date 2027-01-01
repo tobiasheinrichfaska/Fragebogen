@@ -26,6 +26,7 @@ import { formVersion, newestPublished, readJson } from '../../support/formFiles'
 
 const START_DIR = fileURLToPath(new URL('../../../manual_tests/startpunkte/', import.meta.url));
 const MAPPING = fileURLToPath(new URL('../../../config/export.local.json', import.meta.url));
+const MONTH = fileURLToPath(new URL('../../../config/monatswerte.local.json', import.meta.url));
 
 // The person's part of the Sofortmeldung, fictitious.
 const SOFORT_PERSON: Readonly<Record<string, string>> = {
@@ -50,6 +51,7 @@ const SOFORT_PERSON: Readonly<Record<string, string>> = {
 // The person's part of the Personalfragebogen up to the end, fictitious.
 const PFB_PERSON: Readonly<Record<string, string>> = {
   ...SOFORT_PERSON,
+  anlassPerson: 'neueinstellung',
   telefon: '',
   email: '',
   zahlungsweg: 'ueberweisung',
@@ -1020,5 +1022,67 @@ test('the insurer box shows the insurer in use after joining and taking apart', 
   await app.getByRole('button', { name: 'zurücknehmen' }).click();
   await expect(card(app, /22222222$/)).toBeVisible();
   await expect(box).toHaveValue(before);
+  await expectQuiet(page, found);
+});
+
+// Tobias 2026-12-29: the monthly report as a file for the payroll program. Which value stands in
+// which column: tests/forms/payrollImport.test.ts.
+test('the values of a month as a file for the payroll program', async ({ page }, testInfo) => {
+  test.skip(!existsSync(MONTH), 'needs the local file config/monatswerte.local.json');
+  await page.clock.setFixedTime(new Date(NOW.utc));
+  const form = newestPublished('lohnmeldung');
+  const read = (id: string) =>
+    interimFile(
+      `${id.slice(0, 4)}.json`,
+      ofStartPoint('monatsmeldung-november-unterschrieben', form, id),
+      form,
+    );
+  const { found, app } = await openTestApp(page);
+  await press(app, 'Eingänge zusammenführen');
+  await fileInput(app).setInputFiles([
+    read('11111111-1111-4111-8111-111111111111'),
+    read('22222222-2222-4222-8222-222222222222'),
+  ]);
+  const [first, second] = [card(app, /11111111$/), card(app, /22222222$/)];
+  const file = first.getByRole('button', { name: 'Importdatei 11/2026' });
+  await expect(first).toContainText('Beraternummer fehlt');
+  await expect(first).toContainText('35 Max Beispiel: scheidet aus');
+  await expect(file).toBeDisabled();
+
+  // The adviser number is the Kanzlei's: typed once, it holds for every report.
+  await first.getByLabel('Beraternummer').fill('1234567');
+  await expect(second.getByLabel('Beraternummer')).toHaveValue('1234567');
+  await expect(first.getByLabel('Mandantennummer')).toHaveValue('99999');
+  await press(first, 'Werte ansehen');
+  await expect(first.locator('table.sheet tr')).toHaveCount(10);
+  await expect(first.locator('table.sheet')).toContainText('33 Erika Musterfrau');
+  await expect(first.locator('table.sheet')).not.toContainText('1.500,00');
+
+  const { path, name } = await download(
+    page,
+    first,
+    'Importdatei 11/2026',
+    testInfo.outputPath('werte.txt'),
+  );
+  expect(name).toMatch(/^[A-Za-z0-9]+_Monatswerte_99999_2026_11\.txt$/);
+  const lines = readFileSync(path, 'latin1').split('\r\n');
+  expect(lines[0]).toBe('1234567;99999;11/2026');
+  // Seven of Erika, two of Tobias, whose salary the program knows; the last line ends, too.
+  expect(lines).toHaveLength(9);
+  expect(lines.filter((line) => line.startsWith('33;'))).toHaveLength(5);
+  expect(lines.filter((line) => line.startsWith('34;'))).toHaveLength(2);
+
+  await first.locator('summary', { hasText: 'Formatbeschreibung' }).click();
+  const described = await download(
+    page,
+    first,
+    'Formatbeschreibung herunterladen',
+    testInfo.outputPath('format.ini'),
+  );
+  expect(described.name).toMatch(/\.ini$/);
+  // Another report has numbers of its own.
+  await second.getByLabel('Mandantennummer').fill('');
+  await expect(second).toContainText('Mandantennummer fehlt');
+  await expect(file).toBeEnabled();
   await expectQuiet(page, found);
 });

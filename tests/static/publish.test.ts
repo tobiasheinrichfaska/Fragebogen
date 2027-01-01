@@ -100,10 +100,21 @@ describe('what may be published', () => {
     const markers = markersOf('[{"records":[{"mask":"Erfundene Maske"}]}]') ?? [];
     expect(containsMarker(new TextEncoder().encode('x Erfundene Maske y'), markers)).toBe(true);
     expect(markersOf('{"records": broken')).toBeUndefined();
+    expect(markersOf('{"records": []}')).toBeUndefined();
+  });
+
+  it('finds the names of the columns in the description of the monthly values', () => {
+    const text = JSON.stringify({
+      description: { lines: ['[Kopf]', 'Spalten = 9', 'Spalte1 = Menge'] },
+    });
+    expect(markersOf(text)).toEqual(['Spalte1 = Menge']);
   });
 
   it('checks the public build for markers and demands a login only in the test area', () => {
-    expect(targetOf(config, 'live').markers).toHaveLength(1);
+    expect(targetOf(config, 'live').markers.map(({ file }) => file)).toEqual([
+      'config/export.local.json',
+      'config/monatswerte.local.json',
+    ]);
     expect(targetOf(config, 'live').protected).toBe(false);
     expect(targetOf(config, 'test').protected).toBe(true);
     expect(() => targetOf(config, 'constructor')).toThrow();
@@ -137,12 +148,17 @@ describe('the package check', () => {
   const live = targetOf(config, 'live');
   const test = targetOf(config, 'test');
   const MAPPING = '[{"records":[{"mask":"Erfundene Maske"}]}]';
+  const MONTH = '{"description":{"lines":["Spalte1 = Erfundenes Feld"]}}';
+  const TEXTS: Readonly<Record<string, string>> = {
+    'config/export.local.json': MAPPING,
+    'config/monatswerte.local.json': MONTH,
+  };
   const checkout = (present: readonly string[], built: Record<string, string> = {}) => ({
     exists: (path: string) => present.includes(path),
-    text: (path: string) => (path === 'config/export.local.json' ? MAPPING : ''),
+    text: (path: string) => TEXTS[path] ?? '',
     built: (path: string) => new TextEncoder().encode(built[path] ?? path),
   });
-  const all = ['config/kanzlei.local.json', 'config/export.local.json'];
+  const all = ['config/kanzlei.local.json', ...Object.keys(TEXTS)];
 
   it('packs a complete build', () => {
     expect(packProblems(config, live, BUILD, checkout(all))).toEqual([]);
@@ -150,15 +166,16 @@ describe('the package check', () => {
   });
 
   it('refuses a test build without the payroll mapping it carries', () => {
-    expect(test.needs).toContain('config/export.local.json');
+    expect(test.needs).toEqual(Object.keys(TEXTS));
     expect(packProblems(config, test, BUILD, checkout(['config/kanzlei.local.json']))).toEqual([
       'Pflichtdatei fehlt (Begleit-Repo nicht geholt?): config/export.local.json',
+      'Pflichtdatei fehlt (Begleit-Repo nicht geholt?): config/monatswerte.local.json',
     ]);
   });
 
   it('refuses any build without the Kanzlei configuration', () => {
     for (const target of [live, test]) {
-      expect(packProblems(config, target, BUILD, checkout(['config/export.local.json']))).toEqual([
+      expect(packProblems(config, target, BUILD, checkout(Object.keys(TEXTS)))).toEqual([
         'Pflichtdatei fehlt (Begleit-Repo nicht geholt?): config/kanzlei.local.json',
       ]);
     }
@@ -173,12 +190,17 @@ describe('the package check', () => {
     );
     expect(problems).toEqual(['index.html enthält die Zuordnung zum Lohnprogramm']);
     expect(problems.join(' ')).not.toContain('Erfundene Maske');
+    const column = checkout(all, { 'index.html': 'x Spalte1 = Erfundenes Feld y' });
+    expect(packProblems(config, live, BUILD, column)).toEqual([
+      'index.html enthält das Format der Monatswerte',
+    ]);
   });
 
   it('refuses a public build when the marker source has no marker', () => {
     const empty = { ...checkout(all), text: () => '[]' };
     expect(packProblems(config, live, BUILD, empty)).toEqual([
       'Markerquelle fehlt oder ist ohne Marker: die Zuordnung zum Lohnprogramm',
+      'Markerquelle fehlt oder ist ohne Marker: das Format der Monatswerte',
     ]);
   });
 });

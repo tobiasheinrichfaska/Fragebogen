@@ -11,6 +11,7 @@ import {
   fieldsOfRole,
   roleLabel,
   roleOf,
+  proposedAsToday,
 } from '../logic/form';
 import { fillingHints } from '../logic/hints';
 import { initialInput, interviewProgress, progressLine, screenKey } from '../logic/interview';
@@ -57,6 +58,7 @@ import { AnswerText } from './PayrollView';
 import { PayrollStep } from './PayrollStep';
 import { focusHeading, focusIsLost, showAboveButtons, useCardFocus } from './focus';
 import { FieldInput } from './FieldInput';
+import { SaveLinkButton } from './SaveLinkDialog';
 import { TableStep } from './TableStep';
 import { TemplateOffer } from './TemplateOffer';
 import { createNoticePdf } from './pdfActions';
@@ -75,6 +77,8 @@ interface Props {
   /** Gets the session with the step's input taken over. */
   onPause: (session: Session) => void;
   onSaveInterim: () => void;
+  /** „Als Link speichern“ with the session that holds the step's input; undefined where no link can be. */
+  onSaveLink: ((session: Session) => void) | undefined;
   onDiscard: () => void;
   /** „Vorlage erstellen“, where the form allows it. */
   onTemplate?: () => void;
@@ -147,7 +151,7 @@ export function InterviewScreen(props: Props) {
       ? session.form.definition.jointPages?.find((page) => page.id === step.joint)
       : undefined;
   const complete = step.kind === 'summary' && summaryOf(session)?.readyToSign === true;
-  // The links below leave the step: what it has typed is taken over first (B1).
+  // The links below leave the step, or save it as it is: what it has typed is taken over first (B1).
   const leaveStep = (go: (current: Session) => void) => {
     const current = pending.current ? pending.current() : session;
     if (current) go(current);
@@ -209,6 +213,16 @@ export function InterviewScreen(props: Props) {
       )}
       {step.kind === 'summary' && <SummaryStep {...props} steps={steps} />}
       <p className="pause">
+        {props.onSaveLink && (
+          <SaveLinkButton
+            onSave={() =>
+              leaveStep((current) => {
+                props.onSession(current);
+                props.onSaveLink?.(current);
+              })
+            }
+          />
+        )}
         {step.kind !== 'summary' && (
           <button
             type="button"
@@ -293,6 +307,8 @@ function QuestionStep({
       : { text: '', suggested: false },
   );
   const [text, setText] = useState(first.text);
+  // The text taken over last while the question stays open („Als Link speichern“).
+  const [stored, setStored] = useState(first.text);
   // Kept while the question is open: an answer taken out does not vanish under the pointer.
   const [held] = useState(value);
   const [error, setError] = useState<{ text: string } | undefined>();
@@ -303,17 +319,18 @@ function QuestionStep({
   // (audit 2026-12-24).
   usePendingCommit(pending, () => {
     if (!field || !isTextLike(field)) return session;
-    if (!typedSince(first.text, text)) return session;
+    if (!typedSince(stored, text)) return session;
     const result = answer(session, field.id, text.trim() === '' ? null : text);
     if (!result.ok) {
       setError({ text: result.message });
       return undefined;
     }
     setError(undefined);
+    setStored(text);
     onBanner(warningBanner(result.session, forms, result.warnings));
     return result.session;
   });
-  useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(first.text, text));
+  useTyped(onTyped, field !== undefined && isTextLike(field) && typedSince(stored, text));
   // The message stands below the options, on a phone behind the button row: a refused answer looked
   // like a dead button. A new object each time, so the same message is shown again (audit 2026-12-25).
   // The question first: it stays in sight wherever both fit on the screen.
@@ -442,7 +459,11 @@ function QuestionStep({
         {/* Stays while the step is open: when it vanished at the first key, „Weiter“ moved up
             under the finger (Chrome evaluation 2026-11-13, part 2 B13). */}
         {first.suggested && (
-          <p className="link-note">Vorschlag aus Ihren Angaben – Sie können ihn ändern.</p>
+          <p className="link-note">
+            {field.type === 'date' && !proposedAsToday(field)
+              ? 'Vorschlag aus der Versicherungsnummer – bitte prüfen.'
+              : 'Vorschlag aus Ihren Angaben – Sie können ihn ändern.'}
+          </p>
         )}
         {proposer !== undefined && (
           <p className="link-note">Vorbelegt von {proposer} – bitte prüfen.</p>

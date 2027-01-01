@@ -81,8 +81,11 @@ export const CONTRADICTING_HINTS: ReadonlySet<string> = new Set([
   'gdbUnter50',
   'gdbGleichgestelltAb50',
   'gdbGleichgestelltUnter30',
+  'auszahlungWeichtAb',
+  'grunddatenFehlen',
   // also in the Sofortmeldung and the SEPA-Mandat
   'versicherungsnummerWeichtAb',
+  'versicherungsnummerGeburtsdatum',
   'bicPasstNichtZurIban',
   'plzAuslandFormat',
   // Dienstwagen

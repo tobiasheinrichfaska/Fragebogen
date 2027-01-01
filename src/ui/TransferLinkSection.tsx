@@ -3,24 +3,16 @@
 // 2026-11-06, in the overview, so a closed part can be passed on later too. With the screen's
 // password (asked when the link is requested, useProtection.tsx — 2026-11-13) the link is encrypted.
 import type { ProtectionChoice } from './useProtection';
-import { useEffect, useState } from 'react';
-import { lockAvailable, lockTransfer } from '../io/transferLock';
-import type { Questionnaire } from '../logic/model';
 import {
   TRANSFER_FORM_NOT_CARRIED,
   TRANSFER_LINK_INTERIM_TOO_LONG,
   TRANSFER_LINK_LONG,
   TRANSFER_LINK_MESSAGES,
   transferLinkLongNote,
-  type TransferLinkResult,
   type TransferOffer,
 } from '../logic/transferLink';
 import { MasterDataLink } from './MasterDataLink';
-
-/** An encrypted link, with the questionnaire and the password it was made for. */
-type Locked = { questionnaire: Questionnaire; password: string } & (
-  { result: TransferLinkResult } | { failed: true }
-);
+import { useTransferUrl } from './useTransferUrl';
 
 export function TransferLinkSection({
   transfer,
@@ -42,21 +34,7 @@ export function TransferLinkSection({
   onLinkCopied: () => void;
 }) {
   const password = choice?.password;
-  const [locked, setLocked] = useState<Locked | undefined>();
-  const questionnaire = transfer.kind === 'link' ? transfer.questionnaire : undefined;
-  const available = lockAvailable();
-
-  useEffect(() => {
-    if (questionnaire === undefined || password === undefined || !available) return;
-    let current = true;
-    lockTransfer(questionnaire, password).then(
-      (result) => current && setLocked({ questionnaire, password, result }),
-      () => current && setLocked({ questionnaire, password, failed: true }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [questionnaire, password, available]);
+  const made = useTransferUrl(transfer, password);
 
   if (transfer.kind === 'tooLong') {
     return (
@@ -69,11 +47,6 @@ export function TransferLinkSection({
     return <p className="muted">{TRANSFER_FORM_NOT_CARRIED(transfer.interim)}</p>;
   }
   if (transfer.kind !== 'link') return null;
-  // Never the link of an earlier state: it would still carry an answer or a draft just discarded.
-  const made =
-    locked?.password === password && locked?.questionnaire === transfer.questionnaire
-      ? locked
-      : undefined;
   const tooLong = transfer.interim
     ? TRANSFER_LINK_INTERIM_TOO_LONG
     : TRANSFER_LINK_MESSAGES.tooLong;
@@ -89,7 +62,7 @@ export function TransferLinkSection({
   );
   return (
     <div className="summary-section">
-      <h3>{transfer.interim ? 'Zwischenstand als Link' : 'Als Link weitergeben'}</h3>
+      <h3>{transfer.interim ? 'Zwischenstand als Link speichern' : 'Als Link weitergeben'}</h3>
       <p className="muted">
         {transfer.interim
           ? 'Noch ist nicht alles abgeschlossen. Mit diesem Link machen Sie oder eine andere Person an diesem Stand weiter – später oder auf einem anderen Gerät, wie mit einem gespeicherten Zwischenstand. Er enthält alle bisherigen Angaben, auch die noch nicht abgeschlossenen – schicken Sie ihn nur an Personen, die weiter ausfüllen sollen. Was noch nicht abgeschlossen ist, bleibt offen; abgeschlossene und unterschriebene Teile gehen unverändert mit.'
@@ -103,14 +76,12 @@ export function TransferLinkSection({
             Link erstellen
           </button>
         </p>
-      ) : password === undefined ? (
-        output(transfer.url)
-      ) : !available || (made !== undefined && 'failed' in made) ? (
+      ) : made.kind === 'failed' ? (
         <p className="error-text">{TRANSFER_LINK_MESSAGES.lockUnavailable}</p>
-      ) : made === undefined ? (
+      ) : made.kind === 'busy' ? (
         <p className="muted">Der Link wird verschlüsselt …</p>
-      ) : made.result.ok ? (
-        output(`${transfer.base}${made.result.fragment}`)
+      ) : made.kind === 'ready' ? (
+        output(made.url)
       ) : (
         <p className="muted">{tooLong}</p>
       )}

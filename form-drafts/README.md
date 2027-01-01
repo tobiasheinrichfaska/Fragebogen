@@ -1,6 +1,6 @@
 # Formularentwürfe
 
-Zurzeit gibt es keinen Entwurf; Austritt und Eigenbeleg sind seit dem 29.12.2026 veröffentlicht.
+Zurzeit gibt es keinen Entwurf; zuletzt wurde am 01.01.2027 der Personalfragebogen 1.8.0 veröffentlicht.
 
 Hier liegen Formulardefinitionen, die noch **fachlich geprüft** werden. Der Aufbau ist derselbe
 wie in [`forms/`](../forms/README.md): eine Datei `<id>/<version>.json` in diesem Ordner.

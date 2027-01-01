@@ -103,3 +103,46 @@ lokal `npm run build:kanzlei`), **ein Testmandant** in Lohn und Gehalt, nie ein 
   einspielen: Lohn und Gehalt legt Bezüge/Abzüge dann ein zweites Mal an (Auswahl nach „Gültig ab“
   und Bezug/Abzug-Nr.). Aus demselben Grund läuft nach einer Änderung (z. B. Gehaltserhöhung) das alte
   Entgelt weiter, bis es dort von Hand beendet wird.
+
+## MT-137: Monatsmeldung an Lohn und Gehalt – Monatswerte einlesen
+
+**Einstieg:** [Kanzlei mit Monatsmeldung öffnen](start:kanzlei-monatsmeldung) – die Kanzlei-Station mit einer
+eingelesenen Monatsmeldung für November 2026 (33 Erika Musterfrau mit Stundenlohn, 34 Tobias Beispiel und
+35 Max Beispiel mit Gehalt).
+
+**Testbereich:** Die Dateien lassen sich auch dort erstellen; eingelesen werden sie nur in der Kanzlei
+(Testmandant).
+
+**Voraussetzungen:**
+
+- Kanzlei-Build mit `config/monatswerte.local.json`: `npm run build:kanzlei` (im Testbereich schon geladen).
+- **Ein Testmandant** in Lohn und Gehalt, nie ein echter Mandant, mit den Mitarbeitern 33 und 34 und den
+  Lohnarten 1000 (Stunden), 1100 (Zuschlag), 1200 (Urlaub) und 1300 (Krankheit). Hat er andere Nummern, füllen
+  Sie auf der Startseite eine eigene Monatsmeldung mit seinen Nummern aus und lesen sie in der Station ein.
+
+**Schritte:**
+
+1. Unter „Monatswerte an DATEV Lohn und Gehalt“ bei „Beraternummer“ die eigene Beraternummer eintragen.
+2. Bei „Mandantennummer“ die Nummer des Testmandanten eintragen.
+   - **Danach:** Der Kasten „Noch keine Importdatei“ verschwindet.
+3. „Zum ersten Mal: Formatbeschreibung“ aufklappen.
+4. **„Formatbeschreibung herunterladen“** klicken und die Datei so einlesen, wie es darüber steht (nur
+   einmal je Kanzlei).
+   - **Danach:** Das Format steht in der Liste des Assistenten.
+5. **„Werte ansehen“** klicken.
+   - **Danach:** Unter 33 Erika Musterfrau stehen 12,00 Std. zu 14,50 € und die Tage 03.11., 04.11. und
+     17.11.
+6. **„Importdatei 11/2026“** klicken und die Datei beim Testmandanten so einlesen, wie es darunter steht.
+   - **Danach:** Das Protokoll nennt keinen abgewiesenen Satz. **Bitte festhalten, was es sonst meldet.**
+7. In der Monatserfassung und im Kalender von Mitarbeiter 33 und 34 nachsehen.
+   - **Danach:** Die Werte sind dieselben wie unter „Werte ansehen“.
+8. Für Mitarbeiter 33 eine Probeabrechnung ansehen.
+   - **Danach:** Stundenlohn, Urlaub und Krankheit sind mit 14,50 € gerechnet, jede Stunde nur einmal.
+
+**Erwartet:**
+
+- _Nicht offensichtlich:_ Die Gehälter stehen nicht in der Datei, weil Lohn und Gehalt sie schon kennt. Die
+  Station nennt sie unter „Nicht in der Datei“ zum Vergleich.
+- Der Weg ist nach der Beschreibung des Herstellers gebaut und noch nie ausprobiert. Lohn und Gehalt darf die
+  Datei also auch ablehnen; dann hilft das Protokoll bei der Korrektur.
+- Die Testwerte danach wieder löschen.

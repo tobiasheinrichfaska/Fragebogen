@@ -302,6 +302,22 @@ test('So läuft es ab, vor der ersten Frage', async ({ page }) => {
   await expectAccessible(page, '#root', 'So läuft es ab');
 });
 
+// Hosted: a copy opened from a file offers it only where the build names an address.
+test('Als Link speichern', async ({ page }) => {
+  await rememberAccess(page);
+  await serveHosted(page);
+  await page.goto(`${ORIGIN}/`);
+  const app = page.locator('#root');
+  await press(app, 'Personalfragebogen: Angaben für die Sofortmeldung');
+  await press(app, 'Ich bin: Arbeitgeber');
+  await press(app, 'Als Link speichern');
+  await protect(page, 'Mit Kennwort schützen');
+  await expect(
+    page.getByRole('dialog', { name: 'Als Link speichern' }).getByLabel('Link zum Weitermachen'),
+  ).toBeVisible();
+  await expectAccessible(page, '#root', 'Als Link speichern');
+});
+
 test('Angefangener Fragebogen', async ({ page }) => {
   await rememberAccess(page);
   await serveHosted(page);

@@ -37,8 +37,10 @@ test('the questions on the firm stand on one page, and any of them can wait', as
   }
   expect(await heading(app)).toBe(JOINT);
   const questions = app.locator('.joint-question');
-  await expect(questions).toHaveCount(6);
-  await expect(app.locator('.joint-question [aria-checked=true]')).toHaveCount(6);
+  // Seven since 1.8.0: how the wage is paid stands here too.
+  await expect(questions).toHaveCount(7);
+  await expect(app.locator('.card')).toContainText('Überweisung');
+  await expect(app.locator('.joint-question [aria-checked=true]')).toHaveCount(7);
   await expect(next(app)).toBeEnabled();
 
   // Skipped: the preselections go, the page counts as put back and is named at the end.
@@ -48,7 +50,7 @@ test('the questions on the firm stand on one page, and any of them can wait', as
   await expect.poll(() => heading(app)).toBe(JOINT);
   await expect(app.locator('.joint-question [aria-checked=true]')).toHaveCount(0);
   await expect(app.getByText('Übersprungen – Sie können die Frage jetzt beantworten.')).toHaveCount(
-    6,
+    7,
   );
   await press(app, 'Zur Zusammenfassung');
   await expect.poll(() => heading(app)).toBe('Zusammenfassung');

@@ -238,7 +238,11 @@ function fieldRows(definition: FormDefinition, field: FieldDefinition, prefix = 
           `Vorschlag im Eingabefeld: ${[field.suggestedText]
             .flat()
             .map((text) =>
-              field.type === 'date' ? 'das heutige Datum' : shownPlaceholders(definition, text),
+              field.type !== 'date'
+                ? shownPlaceholders(definition, text)
+                : text === 'today'
+                  ? 'das heutige Datum'
+                  : `das Geburtsdatum aus ${shownPlaceholders(definition, text)}`,
             )
             .join(', sonst ')}`,
         ]),

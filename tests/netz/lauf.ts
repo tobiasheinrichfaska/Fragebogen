@@ -681,7 +681,8 @@ export class Walk {
         hint.showWhileFilling === true && warnings.some((line) => line.startsWith(hint.message)),
     );
     if (said.length === 0) return;
-    const asked = device.stepsFor(this.session);
+    // What the link answered is passed over, so it is not to come either.
+    const asked = this.toAsk(device.stepsFor(this.session));
     for (const hint of said) {
       const read = hintFields(hint);
       const ahead = asked.find(

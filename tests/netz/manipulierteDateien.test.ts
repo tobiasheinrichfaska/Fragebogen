@@ -648,6 +648,7 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
   ],
   'typed or drawn here': [
     'fileNames:importFileName',
+    'fileNames:monthFileName',
     'normalize:nextRowId',
     'normalize:stepHalfSteps',
     'passwords:passwordKeyText',
@@ -664,6 +665,7 @@ const WITHOUT_FILE: Readonly<Record<string, readonly string[]>> = {
     'inTurn:inTurn',
     'linkArrival:linkMayLeaveAddressBar',
     'linkArrival:linkNeedsStart',
+    'payrollImport:payrollDescription',
     'resume:resumeAction',
     'resume:resumeAllowed',
     'transferLink:lockedTransferFragment',

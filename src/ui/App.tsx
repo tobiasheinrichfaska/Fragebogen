@@ -27,6 +27,7 @@ import { inTurn } from '../logic/inTurn';
 import { fieldLabel, fieldsById, roleOf } from '../logic/form';
 import type { Questionnaire } from '../logic/model';
 import type { FormRegistry, RegisteredForm } from '../logic/formRegistry';
+import { currentPart } from '../logic/questionnaire';
 import {
   MASTER_DATA_LINK_MESSAGES,
   masterDataLinkBase,
@@ -81,7 +82,9 @@ import {
   type OpenResult,
 } from './pdfActions';
 import { linkMayLeaveAddressBar } from '../logic/linkArrival';
+import { linkDataOfRole } from '../logic/masterDataFills';
 import { ResumeOffer } from './ResumeOffer';
+import { SaveLinkButton, SaveLinkDialog } from './SaveLinkDialog';
 import {
   holdsOtherMasterData,
   joinedMasterData,
@@ -95,8 +98,13 @@ import {
   type MasterData,
   type Template,
 } from '../logic/masterData';
-import { lockedTransferLink, transferOffer } from '../logic/transferLink';
-import type { MadePdf } from './useProtection';
+import {
+  lockedTransferLink,
+  transferOffer,
+  type GoesOn,
+  type TransferOffer,
+} from '../logic/transferLink';
+import type { MadePdf, ProtectionChoice } from './useProtection';
 import { UnlockLinkScreen } from './UnlockLinkScreen';
 import { usePasswordDialog } from './usePasswordDialog';
 import { describeRevised } from '../logic/validity';
@@ -249,6 +257,13 @@ function unusableText({ definition }: RegisteredForm, record: MasterData): strin
   return `Ihr Link belegt auch Fragen vor, die sich in dieser Fassung des Formulars nicht vorbelegen lassen: ${ids.join(', ')}. Danach wird gefragt.`;
 }
 
+/** The part a saved link goes on with; undefined unless it is open there (a crafted link). */
+function continueSaved(session: Session, { role, masterData }: GoesOn): Session | undefined {
+  if (currentPart(session.questionnaire, role)?.status !== 'draft') return undefined;
+  const entered = enterRole({ ...session, ...(masterData ? { masterData } : {}) }, role);
+  return entered.ok ? entered.session : undefined;
+}
+
 /** The banner a fresh start shows: start point, bookmark link that opened a form, or a link error. */
 function startBanner(
   start: PreparedStart | undefined,
@@ -323,13 +338,28 @@ function Workspace({
   const received = useMemo(() => {
     const session =
       transferred?.kind === 'session' ? { ...transferred.session, onlyInLink: true } : undefined;
+    // Saved in the middle of a part: it goes on there, filled from the same bookmark as before.
+    const goesOn = transferred?.kind === 'session' ? transferred.goesOn : undefined;
+    const saved = session && goesOn && continueSaved(session, goesOn);
+    if (saved) {
+      const message: BannerMessage | undefined =
+        transferred?.message.tone === 'success'
+          ? { tone: 'info', text: 'Hier geht es mit Ihrem gespeicherten Stand weiter.' }
+          : undefined;
+      return {
+        session: { ...saved, dirty: false },
+        screen: 'interview' as const,
+        // Nothing was found that the person has to know: then only that it goes on here.
+        ...(message ? { message } : {}),
+      };
+    }
     // Only prefilled so far (the Kanzlei in the SEPA-Mandat): straight into the role left to fill.
     const role = session && roleToFillNext(session);
     const entered = session && role !== undefined ? enterRole(session, role) : undefined;
     // Nothing to keep or to warn about before the person does something (audit 2026-12-25).
     return entered?.ok
-      ? { session: { ...entered.session, dirty: false }, entered: true }
-      : session && { session };
+      ? { session: { ...entered.session, dirty: false }, screen: 'intro' as const }
+      : session && { session, screen: 'roles' as const };
   }, [transferred]);
   const remembered = useMemo(() => parseMasterDataFragment(location.hash), []);
   // A bookmark link that names a form opens a new questionnaire of its newest version at once.
@@ -354,7 +384,7 @@ function Workspace({
   const [screen, setScreen] = useState<Screen>(
     start
       ? { kind: START_SCREENS[start.screen] }
-      : { kind: received?.entered ? 'intro' : received || linked ? 'roles' : 'start' },
+      : { kind: received?.screen ?? (linked ? 'roles' : 'start') },
   );
   // Likewise the screen: only the start page opens a file (audit 2026-12-24).
   const currentScreen = useRef(screen);
@@ -386,7 +416,10 @@ function Workspace({
   // The access notice of the local configuration, asked once per visit unless remembered.
   const [accessOpen, setAccessOpen] = useState(accessNeeded);
   const [banner, setBanner] = useState<BannerMessage | undefined>(
-    () => transferred?.message ?? startBanner(start, remembered, linked),
+    () =>
+      (received && 'message' in received ? received.message : undefined) ??
+      transferred?.message ??
+      startBanner(start, remembered, linked),
   );
   /**
    * A message that answers a click: brought into sight, the button may be far below it. It moves the
@@ -915,12 +948,25 @@ function Workspace({
   };
 
   /** The link offered besides the PDF; none that this app itself could not open. */
-  const transferOf = ({ questionnaire, form }: Session) => {
+  const transferOf = ({ questionnaire, form, role, masterData }: Session, goesOn = false) => {
     const base = masterDataLinkBase(location.href, APP_CONFIG.appAddress);
     const here = base === location.href.split('#')[0];
     const lacksForm = here && registry.byHash(form.definitionHash) === undefined;
-    return transferOffer(questionnaire, form, base, lacksForm);
+    if (!goesOn || role === undefined) return transferOffer(questionnaire, form, base, lacksForm);
+    const data = linkDataOfRole(masterData, form.definition, role);
+    return transferOffer(questionnaire, form, base, lacksForm, {
+      role,
+      ...(data === undefined ? {} : { masterData: data }),
+    });
   };
+
+  // „Als Link speichern“: the link of the moment it was asked for, and the password once chosen.
+  const [savingLink, setSavingLink] = useState<{ session: Session; transfer: TransferOffer }>();
+  const [savedWith, setSavedWith] = useState<{ id: string; choice: ProtectionChoice }>();
+  const saveLink = (current: Session) =>
+    setSavingLink({ session: current, transfer: transferOf(current, true) });
+  // A copy opened from a file whose build names no address has no link another device could open.
+  const linkPossible = /^https?:/.test(masterDataLinkBase(location.href, APP_CONFIG.appAddress));
 
   const role = session?.role;
   // Stays undefined without a role: the line below shows the label only when there is one.
@@ -1100,6 +1146,7 @@ function Workspace({
               setScreen({ kind: 'roles' });
             }}
             onSaveInterim={saveInterim}
+            onSaveLink={linkPossible ? saveLink : undefined}
             onDiscard={discard}
             {...(template ? { onTemplate: () => template('interview') } : {})}
           />
@@ -1132,7 +1179,30 @@ function Workspace({
             onLinkCopied={delivered(session)}
           />
         )}
+        {session && linkPossible && (screen.kind === 'sign' || screen.kind === 'intro') && (
+          <p className="pause">
+            <SaveLinkButton onSave={() => saveLink(session)} />
+          </p>
+        )}
       </div>
+      {savingLink && (
+        <SaveLinkDialog
+          transfer={savingLink.transfer}
+          title={savingLink.session.form.definition.title}
+          signing={screen.kind === 'sign'}
+          choice={
+            savedWith?.id === savingLink.session.questionnaire.questionnaireId
+              ? savedWith.choice
+              : undefined
+          }
+          onChoice={(choice) =>
+            setSavedWith({ id: savingLink.session.questionnaire.questionnaireId, choice })
+          }
+          onCopied={delivered(savingLink.session)}
+          onSaveInterim={saveInterim}
+          onClose={() => setSavingLink(undefined)}
+        />
+      )}
 
       <footer className="footer">
         {APP_NAME} {APP_VERSION}

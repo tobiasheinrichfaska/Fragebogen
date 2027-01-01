@@ -670,6 +670,13 @@ for (const screen of SCREENS) {
       await net.look('Kennwort geändert', { focus: 'held' });
       await press(app, 'Neue Fassung beginnen');
       await net.look('Neue Fassung', { focus: 'seen' });
+      await press(app, 'Als Link speichern');
+      await dialog.getByRole('button', { name: 'Mit Kennwort schützen', exact: true }).click();
+      await dialog.getByRole('button', { name: 'Mit diesem Kennwort weiter' }).click();
+      const saving = page.getByRole('dialog', { name: 'Als Link speichern' });
+      await expect(saving.getByLabel('Link zum Weitermachen')).toBeVisible();
+      await net.look('Als Link speichern', { focus: 'seen' });
+      await saving.getByRole('button', { name: 'Zurück zum Fragebogen' }).click();
       await press(app, 'Unterbrechen');
       await net.look('Zwischenstand als Link', { focus: 'seen' });
 

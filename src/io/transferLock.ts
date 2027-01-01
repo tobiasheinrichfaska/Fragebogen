@@ -9,6 +9,7 @@ import {
   TRANSFER_LOCK,
   transferPlaintext,
   unlockedText,
+  type GoesOn,
   type LockedTransfer,
   type TransferLinkResult,
 } from '../logic/transferLink';
@@ -51,14 +52,15 @@ const cipherOf = (iv: Uint8Array<ArrayBuffer>) => ({
 export async function lockTransfer(
   questionnaire: Questionnaire,
   password: string,
+  goesOn?: GoesOn,
 ): Promise<TransferLinkResult> {
   const salt = crypto.getRandomValues(new Uint8Array(TRANSFER_LOCK.saltBytes));
   const iv = crypto.getRandomValues(new Uint8Array(TRANSFER_LOCK.ivBytes));
   const key = await keyFor(password, salt, 'encrypt');
   const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt(cipherOf(iv), key, transferPlaintext(questionnaire)),
+    await crypto.subtle.encrypt(cipherOf(iv), key, transferPlaintext(questionnaire, goesOn)),
   );
-  return lockedTransferFragment({ salt, iv, ciphertext });
+  return lockedTransferFragment({ salt, iv, ciphertext }, goesOn !== undefined);
 }
 
 /**

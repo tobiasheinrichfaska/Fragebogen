@@ -3,6 +3,7 @@
 // time limit that also stops an endless calculation, so a freeze costs the budget and not the run.
 // The screens are the real ones, rendered as text: what a component computes while it renders is
 // what would freeze or blank the page, because the app has no error boundary.
+import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { createElement, type ComponentProps, type FunctionComponent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,6 +19,8 @@ import {
   parseExportMappings,
   type ExportMapping,
 } from '../../src/logic/exportMapping';
+import { parsePayrollFormat } from '../../src/logic/payrollFormat';
+import { payrollImport, type PayrollEntries } from '../../src/logic/payrollImport';
 import { fileNameFor } from '../../src/logic/fileNames';
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
 import { fieldsById, roleLabel } from '../../src/logic/form';
@@ -52,8 +55,14 @@ import {
 } from '../../src/logic/masterData';
 import { canonicalize } from '../../src/logic/jcs';
 import { answersBeside, buildLugImport } from '../../src/logic/lugImport';
+import { linkDataOfRole } from '../../src/logic/masterDataFills';
 import { fragmentOf, parseMasterDataFragment } from '../../src/logic/masterDataLink';
-import type { FieldDefinition, FieldValue, Questionnaire } from '../../src/logic/model';
+import type {
+  FieldDefinition,
+  FieldValue,
+  FormDefinition,
+  Questionnaire,
+} from '../../src/logic/model';
 import * as payroll from '../../src/logic/payrollDraft';
 import { payrollSums, sumNotes } from '../../src/logic/payrollSums';
 import { normalizeFieldValue } from '../../src/logic/normalize';
@@ -120,6 +129,7 @@ import { filterOptions, optionsOf } from '../../src/logic/options';
 import { InterviewScreen } from '../../src/ui/InterviewScreen';
 import { KanzleiScreen } from '../../src/ui/KanzleiScreen';
 import { LugExport } from '../../src/ui/LugExport';
+import { PayrollImportCard } from '../../src/ui/PayrollImportCard';
 import {
   fromPackageText,
   fromResumeText,
@@ -433,6 +443,18 @@ export function memoryAndLinks(watch: Watch, session: Session, file: Crafted): v
       fragmentOf(`${ADDRESS}#stammdaten=1&firma=${encodeURIComponent(long)}`),
     );
   });
+  // „Als Link speichern“: the part that goes on and what the bookmark link still fills in it.
+  const goesOn = watch.run('Link zum Weitermachen', () => {
+    const data = linkDataOfRole({ record: file.master, fills: {} }, form.definition, file.open);
+    const on = { role: file.open, ...(data === undefined ? {} : { masterData: data }) };
+    transferOffer(questionnaire, form, ADDRESS, false, on);
+    return on;
+  });
+  watch.run('gespeicherten Link öffnen', () => {
+    const saved = unlockedText(transferPlaintext(questionnaire, goesOn));
+    const text = saved.ok ? saved.questionnaireText : '';
+    return fromTransferText(text, registryOf([form]), 'Aus einem Link.');
+  });
   watch.run('geschützter Link', () => unlockedText(transferPlaintext(questionnaire)));
   const carried = registryOf([form]);
   const text = JSON.stringify(questionnaire);
@@ -730,8 +752,50 @@ export const mappingsOf = (form: RegisteredForm): ExportMapping[] =>
     ? [craftedMapping(form)]
     : MAPPINGS.filter((mapping) => mappingFor(mapping, form.definition));
 
+const monthFormat = parsePayrollFormat(
+  JSON.parse(
+    readFileSync(new URL('../fixtures/export/monatswerte.json', import.meta.url), 'utf8'),
+  ) as unknown,
+);
+if (!monthFormat.ok) throw new Error(JSON.stringify(monthFormat.issues));
+const MONTH_FORMAT = monthFormat.format;
+
+/** The values of a month as a file, before and after the Kanzlei typed every missing number. */
+function handOverMonth(watch: Watch, questionnaire: Questionnaire, definition: FormDefinition) {
+  const fields = definition.sections.flatMap((section) => section.fields);
+  if (!fields.some(({ type }) => type === 'payrollTable')) return;
+  const made = (entries: PayrollEntries) =>
+    watch.run('Monatswerte: Datei', () =>
+      payrollImport(questionnaire, definition, MONTH_FORMAT, entries),
+    );
+  const open = made({ advisor: '', numbers: {} });
+  const numbers = Object.fromEntries((open?.numbers ?? []).map(({ key }, i) => [key, `${i + 1}`]));
+  const full = made({ advisor: '1234', client: '1', numbers });
+  for (const { text = '' } of full?.files ?? []) {
+    const wrong = text
+      .split('\r\n')
+      .slice(1, -1)
+      .find((line) => !/^\d+(;(\d+(,\d\d)?|UR|KR)?){8}$/.test(line));
+    if (wrong !== undefined)
+      watch.problems.push({ step: 'Monatswerte: Datei', what: `a line „${wrong.slice(0, 99)}“` });
+  }
+  const said = JSON.stringify([open?.left, open?.notes, open?.blocking, full?.blocking]).length;
+  if (said > MAX_TEXT)
+    watch.problems.push({ step: 'Monatswerte: Datei', what: `messages of ${said} characters` });
+  watch.screen('Monatswerte: Karte', PayrollImportCard, {
+    questionnaire,
+    definition,
+    format: MONTH_FORMAT,
+    advisor: '1234',
+    onAdvisor: nothing,
+    entries: undefined,
+    onEntries: nothing,
+  } as unknown as ComponentProps<typeof PayrollImportCard>);
+}
+
 export function handOver(watch: Watch, questionnaire: Questionnaire, form: RegisteredForm): void {
   const { definition } = form;
+  handOverMonth(watch, questionnaire, definition);
   for (const mapping of mappingsOf(form)) {
     const unfit = checkExportMapping(mapping, definition);
     if (unfit.length > 0) throw new Error(`the mapping does not fit: ${JSON.stringify(unfit)}`);

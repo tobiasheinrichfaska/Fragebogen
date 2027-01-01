@@ -15,6 +15,7 @@ import { privateIssues, readPrivateJson } from './src/build/privateJson';
 import { escapeReplacementChar } from './src/build/replacementChar';
 import { legalLinks, parseAppConfig, type AppConfig } from './src/logic/appConfig';
 import { parseExportMappings } from './src/logic/exportMapping';
+import { parsePayrollFormat } from './src/logic/payrollFormat';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -197,6 +198,19 @@ if (!exportMappings.ok) {
   throw new Error(privateIssues(LOCAL_EXPORT, exportMappings.issues, inCi));
 }
 
+// The same for the values of a month (Tobias 2026-12-29): config/monatswerte.local.json or none.
+const LOCAL_MONTH = 'config/monatswerte.local.json';
+const localMonth = new URL(LOCAL_MONTH, import.meta.url);
+const payrollFormat = existsSync(localMonth)
+  ? parsePayrollFormat(readPrivateJson(localMonth, LOCAL_MONTH))
+  : undefined;
+if (payrollFormat?.ok === false) {
+  throw new Error(privateIssues(LOCAL_MONTH, payrollFormat.issues, inCi));
+}
+
+/** The builds with the names of the payroll program: never the public app. */
+const PAYROLL_MODES: ReadonlySet<string> = new Set(['kanzlei', 'drafts', 'testbereich']);
+
 export default defineConfig(({ mode }) => ({
   // Relative asset paths so the single file also runs from file://
   base: './',
@@ -218,10 +232,9 @@ export default defineConfig(({ mode }) => ({
     __WEB_APP__: JSON.stringify(HOSTED_MODES.has(mode)),
     // Only the Kanzlei build, the review preview and the test build (behind the login of the
     // test zone) carry the mapping — never the public app.
-    __EXPORT_MAPPINGS__: JSON.stringify(
-      mode === 'kanzlei' || mode === 'drafts' || mode === 'testbereich'
-        ? exportMappings.mappings
-        : [],
+    __EXPORT_MAPPINGS__: JSON.stringify(PAYROLL_MODES.has(mode) ? exportMappings.mappings : []),
+    __PAYROLL_FORMAT__: JSON.stringify(
+      (PAYROLL_MODES.has(mode) ? payrollFormat?.format : undefined) ?? null,
     ),
   },
   build: {

@@ -460,19 +460,20 @@ test('MT-53: revising offers "Weiter" and "Zur nächsten fehlenden Angabe"', asy
   await expect(button(app, 'Weiter')).toBeVisible();
   await expect(skip).toBeVisible();
   expect(await step(app, button(app, 'Weiter'))).toBe(question('vorname'));
+  // Voluntary and left open: the Versicherungsnummer stands right after the name.
+  expect(await step(app, skip)).toBe(question('versicherungsnummer'));
   expect(await step(app, skip)).toBe(birth);
 
   // Voluntary empty questions and questions put back count as missing too.
   await walk(
     app,
     { geburtsdatum: '17.05.1990', geschlecht: 'weiblich' },
-    { stopAt: 'versicherungsnummer' },
+    { stopAt: 'strassenname' },
   );
   await backTo(app, question('familienname'));
-  expect(await step(app, skip)).toBe(question('geburtsort'));
   expect(await step(app, skip)).toBe(question('versicherungsnummer'));
-  await step(app, button(app, 'Weiter'));
-  expect(await step(app, button(app, 'Weiter'))).toBe(question('strassenname'));
+  expect(await step(app, skip)).toBe(question('geburtsort'));
+  expect(await step(app, skip)).toBe(question('strassenname'));
   // When the next question is still open there is only "Weiter".
   await expect(skip).toHaveCount(0);
   await expect(button(app, 'Weiter')).toBeVisible();
@@ -647,7 +648,7 @@ test('MT-52: the flow plan lists each station’s questions in interview order, 
   const order = below('.order');
   await expect(order.locator('h3')).toHaveText('Reihenfolge der Stationen');
   await expect(order).toContainText(
-    'Empfohlen: Arbeitgeber zuerst. Dann übernimmt der Fragebogen „Pflichtpraktikum“, „Art der Lohnsteuer“, „Sozialkassenverfahren“ in den Teil „Beschäftigte Person“ und fragt dort nur, was dazu passt.',
+    'Empfohlen: Arbeitgeber zuerst. Dann übernimmt der Fragebogen „Anlass“, „Versicherungsnummer der Rentenversicherung (falls bekannt)“, „Auszahlung laut Arbeitgeber“, „Pflichtpraktikum“, „Art der Lohnsteuer“, „Sozialkassenverfahren“ in den Teil „Beschäftigte Person“ und fragt dort nur, was dazu passt.',
   );
 
   const station = page.locator(`section[id="${id}-person"]`);

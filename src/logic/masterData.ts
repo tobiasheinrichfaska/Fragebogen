@@ -191,6 +191,21 @@ export function masterDataForRole(
   return fieldsIn(definition, record).some((field) => field.role === role);
 }
 
+/** Every key of a link that one of the role's questions reads. */
+export function masterDataKeysForRole(
+  definition: FormDefinition,
+  role: RoleId,
+): ReadonlySet<string> {
+  return new Set([
+    ...fieldsOfRole(definition, role).flatMap((field) =>
+      masterDataKeysOf(field).map(({ key }) => key),
+    ),
+    ...presettableFields(definition)
+      .filter((field) => field.role === role)
+      .map((field) => fieldKey(field.id)),
+  ]);
+}
+
 export function masterDataKeysOf(field: FieldDefinition): MasterDataKey[] {
   if (field.masterData !== undefined) return [{ key: field.masterData, label: field.label }];
   return (field.masterDataCases ?? []).map((entry) => ({
