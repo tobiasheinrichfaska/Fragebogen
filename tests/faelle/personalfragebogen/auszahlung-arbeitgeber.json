@@ -47,7 +47,7 @@
   },
   "faelle": [
     {
-      "id": "PF-AZ-01",
+      "id": "PF-BZ-01",
       "titel": "Arbeitgeber zahlt bar",
       "sachverhalt": "Die Person wird weder nach der Auszahlung noch nach einem Konto gefragt.",
       "reihenfolge": ["arbeitgeber", "person"],
@@ -69,7 +69,7 @@
       }
     },
     {
-      "id": "PF-AZ-02",
+      "id": "PF-BZ-02",
       "titel": "Arbeitgeber überweist",
       "sachverhalt": "Die Person gibt ihr Konto an.",
       "reihenfolge": ["arbeitgeber", "person"],
@@ -95,7 +95,7 @@
       }
     },
     {
-      "id": "PF-AZ-03",
+      "id": "PF-BZ-03",
       "titel": "Arbeitgeber lässt es offen, die Person möchte bar",
       "sachverhalt": "Nur dann entscheidet die Person.",
       "reihenfolge": ["arbeitgeber", "person"],
@@ -120,7 +120,7 @@
       }
     },
     {
-      "id": "PF-AZ-04",
+      "id": "PF-BZ-04",
       "titel": "Person zuerst mit Konto, Arbeitgeber zahlt bar",
       "sachverhalt": "Die Angabe der Person bleibt, die Kanzlei liest den Unterschied.",
       "antworten": {
@@ -149,7 +149,7 @@
       }
     },
     {
-      "id": "PF-AZ-05",
+      "id": "PF-BZ-05",
       "titel": "Person zuerst mit „bar“, Arbeitgeber überweist",
       "sachverhalt": "Es fehlt ein Konto.",
       "antworten": {

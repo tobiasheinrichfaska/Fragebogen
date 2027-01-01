@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readPdfText, type PdfJsLike } from '../../src/io/pdfReader';
 import { writeQuestionnairePdf } from '../../src/io/pdfWriter';
 import { derive, isRareCase, RARE_CASE } from '../../src/logic/derivations';
+import { fieldsById } from '../../src/logic/form';
 import { parseExportMappings } from '../../src/logic/exportMapping';
 import { parseFormDefinition } from '../../src/logic/formDefinition';
 import { registryOf, type RegisteredForm } from '../../src/logic/formRegistry';
@@ -57,7 +58,7 @@ describe('the mark', () => {
 
 describe('where the mark stands', () => {
   const NOW = { local: '2026-11-03T10:00:00.000+01:00', utc: '2026-11-03T09:00:00.000Z' };
-  /** The complete questionnaire of the test area in the newest version (svRegeln.ts), both parts sealed. */
+  /** The complete questionnaire of the test area in the version of svRegeln.ts, both parts sealed. */
   const sealed = (more: Answers = {}): Questionnaire => {
     const file = join(
       __dirname,
@@ -67,7 +68,12 @@ describe('where the mark stands', () => {
     if (!parsed.ok || !isFormStart(parsed.point)) throw new Error('start point');
     const [own, ...others] = parsed.point.parts;
     if (!own) throw new Error('start point');
-    const parts = [{ ...own, answers: { ...own.answers, ...more } }, ...others];
+    // The start point answers the questions of the draft too; this version asks fewer.
+    const asked = fieldsById(form.definition);
+    const answers = Object.fromEntries(
+      Object.entries({ ...own.answers, ...more }).filter(([id]) => asked.has(id)),
+    );
+    const parts = [{ ...own, answers }, ...others];
     const built = buildStartPoint({ ...parsed.point, parts } as typeof parsed.point, form, {
       questionnaireId: QUESTIONNAIRE_ID,
       nonce: () => '0123456789abcdef0123456789abcdef',
