@@ -168,5 +168,10 @@
     "id": "eigenbeleg",
     "version": "1.0.0",
     "definitionHash": "8b3e2848f5e6c5cb9363d3e644f913397c72ede4caa329cf797973fd575f9263"
+  },
+  {
+    "id": "personalfragebogen",
+    "version": "1.8.0",
+    "definitionHash": "45933a34ecd9fb2c340fb2ee575b3dfeccfd962715212e9af9da28d0bf51247c"
   }
 ]
